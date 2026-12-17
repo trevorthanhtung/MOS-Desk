@@ -636,7 +636,7 @@ export default function App() {
     setUninstallProgress({
       percent: 5,
       currentItem: 'MOS Desk.exe',
-      isPreview: !(init?.hasEmbeddedPayload ?? false),
+      isPreview: !(init?.hasEmbeddedPayload ?? false) && !(IS_TAURI && init?.mode === 'uninstall'),
     });
     setUninstallStep('removing');
 
@@ -687,7 +687,8 @@ export default function App() {
 
   const requiredBytes = init?.requiredBytes ?? 153_500_000;
   const insufficientSpace = freeDiskBytes > 0 && freeDiskBytes < requiredBytes;
-  const isPreview = !(init?.hasEmbeddedPayload ?? false);
+  const isPreview =
+    !(init?.hasEmbeddedPayload ?? false) && !(IS_TAURI && init?.mode === 'uninstall');
   const busy =
     (activeMode === 'install' && installStep === 'installing') ||
     (activeMode === 'uninstall' && uninstallStep === 'removing');
@@ -742,6 +743,7 @@ export default function App() {
         </div>
 
         {/* Calm Hairline Spec List (zero nested boxes) */}
+        {activeMode === 'install' && (
         <div className="relative z-10 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
           {specs.map((item) => (
             <div key={item.title} className="py-2">
@@ -754,8 +756,10 @@ export default function App() {
             </div>
           ))}
         </div>
+        )}
 
         {/* Flat Vertical Office Check (never clips "PowerPoint") */}
+        {activeMode === 'install' && (
         <div className="relative z-10">
           <div className="mb-1.5 text-[11px] font-medium text-[var(--text-muted)]">
             {t.officeDetector.title}
@@ -787,6 +791,7 @@ export default function App() {
             </p>
           )}
         </div>
+        )}
       </aside>
 
       {/* Right Main Stage (flat canvas, desktop-native rhythm) */}
