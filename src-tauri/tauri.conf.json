@@ -31,6 +31,11 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
+    "publisher": "Tran Thanh Tung (thanhtungg.)",
+    "copyright": "MOS Desk v1.0.0 - thanhtungg.",
+    "homepage": "https://tranthanhtung-trevor.vercel.app",
+    "shortDescription": "Luyen thi MOS Word, Excel & PowerPoint chuan Certiport",
+    "licenseFile": "nsis/LICENSE.txt",
     "resources": {
       "resources/sheetdrill": "resources/sheetdrill",
       "resources/gmetrix_packs": "resources/gmetrix_packs",
@@ -49,7 +54,13 @@
         "type": "embedBootstrapper"
       },
       "nsis": {
-        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "sidebarImage": "nsis/sidebar.bmp",
+        "headerImage": "nsis/header.bmp",
+        "uninstallerHeaderImage": "nsis/header.bmp",
+        "installerHooks": "nsis/hooks.nsh",
+        "displayLanguageSelector": true,
         "languages": ["Vietnamese", "English"],
         "installMode": "currentUser"
       }

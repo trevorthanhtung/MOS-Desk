@@ -1,0 +1,23 @@
+﻿MOS DESK v1.0.0 - THÔNG TIN CÀI ĐẶT & HƯỚNG DẪN SỬ DỤNG
+========================================================================
+
+1. NỘI DUNG TÍCH HỢP SẴN TRONG BỘ CÀI (100% NGOẠI TUYẾN)
+- 29 bộ đề thực hành chấm tự động OpenXML (190 Project - 959 tác vụ):
+  + 13 đề GMetrix thực chiến (Word, Excel, PowerPoint).
+  + 11 đề Excel 365 SheetDrill (MO-210).
+  + 5 đề chọn lọc chuẩn TDTU (Word, Excel, PowerPoint).
+- 21 Slide PDF lý thuyết tiếng Việt gắn trực tiếp trong Lộ trình học.
+- Mô phỏng thanh công cụ Ribbon, tra cứu hàm Excel & Flashcard FSRS.
+- Chia đôi màn hình chuẩn phòng thi (Office phía trên, thanh đề phía dưới) và tự động lưu bài qua Microsoft Office COM.
+
+2. YÊU CẦU HỆ THỐNG
+- Hệ điều hành Windows 10 hoặc Windows 11 (64-bit).
+- Máy cần cài sẵn Microsoft Word, Excel, PowerPoint bản Desktop (2016 / 2019 / 365) để mở file thực hành và chấm điểm tự động.
+
+3. QUYỀN RIÊNG TƯ & BẢO MẬT
+- Ứng dụng chạy ngoại tuyến hoàn toàn, không thu thập dữ liệu, không tải bài làm hay thông tin cá nhân lên máy chủ nào.
+- Tiến độ học và bài làm được lưu cục bộ trên thiết bị của bạn.
+
+4. TÁC GIẢ & NGUỒN MÃ NGUỒN MỞ
+- Phát triển bởi: Trần Thanh Tùng (thanhtungg.) - trevorthanhtung@gmail.com
+- Bộ đề Excel 365 (MO-210) tham khảo từ dự án sheetdrill (MIT License - Anledinhminh) cùng các thư viện mã nguồn mở Tauri, React và ts-fsrs.
