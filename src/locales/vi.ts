@@ -59,7 +59,7 @@ export const vi = {
     rhythmCheckedSuffix: 'ngày đã điểm danh',
     todayLabel: 'Hôm nay',
     recentScores: 'Lịch sử chấm điểm',
-    noScoresYet: 'Chưa có lượt chấm điểm nào. Vào Phòng thi thử để thực hành trên Word, Excel hoặc PowerPoint và chấm điểm tự động.',
+    noScoresYet: 'Chưa có lượt chấm nào. Vào Phòng thi thử để thực hành trên Office và chấm điểm tự động.',
     startFirstExam: 'Mở đề thi thử đầu tiên',
     quickActions: 'Truy cập nhanh',
     featuredTag: 'Trọng tâm',

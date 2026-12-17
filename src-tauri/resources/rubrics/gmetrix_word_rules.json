@@ -70,9 +70,11 @@
         "domainId": "W_D5",
         "checks": [
           {
-            "type": "word_xml_contains",
-            "part": "word/document.xml",
-            "needles": ["<wp:align>center</wp:align>", "<wp:align>top</wp:align>", "wrapSquare"],
+            "type": "word_object_position",
+            "align_h": "center",
+            "align_v": "top",
+            "wrap": "wrapSquare",
+            "min_count": 1,
             "desc": "Position top image at Top Center with Square Text Wrapping"
           }
         ]
@@ -103,9 +105,12 @@
         "domainId": "W_D5",
         "checks": [
           {
-            "type": "word_xml_contains",
-            "part": "word/document.xml",
-            "needles": ["reflection", "bevelT"],
+            "type": "word_picture_effect",
+            "require_tags": [
+              "reflection",
+              "bevelT"
+            ],
+            "require_black_border": true,
             "desc": "Apply Reflected Bevel, Black picture style to the graphic"
           }
         ]
@@ -117,7 +122,9 @@
           {
             "type": "word_xml_contains",
             "part": "word/settings.xml",
-            "needles": ["trackRevisions"],
+            "needles": [
+              "trackRevisions"
+            ],
             "desc": "Enable Track Changes for future modifications"
           }
         ]
@@ -132,9 +139,8 @@
         "domainId": "W_D2",
         "checks": [
           {
-            "type": "word_xml_contains",
-            "part": "word/document.xml",
-            "needles": ["<am3d:model3d"],
+            "type": "word_structural_check",
+            "mode": "model3d_in_textbox",
             "desc": "Insert Visor.glb 3D model into the shaded text box on page 1"
           }
         ]
@@ -147,7 +153,8 @@
             "type": "word_formatting_on_text",
             "text_contains": "At Metaverse",
             "all_caps": true,
-            "desc": "Apply All Caps effect to 'At Metaverse, we don't just sell games. We play them!'"
+            "desc": "Apply All Caps effect to 'At Metaverse, we don't just sell games. We play them!'",
+            "strict_all_runs": true
           }
         ]
       },
@@ -169,10 +176,11 @@
         "domainId": "W_D3",
         "checks": [
           {
-            "type": "word_xml_contains",
-            "part": "word/numbering.xml",
-            "needles": ["startOverride", "lvlOverride"],
-            "any_match": true,
+            "type": "word_structural_check",
+            "mode": "list_restart_at",
+            "after_heading": "Our Most Popular Games",
+            "first_item": "Chocolate Crush",
+            "starter_num_id": "5",
             "desc": "Restart numbering of 'Our Most Popular Games!' list at 1"
           }
         ]
@@ -182,10 +190,10 @@
         "domainId": "W_D2",
         "checks": [
           {
-            "type": "word_xml_contains",
-            "part": "word/document.xml",
-            "needles": ["backgroundRemoval", "imgLayer"],
-            "any_match": true,
+            "type": "word_picture_effect",
+            "require_tags": [
+              "backgroundRemoval"
+            ],
             "desc": "Remove background from the game character illustration on page 2"
           }
         ]
@@ -262,9 +270,12 @@
         "domainId": "W_D2",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "word/document.xml",
-            "not_contains": ["996633"],
+            "type": "word_formatting_on_text",
+            "field_contains": "DATE",
+            "bold": true,
+            "italic": true,
+            "forbid_color": "996633",
+            "require_theme_color": "accent5",
             "desc": "Copy formatting of 'Vol 5 Issue 1' to the date in the upper-left corner"
           }
         ]
@@ -277,14 +288,29 @@
             "type": "zip_part_check",
             "part": "word/diagrams/colors1.xml",
             "exists": true,
-            "contains_all": ["accent5"],
+            "contains_all": [
+              "accent5"
+            ],
             "desc": "Add SmartArt Basic Process (6\" x 0.5\", Bottom Center, Colored Fill - Accent 5)"
           },
           {
             "type": "word_xml_contains",
             "part": "word/diagrams/data1.xml",
-            "needles": ["process"],
+            "needles": [
+              "process"
+            ],
             "desc": "Verify SmartArt Basic Process layout data part"
+          },
+          {
+            "type": "word_object_position",
+            "align_h": "center",
+            "align_v": "bottom",
+            "wrap": "wrapSquare",
+            "require_tag": "relIds",
+            "width_in": 6.0,
+            "height_in": 0.5,
+            "tol_in": 0.15,
+            "desc": "Position SmartArt at Bottom Center with Square wrapping and size 6\" x 0.5\""
           }
         ]
       },
@@ -293,10 +319,11 @@
         "domainId": "W_D3",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "word/document.xml",
-            "not_contains": ["w:w=\"1323\""],
-            "contains_any": ["w:w=\"1440\"", "w:w=\"1441\"", "w:w=\"1439\""],
+            "type": "word_structural_check",
+            "mode": "table_column_width",
+            "column_header": "Month",
+            "width_twips": 1440,
+            "tol_twips": 45,
             "desc": "Change width of table column 'Month' to 1.0\""
           }
         ]
@@ -357,7 +384,8 @@
           {
             "type": "word_page_setup",
             "columns": 2,
-            "desc": "Format the seven principles into 2 columns"
+            "desc": "Format the seven principles into 2 columns",
+            "not_whole_doc": true
           }
         ]
       },
@@ -366,9 +394,9 @@
         "domainId": "W_D2",
         "checks": [
           {
-            "type": "word_xml_contains",
-            "part": "word/document.xml",
-            "needles": ["w:type=\"column\""],
+            "type": "word_structural_check",
+            "mode": "column_break_near",
+            "anchor_text": "composting piles",
             "desc": "Insert a Column Break after Principle 7"
           }
         ]
@@ -378,9 +406,9 @@
         "domainId": "W_D3",
         "checks": [
           {
-            "type": "word_xml_contains",
-            "part": "word/document.xml",
-            "needles": ["tblCaption", "Office Hours"],
+            "type": "word_structural_check",
+            "mode": "table_caption_exact",
+            "title": "Office Hours",
             "desc": "Add alternative text title 'Office Hours' to the table on the last page"
           }
         ]
@@ -395,9 +423,12 @@
         "domainId": "W_D3",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "word/document.xml",
-            "not_contains": ["<w:numPr>"],
+            "type": "word_structural_check",
+            "mode": "list_level_decreased",
+            "paragraphs_contain": [
+              "Date:",
+              "Cost:"
+            ],
             "desc": "Decrease list level of 'Date: Next Saturday ... Cost: $25.'"
           }
         ]
@@ -407,10 +438,9 @@
         "domainId": "W_D5",
         "checks": [
           {
-            "type": "zip_part_check",
-            "prefix": "word/",
-            "suffix": ".xml",
-            "contains_all": ["relaxedInset"],
+            "type": "word_structural_check",
+            "mode": "smartart_bevel_all",
+            "min_count": 3,
             "desc": "Apply Bevel, Relaxed Inset shape effect to the three SmartArt shapes"
           }
         ]
@@ -433,8 +463,16 @@
           {
             "type": "zip_part_check",
             "part": "word/document.xml",
-            "contains_all": ["Hey,", "Workshop", "Saturday"],
-            "not_contains": ["<w:ins", "<w:del", "Friday"],
+            "contains_all": [
+              "Hey,",
+              "Workshop",
+              "Saturday"
+            ],
+            "not_contains": [
+              "<w:ins",
+              "<w:del",
+              "Friday"
+            ],
             "desc": "Accept 'Hey, Music Teachers!' and 'Workshop', reject 'Friday' (keep 'Saturday')"
           }
         ]
@@ -460,17 +498,9 @@
         "domainId": "W_D2",
         "checks": [
           {
-            "type": "zip_part_check",
-            "prefix": "word/footer",
-            "suffix": ".xml",
-            "exists": true,
+            "type": "word_structural_check",
+            "mode": "footer_style_ion_dark",
             "desc": "Add the Ion (Dark) footer to the document"
-          },
-          {
-            "type": "word_xml_contains",
-            "part": "word/document.xml",
-            "needles": ["footerReference"],
-            "desc": "Verify footer reference in document.xml"
           }
         ]
       },
@@ -479,9 +509,12 @@
         "domainId": "W_D1",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "word/_rels/document.xml.rels",
-            "contains_all": ["mailto:registration@17thmobiledeviceshow.org", "Registration"],
+            "type": "word_hyperlink",
+            "target_contains_all": [
+              "mailto:registration@17thmobiledeviceshow.org",
+              "Registration"
+            ],
+            "text_exact": "registration@17thmobiledeviceshow.org",
             "desc": "Hyperlink email to registration@17thmobiledeviceshow.org with subject 'Registration'"
           }
         ]
@@ -505,7 +538,8 @@
           {
             "type": "word_page_setup",
             "orientation": "portrait",
-            "desc": "Change page orientation to Portrait"
+            "desc": "Change page orientation to Portrait",
+            "all_sections": true
           }
         ]
       },
@@ -532,7 +566,9 @@
           {
             "type": "word_xml_contains",
             "part": "word/styles.xml",
-            "needles": ["pBdr"],
+            "needles": [
+              "pBdr"
+            ],
             "desc": "Apply the Lines (Distinctive) style set to the document"
           }
         ]
@@ -582,7 +618,9 @@
         "checks": [
           {
             "type": "word_diagram_contains",
-            "needles": ["Greatest Snow on Earth!"],
+            "needles": [
+              "Greatest Snow on Earth!"
+            ],
             "desc": "Add 'Greatest Snow on Earth!' to the last shape of the SmartArt"
           }
         ]
@@ -599,7 +637,10 @@
           {
             "type": "word_xml_contains",
             "part": "word/settings.xml",
-            "needles": ["doNotPrintInBackground", "printInBackground"],
+            "needles": [
+              "doNotPrintInBackground",
+              "printInBackground"
+            ],
             "any_match": true,
             "desc": "Configure Word to not print in the background"
           }
@@ -610,10 +651,13 @@
         "domainId": "W_D2",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "word/document.xml",
-            "contains_all": ["Sale Price"],
-            "not_contains": ["Heading1Char"],
+            "type": "word_formatting_on_text",
+            "text_contains": "Sale Price",
+            "target_runs_only": true,
+            "forbid_rstyle": "Heading1Char",
+            "bold": true,
+            "size_half_pt": 36,
+            "allow_para_inherit": true,
             "desc": "Use Format Painter to copy 'Taffy Flavor' formatting onto 'Sale Price (per lb.)'"
           }
         ]
@@ -648,7 +692,9 @@
           {
             "type": "word_xml_contains",
             "part": "word/settings.xml",
-            "needles": ["reviewingPane"],
+            "needles": [
+              "reviewingPane"
+            ],
             "desc": "Display the Reviewing Pane in Vertical view"
           }
         ]
@@ -675,9 +721,11 @@
         "domainId": "W_D3",
         "checks": [
           {
-            "type": "word_xml_contains",
-            "part": "word/document.xml",
-            "needles": ["tblCellMar", "w=\"144\""],
+            "type": "word_structural_check",
+            "mode": "table_cell_margins",
+            "table_index": 0,
+            "lr_twips": 144,
+            "tol_twips": 20,
             "desc": "Set Left and Right cell margins of the first table to 0.1\" (144 twips)"
           }
         ]
@@ -687,9 +735,14 @@
         "domainId": "W_D3",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "word/document.xml",
-            "not_contains": ["gridSpan"],
+            "type": "word_structural_check",
+            "mode": "table_row_cells",
+            "table_index": 0,
+            "row_index": 0,
+            "cells_contain": [
+              "Course",
+              "Instructor Name"
+            ],
             "desc": "Split top row heading of first table into two columns (Course and Instructor Name)"
           }
         ]
@@ -704,9 +757,9 @@
             "desc": "Split first table between OneNote and Outlook"
           },
           {
-            "type": "word_xml_contains",
-            "part": "word/document.xml",
-            "needles": ["tblpPr"],
+            "type": "word_structural_check",
+            "mode": "table_split_right",
+            "starts_with": "Outlook",
             "desc": "Move split Outlook table to the right of the original table"
           }
         ]
@@ -744,10 +797,12 @@
         "domainId": "W_D2",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "word/document.xml",
-            "not_contains": ["<w:szCs w:val=\"28\"/></w:rPr><w:t>Independently"],
-            "contains_all": ["<w:jc w:val=\"center\"/>"],
+            "type": "word_formatting_on_text",
+            "text_contains": "Independently",
+            "target_runs_only": true,
+            "forbid_bold": true,
+            "forbid_size_half_pt": 28,
+            "align": "center",
             "desc": "Clear formatting on 'Independently Owned and Operated' and center it again"
           }
         ]
@@ -757,9 +812,8 @@
         "domainId": "W_D1",
         "checks": [
           {
-            "type": "word_xml_contains",
-            "part": "word/document.xml",
-            "needles": ["w:left=\"2880\"", "w:right=\"2880\""],
+            "type": "word_structural_check",
+            "mode": "section_margins_scope",
             "desc": "Change margins beneath the Section Break to Wide (2.0\" left/right)"
           }
         ]
@@ -782,7 +836,9 @@
           {
             "type": "word_xml_contains",
             "part": "word/numbering.xml",
-            "needles": ["numPicBullet"],
+            "needles": [
+              "numPicBullet"
+            ],
             "desc": "Replace bullets in first list with picture bullet Hamburger.png"
           },
           {
@@ -813,10 +869,11 @@
         "domainId": "W_D4",
         "checks": [
           {
-            "type": "word_xml_contains",
-            "part": "word/settings.xml",
-            "needles": ["w:numFmt w:val=\"decimal\""],
-            "desc": "Modify endnote Number Format to 1, 2, 3..."
+            "type": "word_structural_check",
+            "mode": "endnote_format",
+            "num_fmt": "decimal",
+            "forbid_endnote_inserted": true,
+            "desc": "Modify endnote Number Format to 1, 2, 3... without inserting an endnote"
           }
         ]
       },
@@ -825,9 +882,12 @@
         "domainId": "W_D2",
         "checks": [
           {
-            "type": "word_xml_contains",
-            "part": "word/document.xml",
-            "needles": ["<wp:align>left</wp:align>", "<wp:align>center</wp:align>", "wrapSquare"],
+            "type": "word_object_position",
+            "align_h": "left",
+            "align_v": "center",
+            "wrap": "wrapSquare",
+            "require_tag": "model3d",
+            "min_count": 1,
             "desc": "Position 3D Model at Middle Left with Square Text Wrapping"
           }
         ]
@@ -838,21 +898,39 @@
         "checks": [
           {
             "type": "word_diagram_contains",
-            "needles": ["Insert seedling", "Backfill gently"],
+            "needles": [
+              "Insert seedling",
+              "Backfill gently"
+            ],
             "desc": "Add Continuous Cycle SmartArt and paste numbered list steps into its shapes"
           },
           {
             "type": "zip_part_check",
             "part": "word/diagrams/colors1.xml",
             "exists": true,
-            "contains_all": ["accent6"],
+            "contains_all": [
+              "accent6"
+            ],
             "desc": "Set SmartArt color to Colored Fill - Accent 6"
           },
           {
             "type": "zip_part_check",
             "part": "word/document.xml",
-            "not_contains": ["w:numPr"],
+            "not_contains": [
+              "w:numPr"
+            ],
             "desc": "Cut steps from numbered list without list formatting"
+          },
+          {
+            "type": "word_object_position",
+            "align_h": "center",
+            "align_v": "bottom",
+            "wrap": "wrapSquare",
+            "require_tag": "relIds",
+            "width_in": 6.0,
+            "height_in": 2.5,
+            "tol_in": 0.15,
+            "desc": "Position Continuous Cycle SmartArt at Bottom Center with Square wrapping and size 6\" x 2.5\""
           }
         ]
       },
@@ -863,7 +941,9 @@
           {
             "type": "word_xml_contains",
             "part": "word/settings.xml",
-            "needles": ["embedTrueTypeFonts"],
+            "needles": [
+              "embedTrueTypeFonts"
+            ],
             "desc": "Embed fonts in the document"
           }
         ]
@@ -895,9 +975,12 @@
         "domainId": "W_D5",
         "checks": [
           {
-            "type": "word_xml_contains",
-            "part": "word/document.xml",
-            "needles": ["outerShdw"],
+            "type": "word_picture_effect",
+            "min_width_emu": 1000000,
+            "require_tags": [
+              "outerShdw"
+            ],
+            "outer_shdw_dir": "0",
             "desc": "Apply Shadow, Outer, Offset: Right effect to Fruit Tree graphic"
           }
         ]
@@ -907,10 +990,11 @@
         "domainId": "W_D5",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "word/document.xml",
-            "contains_all": ["relaxedInset"],
-            "min_occurrences": 4,
+            "type": "word_picture_effect",
+            "min_count": 4,
+            "max_width_emu": 950000,
+            "bevel_prst": "relaxedInset",
+            "depth_pt": 6.0,
             "desc": "Apply Top Bevel Relaxed Inset (6 pt) to all four photos"
           }
         ]
@@ -920,10 +1004,11 @@
         "domainId": "W_D5",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "word/document.xml",
-            "contains_all": ["<wp:align>center</wp:align>", "wrapSquare"],
-            "min_occurrences": 4,
+            "type": "word_object_position",
+            "align_h": "center",
+            "align_v": "center",
+            "wrap": "wrapSquare",
+            "min_count": 4,
             "desc": "Position all four photos in Middle Center with Square Text Wrapping"
           }
         ]
@@ -935,7 +1020,9 @@
           {
             "type": "word_xml_contains",
             "part": "word/settings.xml",
-            "needles": ["trackRevisions"],
+            "needles": [
+              "trackRevisions"
+            ],
             "desc": "Enable Track Changes for future modifications"
           }
         ]
@@ -961,9 +1048,11 @@
         "domainId": "W_D2",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "word/_rels/document.xml.rels",
-            "contains_all": ["https://en.wikipedia.org/wiki/Log_cabin"],
+            "type": "word_hyperlink",
+            "target_contains_all": [
+              "https://en.wikipedia.org/wiki/Log_cabin"
+            ],
+            "text_exact": "log cabin",
             "desc": "Hyperlink 'log cabin' to https://en.wikipedia.org/wiki/Log_cabin"
           }
         ]
@@ -987,7 +1076,9 @@
           {
             "type": "zip_part_check",
             "part": "word/numbering.xml",
-            "contains_all": ["numPicBullet"],
+            "contains_all": [
+              "numPicBullet"
+            ],
             "min_occurrences": 40,
             "desc": "Replace bullets of first list with picture bullet Trees.png"
           },
@@ -1047,7 +1138,9 @@
           {
             "type": "zip_part_check",
             "part": "word/styles.xml",
-            "not_contains": ["E84C22"],
+            "not_contains": [
+              "E84C22"
+            ],
             "desc": "Apply the Lines (Simple) style set to the document"
           }
         ]
@@ -1124,10 +1217,10 @@
         "domainId": "W_D5",
         "checks": [
           {
-            "type": "word_xml_contains",
-            "part": "word/document.xml",
-            "needles": ["artisticPaintBrush", "artisticEffect"],
-            "any_match": true,
+            "type": "word_picture_effect",
+            "require_tags": [
+              "artisticPaintBrush"
+            ],
             "desc": "Apply Paint Brush Artistic Effect to Ice Cream graphic"
           }
         ]
@@ -1137,9 +1230,8 @@
         "domainId": "W_D5",
         "checks": [
           {
-            "type": "word_xml_contains",
-            "part": "word/document.xml",
-            "needles": ["scene3d"],
+            "type": "word_picture_effect",
+            "camera_prst": "isometricOffAxis1Right",
             "desc": "Apply 3-D Rotation Parallel, Off Axis 1: Right to Ice Cream graphic"
           }
         ]
@@ -1157,7 +1249,8 @@
             "type": "word_bookmark",
             "min_count": 1,
             "name_contains": "Resorts",
-            "desc": "Bookmark 'WORLD-CLASS SKI RESORTS' heading as 'Resorts'"
+            "desc": "Bookmark 'WORLD-CLASS SKI RESORTS' heading as 'Resorts'",
+            "text_exact": "World-Class Ski Resorts"
           }
         ]
       },
@@ -1189,9 +1282,9 @@
         "domainId": "W_D3",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "word/document.xml",
-            "not_contains": ["w:numId w:val=\"16\""],
+            "type": "word_structural_check",
+            "mode": "sidebar_square_bullet",
+            "sample_item": "Alta Ski Area",
             "desc": "Change SKI RESORTS sidebar list bullets to a solid square"
           }
         ]
@@ -1218,7 +1311,8 @@
           {
             "type": "word_page_setup",
             "columns": 2,
-            "desc": "Format document from '1.1 SEEK TRUTH AND REPORT IT' to end into 2 columns"
+            "desc": "Format document from '1.1 SEEK TRUTH AND REPORT IT' to end into 2 columns",
+            "not_whole_doc": true
           }
         ]
       },
@@ -1232,9 +1326,10 @@
             "desc": "Insert endnote reading http://www.spj.org/index.asp"
           },
           {
-            "type": "word_xml_contains",
-            "part": "word/settings.xml",
-            "needles": ["w:numFmt w:val=\"decimal\""],
+            "type": "word_structural_check",
+            "mode": "endnote_format",
+            "num_fmt": "decimal",
+            "forbid_endnote_inserted": false,
             "desc": "Set endnote number format to 1, 2, 3..."
           }
         ]
@@ -1246,7 +1341,9 @@
           {
             "type": "word_xml_contains",
             "part": "word/diagrams/colors1.xml",
-            "needles": ["accent5_6"],
+            "needles": [
+              "accent5_6"
+            ],
             "desc": "Apply Colorful Range - Accent Colors 5 to 6 to SmartArt"
           }
         ]
@@ -1257,7 +1354,9 @@
         "checks": [
           {
             "type": "word_diagram_contains",
-            "needles": ["Be Accountable and Transparent"],
+            "needles": [
+              "Be Accountable and Transparent"
+            ],
             "desc": "Add fourth SmartArt shape with text 'Be Accountable and Transparent'"
           }
         ]
@@ -1267,9 +1366,10 @@
         "domainId": "W_D5",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "word/document.xml",
-            "not_contains": ["<wp:align>bottom</wp:align>"],
+            "type": "word_structural_check",
+            "mode": "smartart_between",
+            "after_text": "1909",
+            "before_text": "Code of Ethics",
             "desc": "Move SmartArt to page 1 between heading and '1 Code of Ethics'"
           }
         ]
@@ -1328,9 +1428,9 @@
         "domainId": "W_D3",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "word/document.xml",
-            "not_contains": ["w=\"7110\""],
+            "type": "word_structural_check",
+            "mode": "table_autofit_contents",
+            "forbid_width": "7110",
             "desc": "Set table size to AutoFit Contents"
           }
         ]
@@ -1359,7 +1459,7 @@
           {
             "type": "word_text_contains",
             "needle": "Registered®",
-            "alt_needle": "Registered\u00ae",
+            "alt_needle": "Registered®",
             "desc": "Insert Registered Trademark (®) symbol after 'Registered'"
           }
         ]
@@ -1370,7 +1470,11 @@
         "checks": [
           {
             "type": "word_small_caps",
-            "needles": ["Trademark", "Registered", "Copyright"],
+            "needles": [
+              "Trademark",
+              "Registered",
+              "Copyright"
+            ],
             "desc": "Apply Small Caps effect to headings Trademark, Registered, and Copyright"
           }
         ]
@@ -1478,7 +1582,9 @@
           {
             "type": "word_xml_contains",
             "part": "word/settings.xml",
-            "needles": ["trackRevisions"],
+            "needles": [
+              "trackRevisions"
+            ],
             "desc": "Enable Track Changes for future modifications"
           }
         ]
@@ -1499,10 +1605,11 @@
         "domainId": "W_D3",
         "checks": [
           {
-            "type": "word_xml_contains",
-            "part": "word/numbering.xml",
-            "needles": ["startOverride", "lvlOverride"],
-            "any_match": true,
+            "type": "word_structural_check",
+            "mode": "list_restart_at",
+            "after_heading": "What is Regular Maintenance",
+            "first_item": "Back up your files",
+            "starter_num_id": "2",
             "desc": "Restart numbered list below 'What is Regular Maintenance?' at 1..5"
           }
         ]
@@ -1523,9 +1630,14 @@
         "domainId": "W_D1",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "word/document.xml",
-            "not_contains": ["3417570"],
+            "type": "word_object_position",
+            "para_contains": "Does your computer",
+            "relative_h": "margin",
+            "align_h": "left",
+            "pos_h_max_emu": 150000,
+            "align_v": "top",
+            "pos_v_max_emu": 150000,
+            "require_tag": "pic",
             "desc": "Align top image with left margin and first sentence"
           }
         ]
@@ -1540,9 +1652,12 @@
         "domainId": "W_D2",
         "checks": [
           {
-            "type": "word_xml_contains",
-            "part": "word/document.xml",
-            "needles": ["<am3d:model3d", "<wp:align>center</wp:align>", "wrapSquare"],
+            "type": "word_object_position",
+            "align_h": "center",
+            "align_v": "center",
+            "wrap": "wrapSquare",
+            "require_tag": "model3d",
+            "min_count": 1,
             "desc": "Insert Visor.glb in page 2 gray cell, Middle Center with Square wrapping"
           }
         ]
@@ -1554,7 +1669,7 @@
           {
             "type": "word_text_contains",
             "needle": "Game Over™",
-            "alt_needle": "Game Over\u2122",
+            "alt_needle": "Game Over™",
             "desc": "Add Trademark (™) immediately after 'Game Over'"
           }
         ]
@@ -1588,10 +1703,10 @@
         "domainId": "W_D2",
         "checks": [
           {
-            "type": "word_xml_contains",
-            "part": "word/document.xml",
-            "needles": ["backgroundRemoval", "imgLayer"],
-            "any_match": true,
+            "type": "word_picture_effect",
+            "require_tags": [
+              "backgroundRemoval"
+            ],
             "desc": "Remove background from the game characters illustration on page 1"
           }
         ]
@@ -1606,10 +1721,9 @@
         "domainId": "W_D2",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "word/document.xml",
-            "case_insensitive": false,
-            "contains_any": ["BIBLIOGRAPHY", "Bibliographies"],
+            "type": "word_structural_check",
+            "mode": "bib_after_heading",
+            "heading": "Bibliography",
             "desc": "Insert Bibliography below the Bibliography heading on the last page"
           }
         ]
@@ -1643,10 +1757,10 @@
         "domainId": "W_D4",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "word/document.xml",
-            "case_insensitive": false,
-            "contains_all": ["CITATION", "Dav16"],
+            "type": "word_structural_check",
+            "mode": "citation_near",
+            "anchor_text": "created rock art",
+            "citation_tag": "Dav16",
             "desc": "Insert citation for David Greywolf after '...created rock art.'"
           }
         ]
@@ -1677,10 +1791,11 @@
         "domainId": "W_D2",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "word/document.xml",
-            "contains_all": ["<w:i/>"],
-            "min_occurrences": 28,
+            "type": "word_formatting_on_text",
+            "field_contains": "DATE",
+            "bold": true,
+            "italic": true,
+            "require_theme_color": "accent5",
             "desc": "Copy formatting of 'Vol 5 Issue 1' to the date in the opposite corner"
           }
         ]
@@ -1701,10 +1816,11 @@
         "domainId": "W_D3",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "word/document.xml",
-            "not_contains": ["w:w=\"1323\""],
-            "contains_any": ["w:w=\"1440\"", "w:w=\"1441\"", "w:w=\"1439\""],
+            "type": "word_structural_check",
+            "mode": "table_column_width",
+            "column_header": "Month",
+            "width_twips": 1440,
+            "tol_twips": 45,
             "desc": "Change width of table column 'Month' to 1.0\" (2.54 cm)"
           }
         ]
@@ -1733,14 +1849,27 @@
             "type": "zip_part_check",
             "part": "word/diagrams/colors1.xml",
             "exists": true,
-            "contains_all": ["accent5"],
+            "contains_all": [
+              "accent5"
+            ],
             "desc": "Add SmartArt Basic Process (6\" x 0.5\", Colored Fill - Accent 5)"
           },
           {
             "type": "word_xml_contains",
             "part": "word/diagrams/data1.xml",
-            "needles": ["process"],
+            "needles": [
+              "process"
+            ],
             "desc": "Verify SmartArt Basic Process layout data part"
+          },
+          {
+            "type": "word_object_position",
+            "inline_or_anchor": true,
+            "require_tag": "relIds",
+            "width_in": 6.0,
+            "height_in": 0.5,
+            "tol_in": 0.15,
+            "desc": "Verify SmartArt Basic Process dimensions 6\" wide x 0.5\" high"
           }
         ]
       }
@@ -1778,13 +1907,15 @@
           {
             "type": "word_page_setup",
             "columns": 2,
-            "desc": "Format lists below 'Choosing a Tree' into 2 columns"
+            "desc": "Format lists below 'Choosing a Tree' into 2 columns",
+            "not_whole_doc": true
           },
           {
-            "type": "word_xml_contains",
-            "part": "word/document.xml",
-            "needles": ["w:sep=\"1\""],
-            "desc": "Add vertical line separating the two columns"
+            "type": "word_structural_check",
+            "mode": "cols_sep_and_width",
+            "width_twips": 4464,
+            "tol_twips": 180,
+            "desc": "Add vertical line separating the two columns (3.1\" width)"
           }
         ]
       },
@@ -1793,9 +1924,9 @@
         "domainId": "W_D3",
         "checks": [
           {
-            "type": "word_xml_contains",
-            "part": "word/document.xml",
-            "needles": ["w:type=\"column\""],
+            "type": "word_structural_check",
+            "mode": "column_break_near",
+            "anchor_text": "bigger the root ball",
             "desc": "Insert Column Break before 'The bigger the root ball, the better.'"
           }
         ]
@@ -1805,9 +1936,9 @@
         "domainId": "W_D3",
         "checks": [
           {
-            "type": "word_xml_contains",
-            "part": "word/document.xml",
-            "needles": ["tblCaption", "Office Hours"],
+            "type": "word_structural_check",
+            "mode": "table_caption_exact",
+            "title": "Office Hours",
             "desc": "Add alternative text title 'Office Hours' to the table"
           }
         ]
@@ -1824,8 +1955,16 @@
           {
             "type": "zip_part_check",
             "part": "word/document.xml",
-            "contains_all": ["Hey,", "Workshop", "Saturday"],
-            "not_contains": ["<w:ins", "<w:del", "Friday"],
+            "contains_all": [
+              "Hey,",
+              "Workshop",
+              "Saturday"
+            ],
+            "not_contains": [
+              "<w:ins",
+              "<w:del",
+              "Friday"
+            ],
             "desc": "Accept 'Hey, Teachers!' and 'Workshop', reject 'Friday' (keep 'Saturday')"
           }
         ]
@@ -1857,10 +1996,9 @@
         "domainId": "W_D5",
         "checks": [
           {
-            "type": "zip_part_check",
-            "prefix": "word/",
-            "suffix": ".xml",
-            "contains_all": ["relaxedInset"],
+            "type": "word_structural_check",
+            "mode": "smartart_bevel_all",
+            "min_count": 3,
             "desc": "Apply Bevel, Relaxed Inset shape effect to the three SmartArt shapes"
           }
         ]

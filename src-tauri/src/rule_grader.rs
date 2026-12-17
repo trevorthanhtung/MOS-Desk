@@ -423,6 +423,66 @@ fn localize_grade_msg_vi(msg: &str) -> String {
         (" (expected ", " (cần là "),
         (" is '", " đang là '"),
         (" is ", " đang là "),
+        ("Hyperlink text '", "Chữ gắn hyperlink '"),
+        ("' includes extra spaces; select only the target word without spaces.", "' đang bị dư khoảng trắng; hãy bôi đúng từ (không kèm dấu cách)."),
+        ("Hyperlink text is '", "Chữ gắn hyperlink đang là '"),
+        ("Missing hyperlink pointing to '", "Chưa thấy hyperlink trỏ tới '"),
+        ("Bookmark '", "Bookmark '"),
+        ("' includes extra spaces; select only the target text without spaces.", "' đang bị dư khoảng trắng; hãy chọn đúng chữ (không kèm dấu cách)."),
+        ("' was placed on '", "' đang gắn vào '"),
+        (" contains extra leading/trailing spaces (", " đang bị dư khoảng trắng ở đầu/cuối ("),
+        ("All sections must use ", "Toàn bộ các phần (section) phải dùng hướng trang "),
+        ("Columns were applied to the whole document; select only the required text.", "Bạn đang chia cột cho toàn bộ tài liệu; chỉ chọn đúng đoạn đề yêu cầu (Apply to: Selected text)."),
+        ("Transition '", "Hiệu ứng chuyển trang '"),
+        ("' was applied to other slides too (Apply To All error); apply only to slide ", "' bị gắn nhầm sang các slide khác (lỗi Apply To All); chỉ gắn cho slide "),
+        ("Center picture is not vertically aligned to slide middle (Align Middle).", "Ảnh ở giữa chưa được căn giữa theo chiều dọc của slide (Align Middle)."),
+        ("Center picture is not in front of the other pictures (Bring to Front).", "Ảnh ở giữa chưa được đưa lên lớp trên cùng (Bring to Front)."),
+        ("Equal sign shapes must be grouped together.", "Các hình dấu bằng phải được nhóm lại (Group)."),
+        ("Equal sign shapes are not center-aligned to each other.", "Các hình dấu bằng chưa được căn giữa thẳng hàng với nhau (Align Center)."),
+        ("Equal sign shapes were aligned to slide center instead of the top shape (use Align Selected Objects).", "Bạn đã bấm nhầm Align to Slide đẩy hình ra giữa slide; hãy dùng Align Selected Objects theo hình trên cùng."),
+        ("Shadow effect must be applied to the target shape (", "Hiệu ứng bóng đổ phải gắn đúng vào hình mục tiêu ("),
+        ("Wrong shadow direction on target shape; select Inside: Bottom Right.", "Sai hướng bóng đổ trên hình mục tiêu; hãy chọn đúng Inside: Bottom Right."),
+        ("Object position/wrapping mismatch; expected ", "Vị trí hoặc kiểu bọc chữ của đối tượng chưa đúng; cần "),
+        ("Only part of the text was formatted; apply formatting to the entire target text.", "Mới định dạng một phần chữ; hãy bôi đủ toàn bộ cụm chữ theo yêu cầu."),
+        ("Chart bounds ", "Khung biểu đồ "),
+        ("Outline must be applied to both rows and columns on '", "Cần tạo nhóm (Outline) cho cả hàng và cột trên '"),
+        ("Table color filter missing or wrong color on '", "Bộ lọc màu (Filter by Color) bị thiếu hoặc chọn sai màu trên '"),
+        ("Worksheet header on '", "Tiêu đề đầu trang (Header) trên '"),
+        ("3D model must be placed inside the shaded text box.", "Mô hình 3D phải được đặt vào bên trong hộp văn bản có nền tô màu."),
+        ("List numbering was not restarted at 1 after '", "Danh sách chưa được đặt lại bắt đầu từ 1 sau mục '"),
+        ("Column break must be placed at '", "Ngắt cột (Column Break) phải đặt đúng tại '"),
+        ("Citation '", "Trích dẫn '"),
+        (" must be inserted in paragraph '", " phải được chèn đúng tại đoạn '"),
+        ("Bibliography must be inserted below the '", "Mục lục tài liệu tham khảo (Bibliography) phải chèn phía dưới tiêu đề '"),
+        ("Table column '", "Cột bảng '"),
+        ("Table cell margins must set both Left and Right to ", "Lề ô bảng phải đặt cả Trái và Phải thành "),
+        ("Top row of table must be split into two cells: ", "Hàng đầu của bảng phải được tách thành 2 ô: "),
+        ("Split table starting with '", "Bảng tách bắt đầu bằng '"),
+        ("Margins must be Wide only below the Section Break (section 1 was modified).", "Lề rộng (Wide) chỉ áp dụng phía dưới Section Break (phần đầu đã bị đổi nhầm)."),
+        ("Endnote number format must be decimal (1, 2, 3...) inside endnote properties.", "Định dạng số Endnote phải là 1, 2, 3... trong Endnote Properties."),
+        ("Do not insert an actual endnote; only change the endnote number format.", "Không chèn Endnote mới; chỉ đổi định dạng số Endnote."),
+        ("Table alternative text title must be '", "Tiêu đề Alt Text của bảng phải là '"),
+        ("SmartArt must be moved between '", "SmartArt phải được di chuyển vào giữa '"),
+        ("Bevel Relaxed Inset must be applied to all ", "Hiệu ứng Bevel Relaxed Inset phải gắn đủ cho cả "),
+        ("Table must be set to AutoFit Contents.", "Bảng phải được đặt chế độ AutoFit Contents."),
+        ("Footer must use a styled footer layout (Ion Dark) with page numbering.", "Chân trang phải dùng mẫu có định dạng (Ion Dark) và số trang."),
+        ("Sidebar list bullets must be changed to a solid square.", "Dấu đầu dòng của danh sách sidebar phải đổi sang ô vuông đặc (solid square)."),
+        ("Two-column section must have line between and width ~3.1 in.", "Phần chia 2 cột phải có đường kẻ giữa và độ rộng khoảng 3.1 inch."),
+        ("Picture effect mismatch; required ", "Hiệu ứng hình ảnh chưa đúng; cần "),
+        ("Picture size/crop/style mismatch on slide ", "Kích thước/cắt hình/kiểu ảnh chưa đúng trên slide "),
+        ("WordArt style with shadow must be applied to '", "Kiểu chữ WordArt có bóng đổ phải áp dụng đúng cho '"),
+        ("Target shape must match style/dimensions: ", "Hình mục tiêu chưa đúng kiểu hoặc kích thước: "),
+        ("Motion path on slide must be changed to Square.", "Đường chuyển động (Motion Path) trên slide phải đổi thành hình vuông (Square)."),
+        ("All list animations on slide must enter From Bottom-Right.", "Toàn bộ hiệu ứng danh sách trên slide phải vào từ góc Dưới-Phải (From Bottom-Right)."),
+        ("Slide animation order mismatch; expected ", "Thứ tự hiệu ứng trên slide chưa đúng; cần theo thứ tự "),
+        ("Group on slide must contain both the picture and '", "Nhóm đối tượng trên slide phải gồm cả hình ảnh và hộp chữ '"),
+        ("All 7 list items must use Hollow Square Bullets.", "Cả 7 dòng danh sách phải dùng dấu đầu dòng ô vuông rỗng (Hollow Square Bullets)."),
+        ("Handout Master header placeholder must contain '", "Ô tiêu đề đầu trang (Header) của Handout Master phải chứa '"),
+        ("Custom layout must contain only a Picture placeholder (remove extra body/content placeholders).", "Bố cục tùy chỉnh chỉ được chứa khung Picture (xóa bỏ các khung nội dung/chữ thừa)."),
+        ("Duplicated slide must have 3 in picture height and Morph transition applied only to that slide.", "Slide nhân bản phải có ảnh cao 3 inch và hiệu ứng Morph chỉ gắn riêng cho slide đó."),
+        ("Slide must contain a Pareto chart.", "Slide phải chứa biểu đồ Pareto."),
+        ("Slide Zoom must link to slide ", "Slide Zoom phải liên kết tới slide "),
+        ("Summary Zoom must link only to the specified slides.", "Summary Zoom chỉ được liên kết tới đúng các slide đề yêu cầu."),
         ("'(none)'", "(chưa đặt)"),
         ("(none)", "(trống)"),
     ] {
@@ -1908,6 +1968,12 @@ fn eval_excel_check(
                     if norm_ws(actual).to_lowercase() != norm_ws(exp_str).to_lowercase() {
                         return (false, format!("{}!{} is '{}', expected '{}'.", s, coord, actual, exp_str));
                     }
+                    if actual != actual.trim() {
+                        return (
+                            false,
+                            format!("{}!{} contains extra leading/trailing spaces ('{}').", s, coord, actual),
+                        );
+                    }
                 }
             }
             (true, format!("Expected values verified on '{}'.", s))
@@ -3235,7 +3301,11 @@ fn eval_excel_check(
         | "excel_chart_xml"
         | "excel_print_titles"
         | "excel_print_area"
-        | "excel_row_col_count" => eval_excel_extra_check(pkg, ctx, ctype, s, spec),
+        | "excel_row_col_count"
+        | "excel_chart_bounds"
+        | "excel_outline_levels"
+        | "excel_table_color_filter"
+        | "excel_header_footer_xml" => eval_excel_extra_check(pkg, ctx, ctype, s, spec),
         other => (false, format!("Unknown check type: {}", other)),
     }
 }
@@ -3251,20 +3321,100 @@ fn eval_office_check(pkg: &OpenXmlPackage, spec: &Value, file_path: &Path) -> (b
     match ctype {
         // ---- WORD CHECKS ----
         "word_hyperlink" => {
-            let needle = spec.get("anchor_contains").and_then(|v| v.as_str()).unwrap_or("").to_lowercase();
-            let ok = Document::parse(&doc_xml)
-                .map(|d| {
-                    d.descendants()
-                        .filter(|n| n.tag_name().name() == "hyperlink")
-                        .any(|n| {
-                            find_attr_ci(n, "anchor")
-                                .map(|a| a.to_lowercase().contains(&needle))
-                                .unwrap_or(false)
-                                || find_attr_ci(n, "id").is_some()
-                        })
-                })
-                .unwrap_or(false);
-            (ok, if ok { "Word hyperlink verified.".into() } else { format!("Missing hyperlink pointing to '{}'.", needle) })
+            let needle = spec
+                .get("anchor_contains")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_lowercase();
+            let target_all: Vec<String> = spec_str_list(spec, "target_contains_all")
+                .into_iter()
+                .map(|s| s.to_lowercase())
+                .collect();
+            let text_exact = spec.get("text_exact").and_then(|v| v.as_str()).unwrap_or("");
+            let Ok(doc) = Document::parse(&doc_xml) else {
+                return (false, "Cannot read Word document.".into());
+            };
+            let mut rel_targets: HashMap<String, String> = HashMap::new();
+            if !target_all.is_empty() {
+                let rels_xml = pkg.read_str("word/_rels/document.xml.rels").unwrap_or_default();
+                if let Ok(rdoc) = Document::parse(&rels_xml) {
+                    for rel in rdoc.descendants().filter(|n| n.tag_name().name() == "Relationship") {
+                        if let (Some(id), Some(target)) =
+                            (find_attr_ci(rel, "Id"), find_attr_ci(rel, "Target"))
+                        {
+                            rel_targets.insert(id.to_string(), target.to_lowercase());
+                        }
+                    }
+                }
+            }
+            let mut edge_ws_text: Option<String> = None;
+            let mut wrong_text: Option<String> = None;
+            for hl in doc.descendants().filter(|n| n.tag_name().name() == "hyperlink") {
+                let target_ok = if !target_all.is_empty() {
+                    find_attr_ci(hl, "id")
+                        .and_then(|rid| rel_targets.get(rid))
+                        .map(|t| target_all.iter().all(|need| t.contains(need.as_str())))
+                        .unwrap_or(false)
+                } else if needle.is_empty() {
+                    find_attr_ci(hl, "anchor").is_some() || find_attr_ci(hl, "id").is_some()
+                } else {
+                    find_attr_ci(hl, "anchor")
+                        .map(|a| a.to_lowercase().contains(&needle))
+                        .unwrap_or(false)
+                };
+                if !target_ok {
+                    continue;
+                }
+                let mut raw_text = String::new();
+                for desc in hl.descendants() {
+                    let tname = desc.tag_name().name();
+                    if tname == "t" {
+                        if let Some(txt) = desc.text() {
+                            raw_text.push_str(txt);
+                        }
+                    } else if tname == "tab" {
+                        raw_text.push('\t');
+                    }
+                }
+                let trimmed = raw_text.trim();
+                if text_exact.is_empty() {
+                    if raw_text != trimmed {
+                        edge_ws_text = Some(raw_text);
+                    } else {
+                        return (true, "Word hyperlink verified.".into());
+                    }
+                } else if raw_text == trimmed && raw_text.eq_ignore_ascii_case(text_exact) {
+                    return (true, "Word hyperlink verified.".into());
+                } else if trimmed.eq_ignore_ascii_case(text_exact) && raw_text != trimmed {
+                    edge_ws_text = Some(raw_text);
+                } else {
+                    wrong_text = Some(raw_text);
+                }
+            }
+            if let Some(bad) = edge_ws_text {
+                return (
+                    false,
+                    format!(
+                        "Hyperlink text '{}' includes extra spaces; select only the target word without spaces.",
+                        bad
+                    ),
+                );
+            }
+            if let Some(bad) = wrong_text {
+                return (
+                    false,
+                    format!("Hyperlink text is '{}', expected '{}'.", bad, text_exact),
+                );
+            }
+            let expected_target = if !target_all.is_empty() {
+                target_all.join(" + ")
+            } else {
+                needle
+            };
+            (
+                false,
+                format!("Missing hyperlink pointing to '{}'.", expected_target),
+            )
         }
         "word_table_count" => {
             let Ok(doc) = Document::parse(&doc_xml) else {
@@ -3343,8 +3493,11 @@ fn eval_office_check(pkg: &OpenXmlPackage, spec: &Value, file_path: &Path) -> (b
         }
         "word_margins" => {
             let tol = spec.get("tol").and_then(|v| v.as_i64()).unwrap_or(40);
-            let check = |d: &Document, attr: &str, key: &str| -> bool {
-                let exp = spec.get(key).and_then(|v| v.as_i64()).unwrap_or(1440);
+            let exp_top = spec.get("top").and_then(|v| v.as_i64()).unwrap_or(1440);
+            let exp_bottom = spec.get("bottom").and_then(|v| v.as_i64()).unwrap_or(1440);
+            let exp_left = spec.get("left").and_then(|v| v.as_i64()).unwrap_or(1440);
+            let exp_right = spec.get("right").and_then(|v| v.as_i64()).unwrap_or(1440);
+            let check = |d: &Document, attr: &str, exp: i64| -> bool {
                 let mut found = false;
                 for m in d.descendants().filter(|n| n.tag_name().name() == "pgMar") {
                     found = true;
@@ -3356,9 +3509,27 @@ fn eval_office_check(pkg: &OpenXmlPackage, spec: &Value, file_path: &Path) -> (b
                 found
             };
             let ok = Document::parse(&doc_xml)
-                .map(|d| check(&d, "top", "top") && check(&d, "bottom", "bottom") && check(&d, "left", "left") && check(&d, "right", "right"))
+                .map(|d| {
+                    check(&d, "top", exp_top)
+                        && check(&d, "bottom", exp_bottom)
+                        && check(&d, "left", exp_left)
+                        && check(&d, "right", exp_right)
+                })
                 .unwrap_or(false);
-            (ok, if ok { "Document margins verified.".into() } else { "Margins must be Top/Bottom 1.0 in and Left/Right 1.2 in.".into() })
+            (
+                ok,
+                if ok {
+                    "Document margins verified.".into()
+                } else {
+                    format!(
+                        "Margins must be Top {:.2}\", Bottom {:.2}\", Left {:.2}\", Right {:.2}\" across all sections.",
+                        exp_top as f64 / 1440.0,
+                        exp_bottom as f64 / 1440.0,
+                        exp_left as f64 / 1440.0,
+                        exp_right as f64 / 1440.0
+                    )
+                },
+            )
         }
         "word_style_set" => {
             let sxml = pkg.read_str("word/styles.xml").unwrap_or_default();
@@ -3653,30 +3824,53 @@ fn eval_office_check(pkg: &OpenXmlPackage, spec: &Value, file_path: &Path) -> (b
             let Ok(doc) = Document::parse(&doc_xml) else {
                 return (false, "Cannot read Word document.".into());
             };
+            let mut partial_hit = false;
             let matched_cnt = needles
                 .iter()
                 .filter(|needle| {
                     doc.descendants().filter(|n| n.tag_name().name() == "p").any(|p| {
-                        let mut ptxt = String::new();
-                        let mut has_sc = false;
-                        for t in p.descendants().filter(|x| x.tag_name().name() == "t") {
-                            if let Some(s) = t.text() {
-                                ptxt.push_str(s);
-                            }
-                        }
+                        let ptxt: String = p
+                            .descendants()
+                            .filter(|x| x.tag_name().name() == "t")
+                            .filter_map(|x| x.text())
+                            .collect();
                         if !ptxt.to_lowercase().contains(needle.as_str()) {
                             return false;
                         }
-                        for sc in p.descendants().filter(|x| x.tag_name().name() == "smallCaps") {
-                            if find_attr_ci(sc, "val") != Some("0") {
-                                has_sc = true;
-                            }
+                        let word_runs: Vec<Node> = p
+                            .descendants()
+                            .filter(|x| x.tag_name().name() == "r")
+                            .filter(|r| {
+                                r.descendants()
+                                    .filter(|x| x.tag_name().name() == "t")
+                                    .filter_map(|x| x.text())
+                                    .any(|s| s.chars().any(|c| c.is_alphanumeric()))
+                            })
+                            .collect();
+                        if word_runs.is_empty() {
+                            return false;
                         }
-                        has_sc
+                        let run_has_sc = |r: &Node| -> bool {
+                            r.descendants().any(|x| {
+                                x.tag_name().name() == "smallCaps"
+                                    && !matches!(find_attr_ci(x, "val"), Some("0") | Some("false"))
+                            })
+                        };
+                        let sc_cnt = word_runs.iter().filter(|r| run_has_sc(r)).count();
+                        if sc_cnt > 0 && sc_cnt < word_runs.len() {
+                            partial_hit = true;
+                        }
+                        sc_cnt == word_runs.len()
                     })
                 })
                 .count();
             let ok = !needles.is_empty() && matched_cnt == needles.len();
+            if !ok && partial_hit {
+                return (
+                    false,
+                    "Only part of the text was formatted; apply formatting to the entire target text.".into(),
+                );
+            }
             (ok, if ok { "Small Caps applied to all headings.".into() } else { format!("Small Caps verified on {}/{} headings.", matched_cnt, needles.len()) })
         }
         "word_track_changes_locked" => {
@@ -4063,6 +4257,7 @@ fn eval_office_check(pkg: &OpenXmlPackage, spec: &Value, file_path: &Path) -> (b
         }
         "ppt_all_transition_dur" => {
             let exp_dur = spec.get("dur").and_then(|v| v.as_str()).unwrap_or("1500");
+            let dur_sec = exp_dur.parse::<f64>().unwrap_or(1500.0) / 1000.0;
             let slides = pkg.keys_matching("ppt/slides/slide", ".xml");
             let cnt = slides
                 .iter()
@@ -4078,7 +4273,7 @@ fn eval_office_check(pkg: &OpenXmlPackage, spec: &Value, file_path: &Path) -> (b
                 })
                 .count();
             let ok = !slides.is_empty() && cnt == slides.len();
-            (ok, if ok { "Transition duration verified across all slides.".into() } else { format!("Set transition duration to 1.50s for all slides ({}/{}).", cnt, slides.len()) })
+            (ok, if ok { "Transition duration verified across all slides.".into() } else { format!("Set transition duration to {:.2}s for all slides ({}/{}).", dur_sec, cnt, slides.len()) })
         }
         "ppt_embed_fonts" => {
             let pres = pkg.read_str("ppt/presentation.xml").unwrap_or_default();
@@ -4093,7 +4288,18 @@ fn eval_office_check(pkg: &OpenXmlPackage, spec: &Value, file_path: &Path) -> (b
             let cnt = slides
                 .iter()
                 .filter_map(|k| pkg.read_str(k))
-                .filter(|x| x.to_lowercase().contains(&needle))
+                .filter(|x| {
+                    Document::parse(x)
+                        .map(|d| {
+                            d.descendants()
+                                .filter(|n| n.tag_name().name() == "transition")
+                                .any(|tr| {
+                                    tr.descendants()
+                                        .any(|ch| ch.tag_name().name().to_lowercase().contains(&needle))
+                                })
+                        })
+                        .unwrap_or(false)
+                })
                 .count();
             let ok = !slides.is_empty() && cnt == slides.len();
             (ok, if ok { format!("'{}' transition verified on all slides.", needle) } else { format!("Apply '{}' transition to all slides ({}/{}).", needle, cnt, slides.len()) })
@@ -4147,7 +4353,10 @@ fn eval_office_check(pkg: &OpenXmlPackage, spec: &Value, file_path: &Path) -> (b
         | "word_theme_or_color"
         | "word_drop_cap"
         | "word_inspect_clean"
-        | "word_formatting_on_text" => eval_word_extra_check(pkg, &doc_xml, ctype, spec),
+        | "word_formatting_on_text"
+        | "word_object_position"
+        | "word_picture_effect"
+        | "word_structural_check" => eval_word_extra_check(pkg, &doc_xml, ctype, spec),
         "ppt_slide_text"
         | "ppt_slide_order"
         | "ppt_section"
@@ -4159,7 +4368,15 @@ fn eval_office_check(pkg: &OpenXmlPackage, spec: &Value, file_path: &Path) -> (b
         | "ppt_chart_or_table"
         | "ppt_smartart"
         | "ppt_slide_size"
-        | "ppt_hidden_slide" => eval_ppt_extra_check(pkg, ctype, spec),
+        | "ppt_hidden_slide"
+        | "ppt_shape_effect"
+        | "ppt_shapes_aligned_grouped"
+        | "ppt_picture_align_zorder"
+        | "ppt_hyperlink"
+        | "ppt_picture_props"
+        | "ppt_wordart_on_text"
+        | "ppt_shape_props"
+        | "ppt_structural_check" => eval_ppt_extra_check(pkg, ctype, spec),
         other => (false, format!("Unknown office check type: {}", other)),
     }
 }
@@ -4692,6 +4909,168 @@ fn eval_excel_extra_check(
             }
             (true, format!("Row/column structure on '{}' verified.", s))
         }
+        "excel_chart_bounds" => {
+            let part = spec.get("part").and_then(|v| v.as_str()).unwrap_or("xl/drawings/drawing1.xml");
+            let xml = pkg.read_str(part).unwrap_or_default();
+            let Ok(doc) = Document::parse(&xml) else {
+                return (false, format!("Drawing part '{}' not found.", part));
+            };
+            let fc_min = spec.get("from_col_min").and_then(|v| v.as_i64()).unwrap_or(0);
+            let fc_max = spec.get("from_col_max").and_then(|v| v.as_i64()).unwrap_or(fc_min);
+            let fr_min = spec.get("from_row_min").and_then(|v| v.as_i64()).unwrap_or(0);
+            let fr_max = spec.get("from_row_max").and_then(|v| v.as_i64()).unwrap_or(fr_min);
+            let tc_min = spec.get("to_col_min").and_then(|v| v.as_i64()).unwrap_or(0);
+            let tc_max = spec.get("to_col_max").and_then(|v| v.as_i64()).unwrap_or(tc_min);
+            let tr_min = spec.get("to_row_min").and_then(|v| v.as_i64()).unwrap_or(0);
+            let tr_max = spec.get("to_row_max").and_then(|v| v.as_i64()).unwrap_or(tr_min);
+
+            let child_i64 = |node: Node, name: &str| -> Option<i64> {
+                node.children()
+                    .find(|c| c.tag_name().name() == name)
+                    .and_then(|c| c.text())
+                    .and_then(|t| t.trim().parse::<i64>().ok())
+            };
+            let mut found_desc = String::new();
+            for anc in doc.descendants().filter(|n| n.tag_name().name() == "twoCellAnchor") {
+                if !anc.descendants().any(|n| n.tag_name().name() == "chart") {
+                    continue;
+                }
+                let from = anc.children().find(|c| c.tag_name().name() == "from");
+                let to = anc.children().find(|c| c.tag_name().name() == "to");
+                if let (Some(f), Some(t)) = (from, to) {
+                    let (fc, fr) = (child_i64(f, "col").unwrap_or(-1), child_i64(f, "row").unwrap_or(-1));
+                    let (tc, tr) = (child_i64(t, "col").unwrap_or(-1), child_i64(t, "row").unwrap_or(-1));
+                    found_desc = format!("({},{})->({},{})", fc, fr, tc, tr);
+                    if fc >= fc_min && fc <= fc_max
+                        && fr >= fr_min && fr <= fr_max
+                        && tc >= tc_min && tc <= tc_max
+                        && tr >= tr_min && tr <= tr_max
+                    {
+                        return (true, "Chart bounds verified.".into());
+                    }
+                }
+            }
+            (
+                false,
+                format!(
+                    "Chart bounds {} outside expected range (from col {}..={}, row {}..={}, to col {}..={}, row {}..={}).",
+                    if found_desc.is_empty() { "(none)" } else { &found_desc },
+                    fc_min, fc_max, fr_min, fr_max, tc_min, tc_max, tr_min, tr_max
+                ),
+            )
+        }
+        "excel_outline_levels" => {
+            let Some(spath) = ctx.sheet_path(s) else {
+                return (false, format!("Worksheet '{}' not found.", s));
+            };
+            let xml = pkg.read_str(spath).unwrap_or_default();
+            let Ok(doc) = Document::parse(&xml) else {
+                return (false, format!("Cannot parse worksheet '{}'.", s));
+            };
+            let has_col_outline = doc.descendants().any(|n| {
+                n.tag_name().name() == "col"
+                    && find_attr_ci(n, "outlineLevel")
+                        .and_then(|v| v.parse::<u32>().ok())
+                        .unwrap_or(0)
+                        >= 1
+            });
+            let has_row_outline = doc.descendants().any(|n| {
+                n.tag_name().name() == "row"
+                    && find_attr_ci(n, "outlineLevel")
+                        .and_then(|v| v.parse::<u32>().ok())
+                        .unwrap_or(0)
+                        >= 1
+            });
+            let req_cols = spec.get("require_cols").and_then(|v| v.as_bool()).unwrap_or(true);
+            let req_rows = spec.get("require_rows").and_then(|v| v.as_bool()).unwrap_or(true);
+            let ok = (!req_cols || has_col_outline) && (!req_rows || has_row_outline);
+            (
+                ok,
+                if ok {
+                    format!("Row and column outline verified on '{}'.", s)
+                } else {
+                    format!(
+                        "Outline must be applied to both rows and columns on '{}' (cols={}, rows={}).",
+                        s, has_col_outline, has_row_outline
+                    )
+                },
+            )
+        }
+        "excel_table_color_filter" => {
+            let part = spec.get("part").and_then(|v| v.as_str()).unwrap_or("xl/tables/table1.xml");
+            let expected_rgb = spec.get("rgb_ends_with").and_then(|v| v.as_str()).unwrap_or("").to_uppercase();
+            let txml = pkg.read_str(part).unwrap_or_default();
+            let Ok(tdoc) = Document::parse(&txml) else {
+                return (false, format!("Table '{}' not found.", part));
+            };
+            let dxf_ids: Vec<usize> = tdoc
+                .descendants()
+                .filter(|n| n.tag_name().name() == "colorFilter")
+                .filter_map(|n| find_attr_ci(n, "dxfId").and_then(|v| v.parse::<usize>().ok()))
+                .collect();
+            if dxf_ids.is_empty() {
+                return (false, format!("Table color filter missing or wrong color on '{}'.", part));
+            }
+            if expected_rgb.is_empty() {
+                return (true, "Table color filter verified.".into());
+            }
+            let sxml = pkg.read_str("xl/styles.xml").unwrap_or_default();
+            let Ok(sdoc) = Document::parse(&sxml) else {
+                return (false, "Cannot read xl/styles.xml.".into());
+            };
+            let dxfs: Vec<Node> = sdoc
+                .descendants()
+                .filter(|n| n.tag_name().name() == "dxfs")
+                .flat_map(|d| d.children().filter(|c| c.tag_name().name() == "dxf"))
+                .collect();
+            let ok = dxf_ids.iter().any(|&id| {
+                dxfs.get(id)
+                    .map(|dxf| {
+                        dxf.descendants().any(|n| {
+                            matches!(n.tag_name().name(), "fgColor" | "bgColor")
+                                && find_attr_ci(n, "rgb")
+                                    .map(|r| r.to_uppercase().ends_with(&expected_rgb))
+                                    .unwrap_or(false)
+                        })
+                    })
+                    .unwrap_or(false)
+            });
+            (
+                ok,
+                if ok {
+                    "Table color filter verified.".into()
+                } else {
+                    format!("Table color filter missing or wrong color on '{}'.", part)
+                },
+            )
+        }
+        "excel_header_footer_xml" => {
+            let Some(spath) = ctx.sheet_path(s) else {
+                return (false, format!("Worksheet '{}' not found.", s));
+            };
+            let xml = pkg.read_str(spath).unwrap_or_default();
+            let Ok(doc) = Document::parse(&xml) else {
+                return (false, format!("Cannot parse worksheet '{}'.", s));
+            };
+            let tag = spec.get("tag").and_then(|v| v.as_str()).unwrap_or("oddHeader");
+            let needles = spec_str_list(spec, "contains_all");
+            let hdr_txt: String = doc
+                .descendants()
+                .filter(|n| n.tag_name().name() == tag)
+                .filter_map(|n| n.text())
+                .collect::<Vec<_>>()
+                .join(" ");
+            let low = hdr_txt.to_lowercase();
+            let ok = !hdr_txt.is_empty() && needles.iter().all(|n| low.contains(&n.to_lowercase()));
+            (
+                ok,
+                if ok {
+                    format!("Worksheet {} on '{}' verified.", tag, s)
+                } else {
+                    format!("Worksheet header on '{}' must include {:?}.", s, needles)
+                },
+            )
+        }
         _ => (false, format!("Unsupported Excel check: {}", ctype)),
     }
 }
@@ -4912,23 +5291,57 @@ fn eval_word_extra_check(
                 return (false, "Cannot read Word document.".into());
             };
             if let Some(orient) = spec.get("orientation").and_then(|v| v.as_str()) {
-                let ok_o = doc.descendants().any(|n| {
-                    n.tag_name().name() == "pgSz"
-                        && find_attr_ci(n, "orient")
-                            .map(|v| v.eq_ignore_ascii_case(orient))
-                            .unwrap_or(orient.eq_ignore_ascii_case("portrait"))
-                });
+                let pg_szs: Vec<Node> = doc
+                    .descendants()
+                    .filter(|n| n.tag_name().name() == "pgSz")
+                    .collect();
+                let matches_orient = |n: &Node| -> bool {
+                    find_attr_ci(*n, "orient")
+                        .map(|v| v.eq_ignore_ascii_case(orient))
+                        .unwrap_or(orient.eq_ignore_ascii_case("portrait"))
+                };
+                let all_sec = spec.get("all_sections").and_then(|v| v.as_bool()) == Some(true);
+                let ok_o = if all_sec {
+                    !pg_szs.is_empty() && pg_szs.iter().all(matches_orient)
+                } else {
+                    pg_szs.iter().any(matches_orient)
+                };
                 if !ok_o {
-                    return (false, format!("Set page orientation to {}.", orient));
+                    return (
+                        false,
+                        if all_sec {
+                            format!("All sections must use {} orientation.", orient)
+                        } else {
+                            format!("Set page orientation to {}.", orient)
+                        },
+                    );
                 }
             }
             if let Some(cols) = spec.get("columns").and_then(|v| v.as_u64()) {
-                let ok_c = doc.descendants().any(|n| {
-                    n.tag_name().name() == "cols"
-                        && find_attr_ci(n, "num").and_then(|v| v.parse::<u64>().ok()) == Some(cols)
-                });
-                if !ok_c {
+                let sect_prs: Vec<Node> = doc
+                    .descendants()
+                    .filter(|n| n.tag_name().name() == "sectPr")
+                    .collect();
+                let section_cols = |sp: &Node| -> u64 {
+                    sp.children()
+                        .find(|c| c.tag_name().name() == "cols")
+                        .and_then(|c| find_attr_ci(c, "num"))
+                        .and_then(|v| v.parse::<u64>().ok())
+                        .unwrap_or(1)
+                };
+                let has_target = sect_prs.iter().any(|sp| section_cols(sp) == cols);
+                if !has_target {
                     return (false, format!("Format text into {} column(s).", cols));
+                }
+                if spec.get("not_whole_doc").and_then(|v| v.as_bool()) == Some(true)
+                    && cols > 1
+                    && !sect_prs.iter().any(|sp| section_cols(sp) == 1)
+                {
+                    return (
+                        false,
+                        "Columns were applied to the whole document; select only the required text."
+                            .into(),
+                    );
                 }
             }
             if let Some(ms) = spec.get("min_sections").and_then(|v| v.as_u64()) {
@@ -4970,18 +5383,93 @@ fn eval_word_extra_check(
             let Ok(doc) = Document::parse(doc_xml) else {
                 return (false, "Cannot read Word document.".into());
             };
-            let bms: Vec<String> = doc
-                .descendants()
-                .filter(|n| n.tag_name().name() == "bookmarkStart")
-                .filter_map(|n| find_attr_ci(n, "name").map(|s| s.to_string()))
-                .filter(|s| !s.starts_with('_'))
-                .collect();
-            let min_c = spec.get("min_count").and_then(|v| v.as_u64()).unwrap_or(1) as usize;
-            let mut ok = bms.len() >= min_c;
-            if let Some(nc) = spec.get("name_contains").and_then(|v| v.as_str()) {
-                ok = ok && bms.iter().any(|b| b.to_lowercase().contains(&nc.to_lowercase()));
+            let mut bm_spans: Vec<(String, String)> = Vec::new();
+            let mut active: Vec<(String, String, String)> = Vec::new();
+            for n in doc.descendants() {
+                match n.tag_name().name() {
+                    "bookmarkStart" => {
+                        if let (Some(id), Some(name)) =
+                            (find_attr_ci(n, "id"), find_attr_ci(n, "name"))
+                        {
+                            if !name.starts_with('_') {
+                                active.push((id.to_string(), name.to_string(), String::new()));
+                            }
+                        }
+                    }
+                    "t" => {
+                        if let Some(txt) = n.text() {
+                            for item in &mut active {
+                                item.2.push_str(txt);
+                            }
+                        }
+                    }
+                    "bookmarkEnd" => {
+                        if let Some(id) = find_attr_ci(n, "id") {
+                            if let Some(pos) = active.iter().position(|x| x.0 == id) {
+                                let (_, name, text) = active.remove(pos);
+                                bm_spans.push((name, text));
+                            }
+                        }
+                    }
+                    _ => {}
+                }
             }
-            (ok, if ok { "Word bookmark verified.".into() } else { "Required Word bookmark not found.".into() })
+            for (_, name, text) in active {
+                bm_spans.push((name, text));
+            }
+            let min_c = spec.get("min_count").and_then(|v| v.as_u64()).unwrap_or(1) as usize;
+            if bm_spans.len() < min_c {
+                return (false, "Required Word bookmark not found.".into());
+            }
+            let name_filter = spec
+                .get("name_contains")
+                .and_then(|v| v.as_str())
+                .map(|s| s.to_lowercase());
+            let matched: Vec<&(String, String)> = bm_spans
+                .iter()
+                .filter(|(name, _)| {
+                    name_filter
+                        .as_ref()
+                        .map(|nf| name.to_lowercase().contains(nf.as_str()))
+                        .unwrap_or(true)
+                })
+                .collect();
+            if matched.is_empty() {
+                return (false, "Required Word bookmark not found.".into());
+            }
+            if let Some(text_exact) = spec.get("text_exact").and_then(|v| v.as_str()) {
+                let mut edge_ws: Option<(String, String)> = None;
+                let mut wrong: Option<(String, String)> = None;
+                for (name, raw_text) in &matched {
+                    let trimmed = raw_text.trim();
+                    if raw_text == trimmed && raw_text.eq_ignore_ascii_case(text_exact) {
+                        return (true, "Word bookmark verified.".into());
+                    } else if trimmed.eq_ignore_ascii_case(text_exact) && raw_text != trimmed {
+                        edge_ws = Some((name.clone(), raw_text.clone()));
+                    } else {
+                        wrong = Some((name.clone(), raw_text.clone()));
+                    }
+                }
+                if let Some((nm, bad)) = edge_ws {
+                    return (
+                        false,
+                        format!(
+                            "Bookmark '{}' includes extra spaces; select only the target text without spaces ('{}').",
+                            nm, bad
+                        ),
+                    );
+                }
+                if let Some((nm, bad)) = wrong {
+                    return (
+                        false,
+                        format!(
+                            "Bookmark '{}' was placed on '{}', expected '{}'.",
+                            nm, bad, text_exact
+                        ),
+                    );
+                }
+            }
+            (true, "Word bookmark verified.".into())
         }
         "word_footnote_endnote" => {
             let kind = spec.get("kind").and_then(|v| v.as_str()).unwrap_or("footnote");
@@ -5153,69 +5641,195 @@ fn eval_word_extra_check(
         }
         "word_formatting_on_text" => {
             let needle = spec.get("text_contains").and_then(|v| v.as_str()).unwrap_or("").to_lowercase();
+            let field_needle = spec.get("field_contains").and_then(|v| v.as_str()).unwrap_or("").to_lowercase();
+            let strict_all = spec.get("strict_all_runs").and_then(|v| v.as_bool()) == Some(true);
             let Ok(doc) = Document::parse(doc_xml) else {
                 return (false, "Cannot read Word document.".into());
+            };
+            let mut partial_hit = false;
+            let run_flag = |r: &Node, tag: &str| -> bool {
+                r.descendants().any(|n| {
+                    n.tag_name().name() == tag
+                        && !matches!(find_attr_ci(n, "val"), Some("0") | Some("false") | Some("none"))
+                })
             };
             let ok = doc
                 .descendants()
                 .filter(|n| n.tag_name().name() == "p")
                 .any(|p| {
-                    let ptext: String = p
-                        .descendants()
-                        .filter(|n| n.tag_name().name() == "t")
+                    let direct_runs: Vec<Node> = p
+                        .children()
+                        .flat_map(|c| {
+                            let tn = c.tag_name().name();
+                            if tn == "r" {
+                                vec![c]
+                            } else if matches!(tn, "hyperlink" | "ins" | "fldSimple" | "smartTag") {
+                                c.children().filter(|gc| gc.tag_name().name() == "r").collect()
+                            } else {
+                                Vec::new()
+                            }
+                        })
+                        .collect();
+                    let ptext: String = direct_runs
+                        .iter()
+                        .flat_map(|r| r.children().filter(|n| n.tag_name().name() == "t"))
                         .filter_map(|n| n.text())
                         .collect();
-                    if !needle.is_empty() && !ptext.to_lowercase().contains(&needle) {
+                    if !field_needle.is_empty() {
+                        let instr: String = direct_runs
+                            .iter()
+                            .flat_map(|r| r.children().filter(|n| n.tag_name().name() == "instrText"))
+                            .filter_map(|n| n.text())
+                            .collect();
+                        if !instr.to_lowercase().contains(&field_needle) {
+                            return false;
+                        }
+                    } else if !needle.is_empty() && !ptext.to_lowercase().contains(&needle) {
                         return false;
                     }
                     let mut p_ok = true;
                     if let Some(sc) = spec.get("style_contains").and_then(|v| v.as_str()) {
                         p_ok = p_ok
-                            && p.descendants().any(|n| {
-                                n.tag_name().name() == "pStyle"
-                                    && find_attr_ci(n, "val")
-                                        .map(|v| v.to_lowercase().contains(&sc.to_lowercase()))
-                                        .unwrap_or(false)
-                            });
+                            && p.children()
+                                .find(|c| c.tag_name().name() == "pPr")
+                                .and_then(|pr| pr.children().find(|c| c.tag_name().name() == "pStyle"))
+                                .and_then(|ps| find_attr_ci(ps, "val"))
+                                .map(|v| v.to_lowercase().contains(&sc.to_lowercase()))
+                                .unwrap_or(false);
                     }
-                    let matching_runs: Vec<Node> = p
-                        .descendants()
-                        .filter(|n| n.tag_name().name() == "r")
+                    let target_runs_only = spec.get("target_runs_only").and_then(|v| v.as_bool()) == Some(true);
+                    let matching_runs: Vec<Node> = direct_runs
+                        .into_iter()
                         .filter(|r| {
-                            needle.is_empty()
-                                || r.descendants()
-                                    .filter(|n| n.tag_name().name() == "t")
-                                    .filter_map(|n| n.text())
-                                    .collect::<String>()
-                                    .to_lowercase()
-                                    .contains(&needle)
-                                || ptext.to_lowercase().contains(&needle)
+                            let rtxt: String = r
+                                .children()
+                                .filter(|n| n.tag_name().name() == "t")
+                                .filter_map(|n| n.text())
+                                .collect();
+                            if target_runs_only {
+                                !rtxt.trim().is_empty() && rtxt.to_lowercase().contains(&needle)
+                            } else if !field_needle.is_empty() {
+                                !rtxt.trim().is_empty()
+                            } else if strict_all {
+                                rtxt.chars().any(|c| c.is_alphanumeric())
+                            } else {
+                                needle.is_empty()
+                                    || rtxt.to_lowercase().contains(&needle)
+                                    || ptext.to_lowercase().contains(&needle)
+                            }
                         })
                         .collect();
+                    if let Some(al) = spec.get("align").and_then(|v| v.as_str()) {
+                        p_ok = p_ok
+                            && p.children()
+                                .find(|c| c.tag_name().name() == "pPr")
+                                .and_then(|pr| pr.children().find(|c| c.tag_name().name() == "jc"))
+                                .and_then(|jc| find_attr_ci(jc, "val"))
+                                .map(|v| v.eq_ignore_ascii_case(al))
+                                .unwrap_or(false);
+                    }
+                    let para_rpr = p
+                        .children()
+                        .find(|c| c.tag_name().name() == "pPr")
+                        .and_then(|pr| pr.children().find(|c| c.tag_name().name() == "rPr"));
+                    let allow_para_inherit = spec.get("allow_para_inherit").and_then(|v| v.as_bool()) == Some(true);
+                    let run_eff_flag = |r: &Node, tag: &str| -> bool {
+                        let explicit_off = r.descendants().any(|n| {
+                            n.tag_name().name() == tag
+                                && matches!(find_attr_ci(n, "val"), Some("0") | Some("false") | Some("none"))
+                        });
+                        if explicit_off {
+                            return false;
+                        }
+                        if run_flag(r, tag) {
+                            return true;
+                        }
+                        if allow_para_inherit {
+                            if let Some(pr) = para_rpr {
+                                return pr.descendants().any(|n| {
+                                    n.tag_name().name() == tag
+                                        && !matches!(find_attr_ci(n, "val"), Some("0") | Some("false") | Some("none"))
+                                });
+                            }
+                        }
+                        false
+                    };
+                    let mut check_runs = |pred: &dyn Fn(&Node) -> bool| -> bool {
+                        if matching_runs.is_empty() {
+                            return false;
+                        }
+                        if strict_all {
+                            let hit = matching_runs.iter().filter(|r| pred(r)).count();
+                            if hit > 0 && hit < matching_runs.len() {
+                                partial_hit = true;
+                            }
+                            hit == matching_runs.len()
+                        } else {
+                            matching_runs.iter().any(pred)
+                        }
+                    };
                     if spec.get("bold").and_then(|v| v.as_bool()) == Some(true) {
-                        p_ok = p_ok && matching_runs.iter().any(|r| r.descendants().any(|n| n.tag_name().name() == "b"));
+                        p_ok = p_ok && check_runs(&|r| run_eff_flag(r, "b"));
+                    }
+                    if spec.get("forbid_bold").and_then(|v| v.as_bool()) == Some(true) {
+                        p_ok = p_ok && !matching_runs.is_empty() && matching_runs.iter().all(|r| !run_flag(r, "b"));
                     }
                     if spec.get("italic").and_then(|v| v.as_bool()) == Some(true) {
-                        p_ok = p_ok && matching_runs.iter().any(|r| r.descendants().any(|n| n.tag_name().name() == "i"));
+                        p_ok = p_ok && check_runs(&|r| run_eff_flag(r, "i"));
                     }
                     if spec.get("underline").and_then(|v| v.as_bool()) == Some(true) {
-                        p_ok = p_ok && matching_runs.iter().any(|r| r.descendants().any(|n| n.tag_name().name() == "u"));
+                        p_ok = p_ok && check_runs(&|r| run_eff_flag(r, "u"));
                     }
                     if spec.get("small_caps").and_then(|v| v.as_bool()) == Some(true) {
-                        p_ok = p_ok && matching_runs.iter().any(|r| r.descendants().any(|n| n.tag_name().name() == "smallCaps"));
+                        p_ok = p_ok && check_runs(&|r| run_eff_flag(r, "smallCaps"));
                     }
                     if spec.get("all_caps").and_then(|v| v.as_bool()) == Some(true) {
-                        p_ok = p_ok && matching_runs.iter().any(|r| r.descendants().any(|n| n.tag_name().name() == "caps"));
+                        p_ok = p_ok && check_runs(&|r| run_eff_flag(r, "caps"));
                     }
                     if spec.get("color_set").and_then(|v| v.as_bool()) == Some(true) {
-                        p_ok = p_ok && matching_runs.iter().any(|r| r.descendants().any(|n| n.tag_name().name() == "color"));
+                        p_ok = p_ok && check_runs(&|r| r.descendants().any(|n| n.tag_name().name() == "color"));
+                    }
+                    if let Some(fc) = spec.get("forbid_color").and_then(|v| v.as_str()) {
+                        p_ok = p_ok
+                            && !matching_runs.is_empty()
+                            && matching_runs.iter().all(|r| {
+                                !r.descendants().any(|n| {
+                                    n.tag_name().name() == "color"
+                                        && find_attr_ci(n, "val")
+                                            .map(|v| v.eq_ignore_ascii_case(fc))
+                                            .unwrap_or(false)
+                                })
+                            });
+                    }
+                    if let Some(tc) = spec.get("require_theme_color").and_then(|v| v.as_str()) {
+                        p_ok = p_ok
+                            && check_runs(&|r| {
+                                r.descendants().any(|n| {
+                                    n.tag_name().name() == "color"
+                                        && find_attr_ci(n, "themeColor")
+                                            .map(|v| v.eq_ignore_ascii_case(tc))
+                                            .unwrap_or(false)
+                                })
+                            });
+                    }
+                    if let Some(fr) = spec.get("forbid_rstyle").and_then(|v| v.as_str()) {
+                        p_ok = p_ok
+                            && !matching_runs.is_empty()
+                            && matching_runs.iter().all(|r| {
+                                !r.descendants().any(|n| {
+                                    n.tag_name().name() == "rStyle"
+                                        && find_attr_ci(n, "val")
+                                            .map(|v| v.eq_ignore_ascii_case(fr))
+                                            .unwrap_or(false)
+                                })
+                            });
                     }
                     if spec.get("highlight_set").and_then(|v| v.as_bool()) == Some(true) {
-                        p_ok = p_ok && matching_runs.iter().any(|r| r.descendants().any(|n| n.tag_name().name() == "highlight"));
+                        p_ok = p_ok && check_runs(&|r| r.descendants().any(|n| n.tag_name().name() == "highlight"));
                     }
                     if let Some(fc) = spec.get("font_contains").and_then(|v| v.as_str()) {
                         p_ok = p_ok
-                            && matching_runs.iter().any(|r| {
+                            && check_runs(&|r| {
                                 r.descendants().any(|n| {
                                     n.tag_name().name() == "rFonts"
                                         && ["ascii", "hAnsi", "cs"].iter().any(|a| {
@@ -5228,16 +5842,39 @@ fn eval_word_extra_check(
                     }
                     if let Some(sz) = spec.get("size_half_pt").and_then(|v| v.as_u64()) {
                         p_ok = p_ok
-                            && matching_runs.iter().any(|r| {
-                                r.descendants().any(|n| {
+                            && check_runs(&|r| {
+                                let has_run_sz = r.descendants().any(|n| {
                                     n.tag_name().name() == "sz"
                                         && find_attr_ci(n, "val").and_then(|v| v.parse::<u64>().ok()) == Some(sz)
+                                });
+                                if has_run_sz {
+                                    return true;
+                                }
+                                let run_has_other_sz = r.descendants().any(|n| n.tag_name().name() == "sz");
+                                if allow_para_inherit && !run_has_other_sz {
+                                    if let Some(pr) = para_rpr {
+                                        return pr.descendants().any(|n| {
+                                            n.tag_name().name() == "sz"
+                                                && find_attr_ci(n, "val").and_then(|v| v.parse::<u64>().ok()) == Some(sz)
+                                        });
+                                    }
+                                }
+                                false
+                            });
+                    }
+                    if let Some(fsz) = spec.get("forbid_size_half_pt").and_then(|v| v.as_u64()) {
+                        p_ok = p_ok
+                            && !matching_runs.is_empty()
+                            && matching_runs.iter().all(|r| {
+                                !r.descendants().any(|n| {
+                                    (n.tag_name().name() == "sz" || n.tag_name().name() == "szCs")
+                                        && find_attr_ci(n, "val").and_then(|v| v.parse::<u64>().ok()) == Some(fsz)
                                 })
                             });
                     }
                     if spec.get("effect_present").and_then(|v| v.as_bool()) == Some(true) {
                         p_ok = p_ok
-                            && matching_runs.iter().any(|r| {
+                            && check_runs(&|r| {
                                 r.descendants().any(|n| {
                                     let tn = n.tag_name().name();
                                     tn == "shadow" || tn == "reflection" || tn == "glow" || tn == "textOutline"
@@ -5246,7 +5883,773 @@ fn eval_word_extra_check(
                     }
                     p_ok
                 });
+            if !ok && partial_hit {
+                return (
+                    false,
+                    "Only part of the text was formatted; apply formatting to the entire target text.".into(),
+                );
+            }
             (ok, if ok { "Word text formatting verified.".into() } else { format!("Required formatting missing on '{}'.", needle) })
+        }
+        "word_object_position" => {
+            let Ok(doc) = Document::parse(doc_xml) else {
+                return (false, "Cannot read Word document.".into());
+            };
+            let align_h = spec.get("align_h").and_then(|v| v.as_str());
+            let align_v = spec.get("align_v").and_then(|v| v.as_str());
+            let rel_h = spec.get("relative_h").and_then(|v| v.as_str());
+            let pos_h_max = spec.get("pos_h_max_emu").and_then(|v| v.as_i64());
+            let pos_v_max = spec.get("pos_v_max_emu").and_then(|v| v.as_i64());
+            let wrap = spec.get("wrap").and_then(|v| v.as_str());
+            let req_tag = spec.get("require_tag").and_then(|v| v.as_str());
+            let para_contains = spec.get("para_contains").and_then(|v| v.as_str()).map(|s| s.to_lowercase());
+            let width_in = spec.get("width_in").and_then(val_to_f64);
+            let height_in = spec.get("height_in").and_then(val_to_f64);
+            let tol_in = spec.get("tol_in").and_then(val_to_f64).unwrap_or(0.15);
+            let inline_ok = spec.get("inline_or_anchor").and_then(|v| v.as_bool()) == Some(true);
+            let min_c = spec.get("min_count").and_then(|v| v.as_u64()).unwrap_or(1) as usize;
+            let matched = doc
+                .descendants()
+                .filter(|n| {
+                    let tn = n.tag_name().name();
+                    tn == "anchor" || (inline_ok && tn == "inline")
+                })
+                .filter(|anc| {
+                    if let Some(ref pc) = para_contains {
+                        let in_p = anc.ancestors().find(|a| a.tag_name().name() == "p").map(|p| {
+                            let pt: String = p
+                                .descendants()
+                                .filter(|x| x.tag_name().name() == "t")
+                                .filter_map(|x| x.text())
+                                .collect();
+                            pt.to_lowercase().contains(pc)
+                        }).unwrap_or(false);
+                        if !in_p {
+                            return false;
+                        }
+                    }
+                    if align_h.is_some() || pos_h_max.is_some() || rel_h.is_some() {
+                        let ok_h = anc.children().any(|c| {
+                            if c.tag_name().name() != "positionH" {
+                                return false;
+                            }
+                            if let Some(rh) = rel_h {
+                                let rf = find_attr_ci(c, "relativeFrom").unwrap_or("");
+                                if !rf.eq_ignore_ascii_case(rh) && !(rh == "margin" && rf.eq_ignore_ascii_case("column")) {
+                                    return false;
+                                }
+                            }
+                            let by_align = align_h
+                                .map(|ah| {
+                                    c.children().any(|a| {
+                                        a.tag_name().name() == "align"
+                                            && a.text().map(|t| t.trim().eq_ignore_ascii_case(ah)).unwrap_or(false)
+                                    })
+                                })
+                                .unwrap_or(false);
+                            let by_off = pos_h_max
+                                .map(|mx| {
+                                    c.children().any(|a| {
+                                        a.tag_name().name() == "posOffset"
+                                            && a.text()
+                                                .and_then(|t| t.trim().parse::<i64>().ok())
+                                                .map(|v| v.abs() <= mx)
+                                                .unwrap_or(false)
+                                    })
+                                })
+                                .unwrap_or(false);
+                            if align_h.is_some() && pos_h_max.is_some() {
+                                by_align || by_off
+                            } else if align_h.is_some() {
+                                by_align
+                            } else if pos_h_max.is_some() {
+                                by_off
+                            } else {
+                                true
+                            }
+                        });
+                        if !ok_h {
+                            return false;
+                        }
+                    }
+                    if align_v.is_some() || pos_v_max.is_some() {
+                        let ok_v = anc.children().any(|c| {
+                            if c.tag_name().name() != "positionV" {
+                                return false;
+                            }
+                            let by_align = align_v
+                                .map(|av| {
+                                    c.children().any(|a| {
+                                        a.tag_name().name() == "align"
+                                            && a.text().map(|t| t.trim().eq_ignore_ascii_case(av)).unwrap_or(false)
+                                    })
+                                })
+                                .unwrap_or(false);
+                            let by_off = pos_v_max
+                                .map(|mx| {
+                                    c.children().any(|a| {
+                                        a.tag_name().name() == "posOffset"
+                                            && a.text()
+                                                .and_then(|t| t.trim().parse::<i64>().ok())
+                                                .map(|v| v.abs() <= mx)
+                                                .unwrap_or(false)
+                                    })
+                                })
+                                .unwrap_or(false);
+                            if align_v.is_some() && pos_v_max.is_some() {
+                                by_align || by_off
+                            } else if align_v.is_some() {
+                                by_align
+                            } else {
+                                by_off
+                            }
+                        });
+                        if !ok_v {
+                            return false;
+                        }
+                    }
+                    if let Some(w) = wrap {
+                        if !anc.children().any(|c| c.tag_name().name() == w) {
+                            return false;
+                        }
+                    }
+                    if let Some(rt) = req_tag {
+                        if !anc.descendants().any(|d| d.tag_name().name().eq_ignore_ascii_case(rt)) {
+                            return false;
+                        }
+                    }
+                    if width_in.is_some() || height_in.is_some() {
+                        let ext = anc.children().find(|c| c.tag_name().name() == "extent");
+                        let Some(ext) = ext else {
+                            return false;
+                        };
+                        let cx = find_attr_ci(ext, "cx").and_then(|v| v.parse::<f64>().ok()).unwrap_or(0.0) / 914400.0;
+                        let cy = find_attr_ci(ext, "cy").and_then(|v| v.parse::<f64>().ok()).unwrap_or(0.0) / 914400.0;
+                        if let Some(wi) = width_in {
+                            if (cx - wi).abs() > tol_in {
+                                return false;
+                            }
+                        }
+                        if let Some(hi) = height_in {
+                            if (cy - hi).abs() > tol_in {
+                                return false;
+                            }
+                        }
+                    }
+                    true
+                })
+                .count();
+            if matched >= min_c {
+                (true, "Object position and text wrapping verified.".into())
+            } else {
+                (
+                    false,
+                    format!(
+                        "Object position/wrapping mismatch; expected H={:?}, V={:?}, wrap={:?} ({}/{}).",
+                        align_h.unwrap_or("any"),
+                        align_v.unwrap_or("any"),
+                        wrap.unwrap_or("any"),
+                        matched,
+                        min_c
+                    ),
+                )
+            }
+        }
+        "word_picture_effect" => {
+            let Ok(doc) = Document::parse(doc_xml) else {
+                return (false, "Cannot read Word document.".into());
+            };
+            let req_tags = spec_str_list(spec, "require_tags");
+            let min_c = spec.get("min_count").and_then(|v| v.as_u64()).unwrap_or(1) as usize;
+            let min_w = spec.get("min_width_emu").and_then(|v| v.as_u64());
+            let max_w = spec.get("max_width_emu").and_then(|v| v.as_u64());
+            let outer_dir = spec.get("outer_shdw_dir").and_then(|v| v.as_str());
+            let bevel_prst = spec.get("bevel_prst").and_then(|v| v.as_str());
+            let depth_pt = spec.get("depth_pt").and_then(val_to_f64);
+            let camera_prst = spec.get("camera_prst").and_then(|v| v.as_str());
+            let require_black_ln = spec.get("require_black_border").and_then(|v| v.as_bool()) == Some(true);
+
+            let matched = doc
+                .descendants()
+                .filter(|n| matches!(n.tag_name().name(), "anchor" | "inline"))
+                .filter(|drw| {
+                    if !drw.descendants().any(|d| d.tag_name().name() == "pic") {
+                        return false;
+                    }
+                    if min_w.is_some() || max_w.is_some() {
+                        let cx = drw
+                            .children()
+                            .find(|c| c.tag_name().name() == "extent")
+                            .and_then(|e| find_attr_ci(e, "cx"))
+                            .and_then(|v| v.parse::<u64>().ok())
+                            .unwrap_or(0);
+                        if let Some(mn) = min_w {
+                            if cx < mn {
+                                return false;
+                            }
+                        }
+                        if let Some(mx) = max_w {
+                            if cx > mx {
+                                return false;
+                            }
+                        }
+                    }
+                    for rt in &req_tags {
+                        if !drw.descendants().any(|d| d.tag_name().name().eq_ignore_ascii_case(rt)) {
+                            return false;
+                        }
+                    }
+                    if let Some(want_dir) = outer_dir {
+                        let ok_dir = drw.descendants().any(|d| {
+                            d.tag_name().name() == "outerShdw"
+                                && (find_attr_ci(d, "dir") == Some(want_dir)
+                                    || (want_dir == "0" && find_attr_ci(d, "dir").is_none() && find_attr_ci(d, "dist").is_some()))
+                        });
+                        if !ok_dir {
+                            return false;
+                        }
+                    }
+                    if let Some(bp) = bevel_prst {
+                        let ok_bp = drw.descendants().any(|d| {
+                            d.tag_name().name() == "bevelT"
+                                && find_attr_ci(d, "prst")
+                                    .map(|v| v.eq_ignore_ascii_case(bp))
+                                    .unwrap_or(false)
+                        });
+                        if !ok_bp {
+                            return false;
+                        }
+                    }
+                    if let Some(dp) = depth_pt {
+                        let want_emu = dp * 12700.0;
+                        let tol = 15000.0;
+                        let ok_d = drw.descendants().any(|d| {
+                            (d.tag_name().name() == "sp3d"
+                                && find_attr_ci(d, "extrusionH")
+                                    .and_then(|v| v.parse::<f64>().ok())
+                                    .map(|v| (v - want_emu).abs() <= tol)
+                                    .unwrap_or(false))
+                                || (d.tag_name().name() == "bevelT"
+                                    && find_attr_ci(d, "h")
+                                        .and_then(|v| v.parse::<f64>().ok())
+                                        .map(|v| (v - want_emu).abs() <= tol)
+                                        .unwrap_or(false))
+                        });
+                        if !ok_d {
+                            return false;
+                        }
+                    }
+                    if let Some(cp) = camera_prst {
+                        let ok_cp = drw.descendants().any(|d| {
+                            d.tag_name().name() == "camera"
+                                && find_attr_ci(d, "prst")
+                                    .map(|v| v.eq_ignore_ascii_case(cp))
+                                    .unwrap_or(false)
+                        });
+                        if !ok_cp {
+                            return false;
+                        }
+                    }
+                    if require_black_ln {
+                        let ok_bl = drw.descendants().any(|d| {
+                            d.tag_name().name() == "ln"
+                                && d.descendants().any(|c| {
+                                    (c.tag_name().name() == "schemeClr"
+                                        && matches!(find_attr_ci(c, "val"), Some("dk1") | Some("tx1")))
+                                        || (c.tag_name().name() == "srgbClr" && find_attr_ci(c, "val") == Some("000000"))
+                                        || (c.tag_name().name() == "prstClr" && find_attr_ci(c, "val") == Some("black"))
+                                })
+                        });
+                        if !ok_bl {
+                            return false;
+                        }
+                    }
+                    true
+                })
+                .count();
+            if matched >= min_c {
+                (true, "Word picture effect verified.".into())
+            } else {
+                (
+                    false,
+                    format!(
+                        "Picture effect mismatch; required {:?} ({}/{}).",
+                        if !req_tags.is_empty() {
+                            req_tags.join("+")
+                        } else if let Some(cp) = camera_prst {
+                            cp.to_string()
+                        } else if let Some(bp) = bevel_prst {
+                            bp.to_string()
+                        } else {
+                            "effect".to_string()
+                        },
+                        matched,
+                        min_c
+                    ),
+                )
+            }
+        }
+        "word_structural_check" => {
+            let mode = spec.get("mode").and_then(|v| v.as_str()).unwrap_or("");
+            let Ok(doc) = Document::parse(doc_xml) else {
+                return (false, "Cannot read Word document.".into());
+            };
+            let para_text = |p: Node| -> String {
+                p.descendants()
+                    .filter(|n| n.tag_name().name() == "t")
+                    .filter_map(|n| n.text())
+                    .collect()
+            };
+            match mode {
+                "model3d_in_textbox" => {
+                    let ok = doc.descendants().any(|n| {
+                        n.tag_name().name() == "model3d"
+                            && n.ancestors().any(|a| matches!(a.tag_name().name(), "txbxContent" | "textbox"))
+                    });
+                    (ok, if ok { "3D model inside text box verified.".into() } else { "3D model must be placed inside the shaded text box.".into() })
+                }
+                "list_restart_at" => {
+                    let after_heading = spec.get("after_heading").and_then(|v| v.as_str()).unwrap_or("").to_lowercase();
+                    let first_item = spec.get("first_item").and_then(|v| v.as_str()).unwrap_or("").to_lowercase();
+                    let paras: Vec<Node> = doc.descendants().filter(|n| n.tag_name().name() == "p").collect();
+                    let mut seen_heading = after_heading.is_empty();
+                    let mut prev_num_id: Option<String> = None;
+                    let mut target_num_id: Option<String> = None;
+                    for p in paras {
+                        let txt = para_text(p).to_lowercase();
+                        let nid = p
+                            .children()
+                            .find(|c| c.tag_name().name() == "pPr")
+                            .and_then(|pr| pr.children().find(|c| c.tag_name().name() == "numPr"))
+                            .and_then(|np| np.children().find(|c| c.tag_name().name() == "numId"))
+                            .and_then(|n| find_attr_ci(n, "val"))
+                            .map(|s| s.to_string());
+                        if !seen_heading {
+                            if let Some(ref id) = nid {
+                                prev_num_id = Some(id.clone());
+                            }
+                            if txt.contains(&after_heading) {
+                                seen_heading = true;
+                            }
+                            continue;
+                        }
+                        if txt.contains(&first_item) {
+                            target_num_id = nid;
+                            break;
+                        }
+                    }
+                    let Some(tnid) = target_num_id else {
+                        return (false, format!("List numbering was not restarted at 1 after '{}'.", after_heading));
+                    };
+                    let num_xml = pkg.read_str("word/numbering.xml").unwrap_or_default();
+                    let has_override_1 = Document::parse(&num_xml)
+                        .map(|nd| {
+                            nd.descendants()
+                                .filter(|n| n.tag_name().name() == "num" && find_attr_ci(*n, "numId") == Some(tnid.as_str()))
+                                .any(|num| {
+                                    num.descendants().any(|d| {
+                                        d.tag_name().name() == "startOverride" && find_attr_ci(d, "val") == Some("1")
+                                    })
+                                })
+                        })
+                        .unwrap_or(false);
+                    let starter_nid = spec.get("starter_num_id").and_then(|v| v.as_str());
+                    let changed_to_fresh_list = starter_nid
+                        .map(|st| tnid != st && prev_num_id.as_deref() != Some(tnid.as_str()))
+                        .unwrap_or(false);
+                    let ok = has_override_1 || changed_to_fresh_list;
+                    (ok, if ok { "List numbering restart verified.".into() } else { format!("List numbering was not restarted at 1 after '{}'.", after_heading) })
+                }
+                "column_break_near" => {
+                    let anchor = spec.get("anchor_text").and_then(|v| v.as_str()).unwrap_or("").to_lowercase();
+                    let paras: Vec<Node> = doc.descendants().filter(|n| n.tag_name().name() == "p").collect();
+                    let has_col_br = |p: Node| -> bool {
+                        p.descendants().any(|n| n.tag_name().name() == "br" && find_attr_ci(n, "type") == Some("column"))
+                    };
+                    let mut ok = false;
+                    for (i, p) in paras.iter().enumerate() {
+                        if para_text(*p).to_lowercase().contains(&anchor) {
+                            let prev_ok = i > 0 && has_col_br(paras[i - 1]);
+                            let cur_ok = has_col_br(*p);
+                            let next_ok = i + 1 < paras.len() && has_col_br(paras[i + 1]);
+                            if prev_ok || cur_ok || next_ok {
+                                ok = true;
+                                break;
+                            }
+                        }
+                    }
+                    (ok, if ok { "Column break placement verified.".into() } else { format!("Column break must be placed at '{}'.", anchor) })
+                }
+                "citation_near" => {
+                    let anchor = spec.get("anchor_text").and_then(|v| v.as_str()).unwrap_or("").to_lowercase();
+                    let tag = spec.get("citation_tag").and_then(|v| v.as_str()).unwrap_or("");
+                    let ok = doc
+                        .descendants()
+                        .filter(|n| n.tag_name().name() == "p")
+                        .any(|p| {
+                            if !para_text(p).to_lowercase().contains(&anchor) {
+                                return false;
+                            }
+                            let instr: String = p
+                                .descendants()
+                                .filter(|n| n.tag_name().name() == "instrText")
+                                .filter_map(|n| n.text())
+                                .collect();
+                            let fld_simple = p
+                                .descendants()
+                                .filter(|n| n.tag_name().name() == "fldSimple")
+                                .filter_map(|n| find_attr_ci(n, "instr"))
+                                .collect::<Vec<_>>()
+                                .join(" ");
+                            let all = format!("{} {}", instr, fld_simple);
+                            all.contains("CITATION") && all.contains(tag)
+                        });
+                    (ok, if ok { "Citation placement verified.".into() } else { format!("Citation '{}' must be inserted in paragraph '{}'.", tag, anchor) })
+                }
+                "bib_after_heading" => {
+                    let heading = spec.get("heading").and_then(|v| v.as_str()).unwrap_or("Bibliography").to_lowercase();
+                    let body = doc.descendants().find(|n| n.tag_name().name() == "body").unwrap_or(doc.root());
+                    let mut seen_h = false;
+                    let mut ok = false;
+                    for child in body.children() {
+                        let txt = para_text(child).to_lowercase();
+                        if !seen_h && txt.contains(&heading) {
+                            seen_h = true;
+                            continue;
+                        }
+                        if seen_h {
+                            let has_bib = child.descendants().any(|n| {
+                                (n.tag_name().name() == "instrText" && n.text().map(|t| t.contains("BIBLIOGRAPHY")).unwrap_or(false))
+                                    || (n.tag_name().name() == "docPartGallery" && find_attr_ci(n, "val").map(|v| v.contains("Bibliographies")).unwrap_or(false))
+                                    || (n.tag_name().name() == "fldSimple" && find_attr_ci(n, "instr").map(|v| v.contains("BIBLIOGRAPHY")).unwrap_or(false))
+                            });
+                            if has_bib {
+                                ok = true;
+                                break;
+                            }
+                        }
+                    }
+                    (ok, if ok { "Bibliography placement verified.".into() } else { format!("Bibliography must be inserted below the '{}' heading.", heading) })
+                }
+                "table_column_width" => {
+                    let col_hdr = spec.get("column_header").and_then(|v| v.as_str()).unwrap_or("").to_lowercase();
+                    let want_twips = spec.get("width_twips").and_then(|v| v.as_i64()).unwrap_or(1440);
+                    let tol = spec.get("tol_twips").and_then(|v| v.as_i64()).unwrap_or(45);
+                    let mut ok = false;
+                    for tbl in doc.descendants().filter(|n| n.tag_name().name() == "tbl") {
+                        let Some(r0) = tbl.children().find(|c| c.tag_name().name() == "tr") else { continue; };
+                        let cells: Vec<Node> = r0.children().filter(|c| c.tag_name().name() == "tc").collect();
+                        let Some(col_idx) = cells.iter().position(|tc| para_text(*tc).to_lowercase().contains(&col_hdr)) else {
+                            continue;
+                        };
+                        let grid_w = tbl
+                            .children()
+                            .find(|c| c.tag_name().name() == "tblGrid")
+                            .and_then(|g| g.children().filter(|c| c.tag_name().name() == "gridCol").nth(col_idx))
+                            .and_then(|gc| find_attr_ci(gc, "w"))
+                            .and_then(|v| v.parse::<i64>().ok());
+                        let cell_w = cells[col_idx]
+                            .children()
+                            .find(|c| c.tag_name().name() == "tcPr")
+                            .and_then(|pr| pr.children().find(|c| c.tag_name().name() == "tcW"))
+                            .and_then(|w| find_attr_ci(w, "w"))
+                            .and_then(|v| v.parse::<i64>().ok());
+                        let grid_ok = grid_w.map(|w| (w - want_twips).abs() <= tol).unwrap_or(false);
+                        let cell_ok = cell_w.map(|w| (w - want_twips).abs() <= tol).unwrap_or(false);
+                        if grid_ok || cell_ok {
+                            ok = true;
+                            break;
+                        }
+                    }
+                    (ok, if ok { format!("Table column '{}' width verified.", col_hdr) } else { format!("Table column '{}' width mismatch (expected {} twips).", col_hdr, want_twips) })
+                }
+                "table_cell_margins" => {
+                    let tbl_idx = spec.get("table_index").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+                    let want = spec.get("lr_twips").and_then(|v| v.as_i64()).unwrap_or(144);
+                    let tol = spec.get("tol_twips").and_then(|v| v.as_i64()).unwrap_or(20);
+                    let ok = doc
+                        .descendants()
+                        .filter(|n| n.tag_name().name() == "tbl")
+                        .nth(tbl_idx)
+                        .and_then(|t| t.children().find(|c| c.tag_name().name() == "tblPr"))
+                        .and_then(|pr| pr.children().find(|c| c.tag_name().name() == "tblCellMar"))
+                        .map(|cm| {
+                            let lw = cm.children().find(|c| c.tag_name().name() == "left").and_then(|c| find_attr_ci(c, "w")).and_then(|v| v.parse::<i64>().ok());
+                            let rw = cm.children().find(|c| c.tag_name().name() == "right").and_then(|c| find_attr_ci(c, "w")).and_then(|v| v.parse::<i64>().ok());
+                            lw.map(|w| (w - want).abs() <= tol).unwrap_or(false)
+                                && rw.map(|w| (w - want).abs() <= tol).unwrap_or(false)
+                        })
+                        .unwrap_or(false);
+                    (ok, if ok { "Table cell margins verified.".into() } else { format!("Table cell margins must set both Left and Right to {} twips.", want) })
+                }
+                "table_row_cells" => {
+                    let tbl_idx = spec.get("table_index").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+                    let row_idx = spec.get("row_index").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+                    let exp_cells = spec_str_list(spec, "cells_contain");
+                    let ok = doc
+                        .descendants()
+                        .filter(|n| n.tag_name().name() == "tbl")
+                        .nth(tbl_idx)
+                        .and_then(|t| t.children().filter(|c| c.tag_name().name() == "tr").nth(row_idx))
+                        .map(|tr| {
+                            let tcs: Vec<Node> = tr.children().filter(|c| c.tag_name().name() == "tc").collect();
+                            if tcs.len() < exp_cells.len() {
+                                return false;
+                            }
+                            exp_cells.iter().enumerate().all(|(i, want)| {
+                                para_text(tcs[i]).to_lowercase().contains(&want.to_lowercase())
+                            })
+                        })
+                        .unwrap_or(false);
+                    (ok, if ok { "Split table row cells verified.".into() } else { format!("Top row of table must be split into two cells: {:?}.", exp_cells) })
+                }
+                "table_split_right" => {
+                    let first_text = spec.get("starts_with").and_then(|v| v.as_str()).unwrap_or("").to_lowercase();
+                    let ok = doc
+                        .descendants()
+                        .filter(|n| n.tag_name().name() == "tbl")
+                        .any(|tbl| {
+                            let has_txt = tbl
+                                .children()
+                                .filter(|c| c.tag_name().name() == "tr")
+                                .take(2)
+                                .any(|tr| para_text(tr).to_lowercase().contains(&first_text));
+                            let has_float = tbl
+                                .children()
+                                .find(|c| c.tag_name().name() == "tblPr")
+                                .map(|pr| pr.children().any(|c| c.tag_name().name() == "tblpPr"))
+                                .unwrap_or(false);
+                            has_txt && has_float
+                        });
+                    (ok, if ok { "Split floating table verified.".into() } else { format!("Split table starting with '{}' must be moved to the right.", first_text) })
+                }
+                "section_margins_scope" => {
+                    let sects: Vec<Node> = doc.descendants().filter(|n| n.tag_name().name() == "sectPr").collect();
+                    let lr_of = |sp: Node| -> (i64, i64) {
+                        sp.children()
+                            .find(|c| c.tag_name().name() == "pgMar")
+                            .map(|m| {
+                                (
+                                    find_attr_ci(m, "left").and_then(|v| v.parse::<i64>().ok()).unwrap_or(0),
+                                    find_attr_ci(m, "right").and_then(|v| v.parse::<i64>().ok()).unwrap_or(0),
+                                )
+                            })
+                            .unwrap_or((0, 0))
+                    };
+                    if sects.len() < 2 {
+                        return (false, "Margins must be Wide only below the Section Break (section 1 was modified).".into());
+                    }
+                    let (l0, r0) = lr_of(sects[0]);
+                    let first_untouched = l0 < 2000 && r0 < 2000;
+                    let later_wide = sects[1..].iter().any(|sp| {
+                        let (l, r) = lr_of(*sp);
+                        (l - 2880).abs() <= 80 && (r - 2880).abs() <= 80
+                    });
+                    let ok = first_untouched && later_wide;
+                    (ok, if ok { "Section-scoped Wide margins verified.".into() } else { "Margins must be Wide only below the Section Break (section 1 was modified).".into() })
+                }
+                "endnote_format" => {
+                    let fmt = spec.get("num_fmt").and_then(|v| v.as_str()).unwrap_or("decimal");
+                    let forbid_ins = spec.get("forbid_endnote_inserted").and_then(|v| v.as_bool()) == Some(true);
+                    let set_xml = pkg.read_str("word/settings.xml").unwrap_or_default();
+                    let has_in_endnote_pr = |xml: &str| -> bool {
+                        Document::parse(xml)
+                            .map(|d| {
+                                d.descendants()
+                                    .filter(|n| n.tag_name().name() == "endnotePr")
+                                    .any(|ep| {
+                                        ep.children().any(|c| {
+                                            c.tag_name().name() == "numFmt"
+                                                && find_attr_ci(c, "val")
+                                                    .map(|v| v.eq_ignore_ascii_case(fmt))
+                                                    .unwrap_or(false)
+                                        })
+                                    })
+                            })
+                            .unwrap_or(false)
+                    };
+                    if !has_in_endnote_pr(&set_xml) && !has_in_endnote_pr(doc_xml) {
+                        return (false, "Endnote number format must be decimal (1, 2, 3...) inside endnote properties.".into());
+                    }
+                    if forbid_ins && doc.descendants().any(|n| n.tag_name().name() == "endnoteReference") {
+                        return (false, "Do not insert an actual endnote; only change the endnote number format.".into());
+                    }
+                    (true, "Endnote number format verified.".into())
+                }
+                "table_caption_exact" => {
+                    let want = spec.get("title").and_then(|v| v.as_str()).unwrap_or("");
+                    let ok = doc.descendants().any(|n| {
+                        n.tag_name().name() == "tblCaption"
+                            && find_attr_ci(n, "val")
+                                .map(|v| v.trim().eq_ignore_ascii_case(want))
+                                .unwrap_or(false)
+                    });
+                    (ok, if ok { "Table Alt Text title verified.".into() } else { format!("Table alternative text title must be '{}'.", want) })
+                }
+                "smartart_between" => {
+                    let after_t = spec.get("after_text").and_then(|v| v.as_str()).unwrap_or("").to_lowercase();
+                    let before_t = spec.get("before_text").and_then(|v| v.as_str()).unwrap_or("").to_lowercase();
+                    let paras: Vec<Node> = doc.descendants().filter(|n| n.tag_name().name() == "p").collect();
+                    let mut after_idx = None;
+                    let mut before_idx = None;
+                    let mut dgm_idxs = Vec::new();
+                    for (i, p) in paras.iter().enumerate() {
+                        let t = para_text(*p).to_lowercase();
+                        if after_idx.is_none() && !after_t.is_empty() && t.contains(&after_t) {
+                            after_idx = Some(i);
+                        }
+                        if before_idx.is_none() && !before_t.is_empty() && t.contains(&before_t) {
+                            before_idx = Some(i);
+                        }
+                        if p.descendants().any(|d| d.tag_name().name() == "relIds") {
+                            dgm_idxs.push(i);
+                        }
+                    }
+                    let ok = dgm_idxs.iter().any(|&di| {
+                        let a_ok = after_idx.map(|ai| di >= ai).unwrap_or(true);
+                        let b_ok = before_idx.map(|bi| di <= bi).unwrap_or(true);
+                        a_ok && b_ok
+                    });
+                    (ok, if ok { "SmartArt position verified.".into() } else { format!("SmartArt must be moved between '{}' and '{}'.", after_t, before_t) })
+                }
+                "smartart_bevel_all" => {
+                    let min_c = spec.get("min_count").and_then(|v| v.as_u64()).unwrap_or(3) as usize;
+                    let mut cnt = 0usize;
+                    for k in pkg.keys_matching("word/diagrams/drawing", ".xml") {
+                        if let Some(x) = pkg.read_str(&k) {
+                            cnt += x.matches("relaxedInset").count();
+                        }
+                    }
+                    if cnt == 0 {
+                        cnt = doc_xml.matches("relaxedInset").count();
+                    }
+                    let ok = cnt >= min_c;
+                    (ok, if ok { "SmartArt shape bevel verified.".into() } else { format!("Bevel Relaxed Inset must be applied to all {} SmartArt shapes (found {}).", min_c, cnt) })
+                }
+                "table_autofit_contents" => {
+                    let starter_w = spec.get("forbid_width").and_then(|v| v.as_str()).unwrap_or("7110");
+                    let ok = doc.descendants().filter(|n| n.tag_name().name() == "tbl").any(|tbl| {
+                        let is_auto = tbl
+                            .children()
+                            .find(|c| c.tag_name().name() == "tblPr")
+                            .and_then(|pr| pr.children().find(|c| c.tag_name().name() == "tblW"))
+                            .map(|tw| find_attr_ci(tw, "type") == Some("auto"))
+                            .unwrap_or(false);
+                        let is_fixed = tbl
+                            .children()
+                            .find(|c| c.tag_name().name() == "tblPr")
+                            .and_then(|pr| pr.children().find(|c| c.tag_name().name() == "tblLayout"))
+                            .map(|tl| find_attr_ci(tl, "type") == Some("fixed"))
+                            .unwrap_or(false);
+                        let has_old_w = tbl.descendants().any(|n| {
+                            matches!(n.tag_name().name(), "gridCol" | "tcW") && find_attr_ci(n, "w") == Some(starter_w)
+                        });
+                        is_auto && !is_fixed && !has_old_w
+                    });
+                    (ok, if ok { "Table AutoFit Contents verified.".into() } else { "Table must be set to AutoFit Contents.".into() })
+                }
+                "list_level_decreased" => {
+                    let targets = spec_str_list(spec, "paragraphs_contain");
+                    let mut found = 0usize;
+                    let mut all_ok = true;
+                    for t in &targets {
+                        let tl = t.to_lowercase();
+                        if let Some(p) = doc.descendants().filter(|n| n.tag_name().name() == "p").find(|p| para_text(*p).to_lowercase().contains(&tl)) {
+                            found += 1;
+                            let still_num = p
+                                .children()
+                                .find(|c| c.tag_name().name() == "pPr")
+                                .map(|pr| pr.children().any(|c| c.tag_name().name() == "numPr"))
+                                .unwrap_or(false);
+                            if still_num {
+                                all_ok = false;
+                            }
+                        }
+                    }
+                    let ok = found >= targets.len() && all_ok;
+                    (ok, if ok { "List level decreased verified.".into() } else { "Decrease the list level of the specified lines.".into() })
+                }
+                "footer_style_ion_dark" => {
+                    let has_ref = doc.descendants().any(|n| n.tag_name().name() == "footerReference");
+                    let footers = pkg.keys_matching("word/footer", ".xml");
+                    let styled = footers.iter().filter_map(|k| pkg.read_str(k)).any(|fx| {
+                        let has_page = fx.contains("PAGE") || fx.contains("Page Numbers");
+                        let has_visual = fx.contains("<w:shd") || fx.contains("solidFill") || fx.to_lowercase().contains("ion");
+                        has_page && has_visual
+                    });
+                    let ok = has_ref && styled;
+                    (ok, if ok { "Ion (Dark) footer verified.".into() } else { "Footer must use a styled footer layout (Ion Dark) with page numbering.".into() })
+                }
+                "sidebar_square_bullet" => {
+                    let sample = spec.get("sample_item").and_then(|v| v.as_str()).unwrap_or("Alta Ski Area").to_lowercase();
+                    let nid = doc
+                        .descendants()
+                        .filter(|n| n.tag_name().name() == "p")
+                        .find_map(|p| {
+                            if !para_text(p).to_lowercase().contains(&sample) {
+                                return None;
+                            }
+                            p.children()
+                                .find(|c| c.tag_name().name() == "pPr")
+                                .and_then(|pr| pr.children().find(|c| c.tag_name().name() == "numPr"))
+                                .and_then(|np| np.children().find(|c| c.tag_name().name() == "numId"))
+                                .and_then(|n| find_attr_ci(n, "val"))
+                                .map(|s| s.to_string())
+                        });
+                    let Some(nid) = nid else {
+                        return (false, "Sidebar list bullets must be changed to a solid square.".into());
+                    };
+                    let num_xml = pkg.read_str("word/numbering.xml").unwrap_or_default();
+                    let ok = Document::parse(&num_xml)
+                        .map(|nd| {
+                            let abs_id = nd
+                                .descendants()
+                                .find(|n| n.tag_name().name() == "num" && find_attr_ci(*n, "numId") == Some(nid.as_str()))
+                                .and_then(|num| num.children().find(|c| c.tag_name().name() == "abstractNumId"))
+                                .and_then(|a| find_attr_ci(a, "val"));
+                            let Some(abs_id) = abs_id else { return false; };
+                            nd.descendants()
+                                .find(|n| n.tag_name().name() == "abstractNum" && find_attr_ci(*n, "abstractNumId") == Some(abs_id))
+                                .and_then(|an| an.children().find(|c| c.tag_name().name() == "lvl" && find_attr_ci(*c, "ilvl") == Some("0")))
+                                .map(|lvl| {
+                                    let is_bullet = lvl.children().any(|c| c.tag_name().name() == "numFmt" && find_attr_ci(c, "val") == Some("bullet"));
+                                    let has_pic = lvl.children().any(|c| c.tag_name().name() == "lvlPicBulletId");
+                                    let txt = lvl.children().find(|c| c.tag_name().name() == "lvlText").and_then(|c| find_attr_ci(c, "val")).unwrap_or("");
+                                    let is_sq = txt.contains('\u{F0A7}') || txt.contains('▪') || txt.contains('■') || txt.contains('■') || txt == "n" || txt == "w";
+                                    is_bullet && !has_pic && is_sq
+                                })
+                                .unwrap_or(false)
+                        })
+                        .unwrap_or(false);
+                    (ok, if ok { "Sidebar solid square bullets verified.".into() } else { "Sidebar list bullets must be changed to a solid square.".into() })
+                }
+                "cols_sep_and_width" => {
+                    let want_w = spec.get("width_twips").and_then(|v| v.as_i64()).unwrap_or(4464);
+                    let tol = spec.get("tol_twips").and_then(|v| v.as_i64()).unwrap_or(160);
+                    let ok = doc
+                        .descendants()
+                        .filter(|n| n.tag_name().name() == "cols")
+                        .any(|c| {
+                            let num2 = find_attr_ci(c, "num").and_then(|v| v.parse::<u32>().ok()) == Some(2);
+                            let sep = find_attr_ci(c, "sep") == Some("1") || find_attr_ci(c, "sep") == Some("true");
+                            if !num2 || !sep {
+                                return false;
+                            }
+                            let col_ws: Vec<i64> = c
+                                .children()
+                                .filter(|ch| ch.tag_name().name() == "col")
+                                .filter_map(|ch| find_attr_ci(ch, "w").and_then(|v| v.parse::<i64>().ok()))
+                                .collect();
+                            if col_ws.is_empty() {
+                                true
+                            } else {
+                                col_ws.iter().any(|&w| (w - want_w).abs() <= tol)
+                            }
+                        });
+                    (ok, if ok { "Two-column separator and width verified.".into() } else { "Two-column section must have line between and width ~3.1 in.".into() })
+                }
+                _ => (false, format!("Unsupported word_structural_check mode: {}", mode)),
+            }
         }
         _ => (false, format!("Unsupported Word check: {}", ctype)),
     }
@@ -5302,14 +6705,22 @@ fn ppt_target_slides(pkg: &OpenXmlPackage, spec: &Value) -> Vec<(usize, String, 
         }
         return Vec::new();
     }
-    ordered
+    let all: Vec<(usize, String, String)> = ordered
         .into_iter()
         .enumerate()
         .map(|(i, p)| {
             let xml = pkg.read_str(&p).unwrap_or_default();
             (i + 1, p, xml)
         })
-        .collect()
+        .collect();
+    if let Some(tc) = spec.get("slide_title_contains").and_then(|v| v.as_str()) {
+        let low = tc.to_lowercase();
+        return all
+            .into_iter()
+            .filter(|(_, _, xml)| collect_all_text(xml, "t").to_lowercase().contains(&low))
+            .collect();
+    }
+    all
 }
 
 fn eval_ppt_extra_check(pkg: &OpenXmlPackage, ctype: &str, spec: &Value) -> (bool, String) {
@@ -5602,13 +7013,20 @@ fn eval_ppt_extra_check(pkg: &OpenXmlPackage, ctype: &str, spec: &Value) -> (boo
             if slides.is_empty() {
                 return (false, "Target slide not found.".into());
             }
+            let forbid_tag = spec.get("forbid_tag").and_then(|v| v.as_str());
             let check_one = |xml: &str| -> bool {
                 let Some(pos) = xml.find("<p:transition") else {
                     return false;
                 };
-                let slice = &xml[pos..xml.len().min(pos + 600)];
+                let end = xml[pos..].find("</p:transition>").map(|e| pos + e + 15).unwrap_or(xml.len().min(pos + 600));
+                let slice = &xml[pos..end];
                 if let Some(tag) = spec.get("transition_tag").and_then(|v| v.as_str()) {
                     if !slice.to_lowercase().contains(&tag.to_lowercase()) {
+                        return false;
+                    }
+                }
+                if let Some(ft) = forbid_tag {
+                    if slice.to_lowercase().contains(&ft.to_lowercase()) {
                         return false;
                     }
                 }
@@ -5643,6 +7061,34 @@ fn eval_ppt_extra_check(pkg: &OpenXmlPackage, ctype: &str, spec: &Value) -> (boo
             } else {
                 slides.iter().any(|(_, _, x)| check_one(x))
             };
+            if ok && spec.get("only_this_slide").and_then(|v| v.as_bool()) == Some(true) {
+                if let Some(tag) = spec.get("transition_tag").and_then(|v| v.as_str()) {
+                    let target_paths: HashSet<String> =
+                        slides.iter().map(|(_, p, _)| p.clone()).collect();
+                    let target_idx = spec.get("slide_index").and_then(|v| v.as_u64()).unwrap_or(2);
+                    for spath in ppt_ordered_slide_paths(pkg) {
+                        if target_paths.contains(&spath) {
+                            continue;
+                        }
+                        let oxml = pkg.read_str(&spath).unwrap_or_default();
+                        if let Some(pos) = oxml.find("<p:transition") {
+                            let end = oxml[pos..]
+                                .find("</p:transition>")
+                                .map(|e| pos + e + 15)
+                                .unwrap_or(oxml.len().min(pos + 600));
+                            if oxml[pos..end].to_lowercase().contains(&tag.to_lowercase()) {
+                                return (
+                                    false,
+                                    format!(
+                                        "Transition '{}' was applied to other slides too (Apply To All error); apply only to slide {}.",
+                                        tag, target_idx
+                                    ),
+                                );
+                            }
+                        }
+                    }
+                }
+            }
             (ok, if ok { "Slide transition verified.".into() } else { "Apply the required slide transition settings.".into() })
         }
         "ppt_animation" => {
@@ -5656,24 +7102,49 @@ fn eval_ppt_extra_check(pkg: &OpenXmlPackage, ctype: &str, spec: &Value) -> (boo
             if anim_cnt < min_a {
                 return (false, format!("Expected >= {} animation(s), found {}.", min_a, anim_cnt));
             }
-            if let Some(pc) = spec.get("preset_class").and_then(|v| v.as_str()) {
-                if !joined.contains(&format!("presetClass=\"{}\"", pc)) {
-                    return (false, format!("Expected animation class '{}'.", pc));
-                }
-            }
-            if let Some(pid) = spec.get("preset_id").and_then(|v| v.as_u64()) {
-                if !joined.contains(&format!("presetID=\"{}\"", pid)) {
-                    return (false, format!("Expected animation preset {}.", pid));
+            let pc = spec.get("preset_class").and_then(|v| v.as_str());
+            let pid = spec.get("preset_id").and_then(|v| v.as_u64()).map(|v| v.to_string());
+            let dir = spec.get("direction").and_then(|v| v.as_str());
+            if pc.is_some() || pid.is_some() || dir.is_some() {
+                let matched_node = slides.iter().any(|(_, _, x)| {
+                    Document::parse(x)
+                        .map(|d| {
+                            d.descendants()
+                                .filter(|n| n.tag_name().name() == "cTn")
+                                .any(|ctn| {
+                                    let ok_pc = pc
+                                        .map(|want| find_attr_ci(ctn, "presetClass") == Some(want))
+                                        .unwrap_or(true);
+                                    let ok_pid = pid
+                                        .as_deref()
+                                        .map(|want| find_attr_ci(ctn, "presetID") == Some(want))
+                                        .unwrap_or(true);
+                                    let ok_dir = dir
+                                        .map(|want| {
+                                            find_attr_ci(ctn, "presetSubtype") == Some(want)
+                                                || x.to_lowercase().contains(&want.to_lowercase())
+                                        })
+                                        .unwrap_or(true);
+                                    ok_pc && ok_pid && ok_dir
+                                })
+                        })
+                        .unwrap_or(false)
+                });
+                if !matched_node {
+                    return (
+                        false,
+                        format!(
+                            "Expected animation class={:?}, preset={:?}, direction={:?} on the same effect.",
+                            pc.unwrap_or("any"),
+                            pid.as_deref().unwrap_or("any"),
+                            dir.unwrap_or("any")
+                        ),
+                    );
                 }
             }
             if let Some(tr) = spec.get("trigger").and_then(|v| v.as_str()) {
                 if !joined.to_lowercase().contains(&tr.to_lowercase()) {
                     return (false, format!("Set animation trigger '{}'.", tr));
-                }
-            }
-            if let Some(dir) = spec.get("direction").and_then(|v| v.as_str()) {
-                if !joined.contains(&format!("presetSubtype=\"{}\"", dir)) && !joined.to_lowercase().contains(&dir.to_lowercase()) {
-                    return (false, format!("Set animation direction '{}'.", dir));
                 }
             }
             if let Some(dur) = spec.get("duration").and_then(|v| v.as_str()) {
@@ -5682,6 +7153,222 @@ fn eval_ppt_extra_check(pkg: &OpenXmlPackage, ctype: &str, spec: &Value) -> (boo
                 }
             }
             (true, "Slide animation verified.".into())
+        }
+        "ppt_shape_effect" => {
+            let slides = ppt_target_slides(pkg, spec);
+            if slides.is_empty() {
+                return (false, "Target slide not found.".into());
+            }
+            let preset = spec.get("shape_preset").and_then(|v| v.as_str()).unwrap_or("");
+            let effect_tag = spec.get("effect_tag").and_then(|v| v.as_str()).unwrap_or("innerShdw");
+            let expected_dir = spec.get("expected_dir").and_then(|v| v.as_str());
+            let mut wrong_dir = false;
+            for (_, _, xml) in &slides {
+                let Ok(doc) = Document::parse(xml) else {
+                    continue;
+                };
+                for sp in doc.descendants().filter(|n| n.tag_name().name() == "sp") {
+                    if !preset.is_empty() {
+                        let has_prst = sp.descendants().any(|n| {
+                            n.tag_name().name() == "prstGeom"
+                                && find_attr_ci(n, "prst")
+                                    .map(|v| v.eq_ignore_ascii_case(preset))
+                                    .unwrap_or(false)
+                        });
+                        if !has_prst {
+                            continue;
+                        }
+                    }
+                    for eff in sp.descendants().filter(|n| n.tag_name().name() == effect_tag) {
+                        if let Some(want_dir) = expected_dir {
+                            if find_attr_ci(eff, "dir") == Some(want_dir) {
+                                return (true, "Target shape shadow effect verified.".into());
+                            }
+                            wrong_dir = true;
+                        } else {
+                            return (true, "Target shape shadow effect verified.".into());
+                        }
+                    }
+                }
+            }
+            if wrong_dir {
+                return (
+                    false,
+                    "Wrong shadow direction on target shape; select Inside: Bottom Right.".into(),
+                );
+            }
+            (
+                false,
+                format!("Shadow effect must be applied to the target shape ({}).", preset),
+            )
+        }
+        "ppt_shapes_aligned_grouped" => {
+            let slides = ppt_target_slides(pkg, spec);
+            if slides.is_empty() {
+                return (false, "Target slide not found.".into());
+            }
+            let preset = spec.get("shape_preset").and_then(|v| v.as_str()).unwrap_or("mathEqual");
+            let min_shapes = spec.get("min_shapes").and_then(|v| v.as_u64()).unwrap_or(3) as usize;
+            let forbid_slide_center = spec.get("forbid_slide_center").and_then(|v| v.as_bool()) == Some(true);
+            let pres_xml = pkg.read_str("ppt/presentation.xml").unwrap_or_default();
+            let slide_cx: i64 = Document::parse(&pres_xml)
+                .ok()
+                .and_then(|d| {
+                    d.descendants()
+                        .find(|n| n.tag_name().name() == "sldSz")
+                        .and_then(|n| find_attr_ci(n, "cx"))
+                        .and_then(|v| v.parse::<i64>().ok())
+                })
+                .unwrap_or(9_144_000);
+
+            for (_, _, xml) in &slides {
+                let Ok(doc) = Document::parse(xml) else {
+                    continue;
+                };
+                for grp in doc.descendants().filter(|n| n.tag_name().name() == "grpSp") {
+                    let mut centers: Vec<i64> = Vec::new();
+                    for sp in grp.descendants().filter(|n| n.tag_name().name() == "sp") {
+                        let has_prst = sp.descendants().any(|n| {
+                            n.tag_name().name() == "prstGeom"
+                                && find_attr_ci(n, "prst")
+                                    .map(|v| v.eq_ignore_ascii_case(preset))
+                                    .unwrap_or(false)
+                        });
+                        if !has_prst {
+                            continue;
+                        }
+                        if let Some(xfrm) = sp.descendants().find(|n| n.tag_name().name() == "xfrm") {
+                            let x = xfrm
+                                .children()
+                                .find(|c| c.tag_name().name() == "off")
+                                .and_then(|c| find_attr_ci(c, "x"))
+                                .and_then(|v| v.parse::<i64>().ok());
+                            let cx = xfrm
+                                .children()
+                                .find(|c| c.tag_name().name() == "ext")
+                                .and_then(|c| find_attr_ci(c, "cx"))
+                                .and_then(|v| v.parse::<i64>().ok());
+                            if let (Some(xv), Some(cxv)) = (x, cx) {
+                                centers.push(xv + cxv / 2);
+                            }
+                        }
+                    }
+                    if centers.len() < min_shapes {
+                        continue;
+                    }
+                    let min_c = *centers.iter().min().unwrap_or(&0);
+                    let max_c = *centers.iter().max().unwrap_or(&0);
+                    if max_c - min_c > 12_000 {
+                        return (false, "Equal sign shapes are not center-aligned to each other.".into());
+                    }
+                    if forbid_slide_center {
+                        if let Some(gxfrm) = grp
+                            .children()
+                            .find(|c| c.tag_name().name() == "grpSpPr")
+                            .and_then(|pr| pr.children().find(|c| c.tag_name().name() == "xfrm"))
+                        {
+                            let gx = gxfrm
+                                .children()
+                                .find(|c| c.tag_name().name() == "off")
+                                .and_then(|c| find_attr_ci(c, "x"))
+                                .and_then(|v| v.parse::<i64>().ok());
+                            let gcx = gxfrm
+                                .children()
+                                .find(|c| c.tag_name().name() == "ext")
+                                .and_then(|c| find_attr_ci(c, "cx"))
+                                .and_then(|v| v.parse::<i64>().ok());
+                            if let (Some(xv), Some(cxv)) = (gx, gcx) {
+                                let g_center = xv + cxv / 2;
+                                if (g_center - slide_cx / 2).abs() < 300_000 {
+                                    return (
+                                        false,
+                                        "Equal sign shapes were aligned to slide center instead of the top shape (use Align Selected Objects).".into(),
+                                    );
+                                }
+                            }
+                        }
+                    }
+                    return (true, "Aligned and grouped shapes verified.".into());
+                }
+            }
+            (false, "Equal sign shapes must be grouped together.".into())
+        }
+        "ppt_picture_align_zorder" => {
+            let needle = spec
+                .get("slide_text_contains")
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_lowercase();
+            let pres_xml = pkg.read_str("ppt/presentation.xml").unwrap_or_default();
+            let slide_cy: i64 = Document::parse(&pres_xml)
+                .ok()
+                .and_then(|d| {
+                    d.descendants()
+                        .find(|n| n.tag_name().name() == "sldSz")
+                        .and_then(|n| find_attr_ci(n, "cy"))
+                        .and_then(|v| v.parse::<i64>().ok())
+                })
+                .unwrap_or(6_858_000);
+            let slides = ppt_target_slides(pkg, spec);
+            let target_slide = slides
+                .iter()
+                .find(|(_, _, x)| needle.is_empty() || x.to_lowercase().contains(&needle));
+            let Some((_, _, xml)) = target_slide else {
+                return (false, "Target slide not found.".into());
+            };
+            let Ok(doc) = Document::parse(xml) else {
+                return (false, "Cannot parse target slide.".into());
+            };
+            let mut pics: Vec<(usize, i64, i64, i64)> = Vec::new();
+            for (ord, pic) in doc
+                .descendants()
+                .filter(|n| n.tag_name().name() == "pic")
+                .enumerate()
+            {
+                if let Some(xfrm) = pic.descendants().find(|n| n.tag_name().name() == "xfrm") {
+                    let x = xfrm
+                        .children()
+                        .find(|c| c.tag_name().name() == "off")
+                        .and_then(|c| find_attr_ci(c, "x"))
+                        .and_then(|v| v.parse::<i64>().ok());
+                    let y = xfrm
+                        .children()
+                        .find(|c| c.tag_name().name() == "off")
+                        .and_then(|c| find_attr_ci(c, "y"))
+                        .and_then(|v| v.parse::<i64>().ok());
+                    let cy = xfrm
+                        .children()
+                        .find(|c| c.tag_name().name() == "ext")
+                        .and_then(|c| find_attr_ci(c, "cy"))
+                        .and_then(|v| v.parse::<i64>().ok());
+                    if let (Some(xv), Some(yv), Some(cyv)) = (x, y, cy) {
+                        pics.push((ord, xv, yv, cyv));
+                    }
+                }
+            }
+            if pics.len() < 3 {
+                return (false, "Expected at least 3 pictures on the target slide.".into());
+            }
+            let mut by_x = pics.clone();
+            by_x.sort_by_key(|p| p.1);
+            let center_pic = by_x[by_x.len() / 2];
+            let max_ord = pics.iter().map(|p| p.0).max().unwrap_or(0);
+            let mid_y = center_pic.2 + center_pic.3 / 2;
+            if (mid_y - slide_cy / 2).abs() > 25_000 {
+                return (
+                    false,
+                    "Center picture is not vertically aligned to slide middle (Align Middle)."
+                        .into(),
+                );
+            }
+            if center_pic.0 < max_ord {
+                return (
+                    false,
+                    "Center picture is not in front of the other pictures (Bring to Front)."
+                        .into(),
+                );
+            }
+            (true, "Center picture Align Middle and Bring to Front verified.".into())
         }
         "ppt_chart_or_table" => {
             let slides = ppt_target_slides(pkg, spec);
@@ -5804,6 +7491,626 @@ fn eval_ppt_extra_check(pkg: &OpenXmlPackage, ctype: &str, spec: &Value) -> (boo
             let want = spec.get("should_be_hidden").and_then(|v| v.as_bool()).unwrap_or(true);
             let ok = slides.iter().any(|(_, _, x)| x.contains("show=\"0\"") == want);
             (ok, if ok { "Slide visibility verified.".into() } else { "Update Hide Slide state as requested.".into() })
+        }
+        "ppt_hyperlink" => {
+            let slides = ppt_target_slides(pkg, spec);
+            if slides.is_empty() {
+                return (false, "Target slide not found.".into());
+            }
+            let target_needles = spec_str_list(spec, "target_contains_all");
+            let text_exact = spec.get("text_exact").and_then(|v| v.as_str());
+            let mut matched_target = false;
+            let mut found_texts: Vec<String> = Vec::new();
+            for (_, spath, sxml) in &slides {
+                let fname = spath.split('/').last().unwrap_or("");
+                let rels_xml = pkg.read_str(&format!("ppt/slides/_rels/{}.rels", fname)).unwrap_or_default();
+                let mut rel_targets: HashMap<String, String> = HashMap::new();
+                if let Ok(rd) = Document::parse(&rels_xml) {
+                    for r in rd.descendants().filter(|n| n.tag_name().name() == "Relationship") {
+                        if let (Some(id), Some(tgt)) = (find_attr_ci(r, "Id"), find_attr_ci(r, "Target")) {
+                            rel_targets.insert(id.to_string(), tgt.to_string());
+                        }
+                    }
+                }
+                let Ok(sdoc) = Document::parse(sxml) else { continue; };
+                for p in sdoc.descendants().filter(|n| n.tag_name().name() == "p") {
+                    let mut cur_rid: Option<String> = None;
+                    let mut cur_txt = String::new();
+                    let mut flush = |rid_opt: &Option<String>, txt: &str| {
+                        let Some(rid) = rid_opt else { return; };
+                        let Some(tgt) = rel_targets.get(rid) else { return; };
+                        let tlow = tgt.to_lowercase();
+                        if target_needles.iter().all(|n| tlow.contains(&n.to_lowercase())) {
+                            matched_target = true;
+                            found_texts.push(txt.to_string());
+                        }
+                    };
+                    for r in p.children().filter(|c| c.tag_name().name() == "r") {
+                        let rid = r
+                            .children()
+                            .find(|c| c.tag_name().name() == "rPr")
+                            .and_then(|pr| pr.children().find(|c| c.tag_name().name() == "hlinkClick"))
+                            .and_then(|hl| find_attr_ci(hl, "id"))
+                            .map(|s| s.to_string());
+                        let rt: String = r
+                            .children()
+                            .filter(|c| c.tag_name().name() == "t")
+                            .filter_map(|c| c.text())
+                            .collect();
+                        if rid == cur_rid {
+                            cur_txt.push_str(&rt);
+                        } else {
+                            flush(&cur_rid, &cur_txt);
+                            cur_rid = rid;
+                            cur_txt = rt;
+                        }
+                    }
+                    flush(&cur_rid, &cur_txt);
+                }
+            }
+            if !matched_target {
+                return (false, format!("Missing hyperlink pointing to '{}'.", target_needles.join(" ")));
+            }
+            if let Some(want) = text_exact {
+                if found_texts.iter().any(|t| t == want) {
+                    return (true, format!("Hyperlink '{}' verified.", want));
+                }
+                if let Some(ws) = found_texts.iter().find(|t| t.trim().eq_ignore_ascii_case(want)) {
+                    return (
+                        false,
+                        format!(
+                            "Hyperlink text '{}' includes extra spaces; select only the target word without spaces.",
+                            ws
+                        ),
+                    );
+                }
+                let sample = found_texts.first().map(|s| s.as_str()).unwrap_or("(none)");
+                return (false, format!("Hyperlink text is '{}', expected '{}'.", sample, want));
+            }
+            (true, "Slide hyperlink verified.".into())
+        }
+        "ppt_picture_props" => {
+            let in_master = spec.get("in_slide_master").and_then(|v| v.as_bool()) == Some(true);
+            let xmls: Vec<(usize, String)> = if in_master {
+                vec![(0, pkg.read_str("ppt/slideMasters/slideMaster1.xml").unwrap_or_default())]
+            } else {
+                ppt_target_slides(pkg, spec).into_iter().map(|(i, _, x)| (i, x)).collect()
+            };
+            if xmls.is_empty() {
+                return (false, "Target slide not found.".into());
+            }
+            let pres_xml = pkg.read_str("ppt/presentation.xml").unwrap_or_default();
+            let (slide_cx, slide_cy) = Document::parse(&pres_xml)
+                .ok()
+                .and_then(|d| {
+                    d.descendants()
+                        .find(|n| n.tag_name().name() == "sldSz")
+                        .map(|s| {
+                            (
+                                find_attr_ci(s, "cx").and_then(|v| v.parse::<i64>().ok()).unwrap_or(12192000),
+                                find_attr_ci(s, "cy").and_then(|v| v.parse::<i64>().ok()).unwrap_or(6858000),
+                            )
+                        })
+                })
+                .unwrap_or((12192000, 6858000));
+
+            let is_video = spec.get("is_video").and_then(|v| v.as_bool()) == Some(true);
+            let crop_prst = spec.get("crop_preset").and_then(|v| v.as_str());
+            let width_in = spec.get("width_in").and_then(val_to_f64);
+            let height_in = spec.get("height_in").and_then(val_to_f64);
+            let tol_in = spec.get("tol_in").and_then(val_to_f64).unwrap_or(0.08);
+            let corner = spec.get("corner").and_then(|v| v.as_str());
+            let req_tags = spec_str_list(spec, "require_tags");
+            let rotated = spec.get("rotated").and_then(|v| v.as_bool()) == Some(true);
+            let camera_contains = spec.get("camera_contains").and_then(|v| v.as_str());
+            let shadow_align = spec.get("shadow_align").and_then(|v| v.as_str());
+            let req_white_ln = spec.get("require_white_border").and_then(|v| v.as_bool()) == Some(true);
+
+            let mut matched = false;
+            for (_, xml) in &xmls {
+                let Ok(doc) = Document::parse(xml) else { continue; };
+                for pic in doc.descendants().filter(|n| n.tag_name().name() == "pic") {
+                    if is_video && !pic.descendants().any(|d| d.tag_name().name() == "videoFile") {
+                        continue;
+                    }
+                    if let Some(cp) = crop_prst {
+                        let ok_c = pic.descendants().any(|d| {
+                            d.tag_name().name() == "prstGeom"
+                                && find_attr_ci(d, "prst").map(|v| v.eq_ignore_ascii_case(cp)).unwrap_or(false)
+                        });
+                        if !ok_c {
+                            continue;
+                        }
+                    }
+                    let xfrm = pic.descendants().find(|d| d.tag_name().name() == "xfrm");
+                    if width_in.is_some() || height_in.is_some() {
+                        let Some(xf) = xfrm else { continue; };
+                        let Some(ext) = xf.children().find(|c| c.tag_name().name() == "ext") else { continue; };
+                        let cx = find_attr_ci(ext, "cx").and_then(|v| v.parse::<f64>().ok()).unwrap_or(0.0) / 914400.0;
+                        let cy = find_attr_ci(ext, "cy").and_then(|v| v.parse::<f64>().ok()).unwrap_or(0.0) / 914400.0;
+                        if let Some(wi) = width_in {
+                            if (cx - wi).abs() > tol_in {
+                                continue;
+                            }
+                        }
+                        if let Some(hi) = height_in {
+                            if (cy - hi).abs() > tol_in {
+                                continue;
+                            }
+                        }
+                    }
+                    if let Some(cn) = corner {
+                        let Some(xf) = xfrm else { continue; };
+                        let off = xf.children().find(|c| c.tag_name().name() == "off");
+                        let ext = xf.children().find(|c| c.tag_name().name() == "ext");
+                        let (Some(off), Some(ext)) = (off, ext) else { continue; };
+                        let x = find_attr_ci(off, "x").and_then(|v| v.parse::<i64>().ok()).unwrap_or(0);
+                        let y = find_attr_ci(off, "y").and_then(|v| v.parse::<i64>().ok()).unwrap_or(0);
+                        let cx = find_attr_ci(ext, "cx").and_then(|v| v.parse::<i64>().ok()).unwrap_or(0);
+                        let cy = find_attr_ci(ext, "cy").and_then(|v| v.parse::<i64>().ok()).unwrap_or(0);
+                        if cn == "bottom_right" && (x + cx / 2 <= slide_cx / 2 || y + cy / 2 <= slide_cy / 2) {
+                            continue;
+                        }
+                    }
+                    if rotated {
+                        let has_rot = xfrm
+                            .and_then(|xf| find_attr_ci(xf, "rot"))
+                            .and_then(|v| v.parse::<i64>().ok())
+                            .map(|r| r != 0)
+                            .unwrap_or(false);
+                        if !has_rot {
+                            continue;
+                        }
+                    }
+                    if !req_tags.iter().all(|rt| pic.descendants().any(|d| d.tag_name().name().eq_ignore_ascii_case(rt))) {
+                        continue;
+                    }
+                    if let Some(cc) = camera_contains {
+                        let ok_cam = pic.descendants().any(|d| {
+                            d.tag_name().name() == "camera"
+                                && find_attr_ci(d, "prst")
+                                    .map(|v| v.to_lowercase().contains(&cc.to_lowercase()))
+                                    .unwrap_or(false)
+                        });
+                        if !ok_cam {
+                            continue;
+                        }
+                    }
+                    if let Some(sa) = shadow_align {
+                        let ok_sa = pic.descendants().any(|d| {
+                            d.tag_name().name() == "outerShdw"
+                                && (find_attr_ci(d, "algn").map(|v| v.eq_ignore_ascii_case(sa)).unwrap_or(false)
+                                    || (sa == "ctr" && find_attr_ci(d, "dist").unwrap_or("0") == "0"))
+                        });
+                        if !ok_sa {
+                            continue;
+                        }
+                    }
+                    if req_white_ln {
+                        let ok_wl = pic.descendants().any(|d| {
+                            d.tag_name().name() == "ln"
+                                && d.descendants().any(|c| {
+                                    (c.tag_name().name() == "schemeClr"
+                                        && matches!(find_attr_ci(c, "val"), Some("lt1") | Some("bg1")))
+                                        || (c.tag_name().name() == "srgbClr" && find_attr_ci(c, "val").map(|v| v.eq_ignore_ascii_case("FFFFFF")).unwrap_or(false))
+                                        || (c.tag_name().name() == "prstClr" && find_attr_ci(c, "val") == Some("white"))
+                                })
+                        });
+                        if !ok_wl {
+                            continue;
+                        }
+                    }
+                    matched = true;
+                    break;
+                }
+            }
+            let snum = xmls.first().map(|(i, _)| *i).unwrap_or(0);
+            (
+                matched,
+                if matched {
+                    "Slide picture properties verified.".into()
+                } else {
+                    format!("Picture size/crop/style mismatch on slide {}.", snum)
+                },
+            )
+        }
+        "ppt_wordart_on_text" => {
+            let slides = ppt_target_slides(pkg, spec);
+            let needle = spec.get("text_contains").and_then(|v| v.as_str()).unwrap_or("").to_lowercase();
+            let color_any = spec_str_list(spec, "fill_any");
+            let mut ok = false;
+            for (_, _, xml) in &slides {
+                let Ok(doc) = Document::parse(xml) else { continue; };
+                for p in doc.descendants().filter(|n| n.tag_name().name() == "p") {
+                    let ptxt: String = p.descendants().filter(|n| n.tag_name().name() == "t").filter_map(|n| n.text()).collect();
+                    if !ptxt.to_lowercase().contains(&needle) {
+                        continue;
+                    }
+                    let has_shdw = p.descendants().any(|n| n.tag_name().name() == "outerShdw");
+                    let has_fill = color_any.is_empty()
+                        || p.descendants().any(|n| {
+                            matches!(n.tag_name().name(), "schemeClr" | "srgbClr" | "prstClr")
+                                && find_attr_ci(n, "val")
+                                    .map(|v| color_any.iter().any(|c| c.eq_ignore_ascii_case(v)))
+                                    .unwrap_or(false)
+                        });
+                    if has_shdw && has_fill {
+                        ok = true;
+                        break;
+                    }
+                }
+            }
+            (ok, if ok { "WordArt style verified.".into() } else { format!("WordArt style with shadow must be applied to '{}'.", needle) })
+        }
+        "ppt_shape_props" => {
+            let slides = ppt_target_slides(pkg, spec);
+            let prst = spec.get("shape_preset").and_then(|v| v.as_str()).unwrap_or("");
+            let style_color = spec.get("style_color").and_then(|v| v.as_str());
+            let min_eff_idx = spec.get("min_effect_idx").and_then(|v| v.as_u64());
+            let width_in = spec.get("width_in").and_then(val_to_f64);
+            let height_in = spec.get("height_in").and_then(val_to_f64);
+            let tol_in = spec.get("tol_in").and_then(val_to_f64).unwrap_or(0.12);
+            let bottom_centered = spec.get("bottom_centered").and_then(|v| v.as_bool()) == Some(true);
+
+            let pres_xml = pkg.read_str("ppt/presentation.xml").unwrap_or_default();
+            let (slide_cx, slide_cy) = Document::parse(&pres_xml)
+                .ok()
+                .and_then(|d| {
+                    d.descendants()
+                        .find(|n| n.tag_name().name() == "sldSz")
+                        .map(|s| {
+                            (
+                                find_attr_ci(s, "cx").and_then(|v| v.parse::<i64>().ok()).unwrap_or(12192000),
+                                find_attr_ci(s, "cy").and_then(|v| v.parse::<i64>().ok()).unwrap_or(6858000),
+                            )
+                        })
+                })
+                .unwrap_or((12192000, 6858000));
+
+            let mut ok = false;
+            for (_, _, xml) in &slides {
+                let Ok(doc) = Document::parse(xml) else { continue; };
+                for sp in doc.descendants().filter(|n| n.tag_name().name() == "sp") {
+                    if !prst.is_empty() {
+                        let has_p = sp.descendants().any(|d| {
+                            d.tag_name().name() == "prstGeom"
+                                && find_attr_ci(d, "prst").map(|v| v.eq_ignore_ascii_case(prst)).unwrap_or(false)
+                        });
+                        if !has_p {
+                            continue;
+                        }
+                    }
+                    if let Some(sc) = style_color {
+                        let has_sc = sp.children().find(|c| c.tag_name().name() == "style").map(|st| {
+                            st.descendants().any(|d| {
+                                d.tag_name().name() == "schemeClr"
+                                    && find_attr_ci(d, "val").map(|v| v.eq_ignore_ascii_case(sc)).unwrap_or(false)
+                            })
+                        }).unwrap_or(false);
+                        if !has_sc {
+                            continue;
+                        }
+                    }
+                    if let Some(me) = min_eff_idx {
+                        let eff_ok = sp.children().find(|c| c.tag_name().name() == "style").map(|st| {
+                            st.children().any(|d| {
+                                d.tag_name().name() == "effectRef"
+                                    && find_attr_ci(d, "idx").and_then(|v| v.parse::<u64>().ok()).unwrap_or(0) >= me
+                            })
+                        }).unwrap_or(false);
+                        if !eff_ok {
+                            continue;
+                        }
+                    }
+                    if width_in.is_some() || height_in.is_some() || bottom_centered {
+                        let Some(xf) = sp.descendants().find(|d| d.tag_name().name() == "xfrm") else { continue; };
+                        let Some(ext) = xf.children().find(|c| c.tag_name().name() == "ext") else { continue; };
+                        let cx = find_attr_ci(ext, "cx").and_then(|v| v.parse::<i64>().ok()).unwrap_or(0);
+                        let cy = find_attr_ci(ext, "cy").and_then(|v| v.parse::<i64>().ok()).unwrap_or(0);
+                        if let Some(wi) = width_in {
+                            if ((cx as f64) / 914400.0 - wi).abs() > tol_in {
+                                continue;
+                            }
+                        }
+                        if let Some(hi) = height_in {
+                            if ((cy as f64) / 914400.0 - hi).abs() > tol_in {
+                                continue;
+                            }
+                        }
+                        if bottom_centered {
+                            let Some(off) = xf.children().find(|c| c.tag_name().name() == "off") else { continue; };
+                            let x = find_attr_ci(off, "x").and_then(|v| v.parse::<i64>().ok()).unwrap_or(0);
+                            let y = find_attr_ci(off, "y").and_then(|v| v.parse::<i64>().ok()).unwrap_or(0);
+                            let center_x = x + cx / 2;
+                            let center_y = y + cy / 2;
+                            if center_y <= slide_cy / 2 || (center_x - slide_cx / 2).abs() > 700_000 {
+                                continue;
+                            }
+                        }
+                    }
+                    ok = true;
+                    break;
+                }
+            }
+            (ok, if ok { "Target shape properties verified.".into() } else { format!("Target shape must match style/dimensions: {}.", prst) })
+        }
+        "ppt_structural_check" => {
+            let mode = spec.get("mode").and_then(|v| v.as_str()).unwrap_or("");
+            match mode {
+                "motion_path_square" => {
+                    let slides = ppt_target_slides(pkg, spec);
+                    let ok = slides.iter().any(|(_, _, x)| {
+                        Document::parse(x)
+                            .map(|d| {
+                                d.descendants()
+                                    .filter(|n| n.tag_name().name() == "animMotion")
+                                    .any(|am| {
+                                        let p = find_attr_ci(am, "path").unwrap_or("");
+                                        p.matches("L ").count() >= 3 && !p.contains("C ")
+                                    })
+                            })
+                            .unwrap_or(false)
+                    });
+                    (ok, if ok { "Square motion path verified.".into() } else { "Motion path on slide must be changed to Square.".into() })
+                }
+                "anim_all_subtype" => {
+                    let slides = ppt_target_slides(pkg, spec);
+                    let want = spec.get("subtype").and_then(|v| v.as_str()).unwrap_or("6");
+                    let min_c = spec.get("min_count").and_then(|v| v.as_u64()).unwrap_or(4) as usize;
+                    let ok = slides.iter().any(|(_, _, x)| {
+                        Document::parse(x)
+                            .map(|d| {
+                                let entr: Vec<Node> = d
+                                    .descendants()
+                                    .filter(|n| n.tag_name().name() == "cTn" && find_attr_ci(*n, "presetClass") == Some("entr"))
+                                    .collect();
+                                entr.len() >= min_c && entr.iter().all(|n| find_attr_ci(*n, "presetSubtype") == Some(want))
+                            })
+                            .unwrap_or(false)
+                    });
+                    (ok, if ok { "All slide animations direction verified.".into() } else { "All list animations on slide must enter From Bottom-Right.".into() })
+                }
+                "anim_para_order" => {
+                    let slides = ppt_target_slides(pkg, spec);
+                    let want: Vec<i64> = spec
+                        .get("expected_order")
+                        .and_then(|v| v.as_array())
+                        .map(|a| a.iter().filter_map(|x| x.as_i64()).collect())
+                        .unwrap_or_else(|| vec![0, 1, 2]);
+                    let mut actual: Vec<i64> = Vec::new();
+                    for (_, _, x) in &slides {
+                        if let Ok(d) = Document::parse(x) {
+                            for prg in d.descendants().filter(|n| n.tag_name().name() == "pRg") {
+                                if let Some(st) = find_attr_ci(prg, "st").and_then(|v| v.parse::<i64>().ok()) {
+                                    if actual.last().copied() != Some(st) {
+                                        actual.push(st);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    let ok = actual == want;
+                    (ok, if ok { "Slide animation order verified.".into() } else { format!("Slide animation order mismatch; expected {:?}, got {:?}.", want, actual) })
+                }
+                "group_contains" => {
+                    let slides = ppt_target_slides(pkg, spec);
+                    let req_txt = spec.get("text_contains").and_then(|v| v.as_str()).unwrap_or("").to_lowercase();
+                    let req_pic = spec.get("require_pic").and_then(|v| v.as_bool()).unwrap_or(true);
+                    let ok = slides.iter().any(|(_, _, x)| {
+                        Document::parse(x)
+                            .map(|d| {
+                                d.descendants().filter(|n| n.tag_name().name() == "grpSp").any(|g| {
+                                    let has_pic = !req_pic || g.descendants().any(|n| n.tag_name().name() == "pic");
+                                    let gtxt: String = g.descendants().filter(|n| n.tag_name().name() == "t").filter_map(|n| n.text()).collect();
+                                    has_pic && gtxt.to_lowercase().contains(&req_txt)
+                                })
+                            })
+                            .unwrap_or(false)
+                    });
+                    (ok, if ok { "Grouped objects verified.".into() } else { format!("Group on slide must contain both the picture and '{}'.", req_txt) })
+                }
+                "bullet_list_style" => {
+                    let slides = ppt_target_slides(pkg, spec);
+                    let items = spec_str_list(spec, "items_contain");
+                    let ok = slides.iter().any(|(_, _, x)| {
+                        Document::parse(x)
+                            .map(|d| {
+                                let paras: Vec<Node> = d.descendants().filter(|n| n.tag_name().name() == "p").collect();
+                                items.iter().all(|item| {
+                                    let il = item.to_lowercase();
+                                    paras.iter().any(|p| {
+                                        let pt: String = p.descendants().filter(|n| n.tag_name().name() == "t").filter_map(|n| n.text()).collect();
+                                        if !pt.to_lowercase().contains(&il) {
+                                            return false;
+                                        }
+                                        p.children().find(|c| c.tag_name().name() == "pPr").map(|pr| {
+                                            let bch = pr.children().find(|c| c.tag_name().name() == "buChar").and_then(|c| find_attr_ci(c, "char"));
+                                            let bfn = pr.children().find(|c| c.tag_name().name() == "buFont").and_then(|c| find_attr_ci(c, "typeface")).unwrap_or("");
+                                            match bch {
+                                                Some(ch) => {
+                                                    let wing = bfn.to_lowercase().contains("wingdings");
+                                                    (wing && (ch == "q" || ch == "o"))
+                                                        || ch.contains('□')
+                                                        || ch.contains('▫')
+                                                        || ch.contains('☐')
+                                                        || ch.contains('❏')
+                                                        || ch.contains('❑')
+                                                        || ch.contains('\u{F071}')
+                                                        || ch.contains('\u{F06F}')
+                                                }
+                                                None => false,
+                                            }
+                                        }).unwrap_or(false)
+                                    })
+                                })
+                            })
+                            .unwrap_or(false)
+                    });
+                    (ok, if ok { "Hollow Square Bullets verified.".into() } else { "All 7 list items must use Hollow Square Bullets.".into() })
+                }
+                "handout_header_text" => {
+                    let want = spec.get("contains").and_then(|v| v.as_str()).unwrap_or("").to_lowercase();
+                    let hm = pkg.read_str("ppt/handoutMasters/handoutMaster1.xml").unwrap_or_default();
+                    let ok = Document::parse(&hm)
+                        .map(|d| {
+                            d.descendants().filter(|n| n.tag_name().name() == "sp").any(|sp| {
+                                let is_hdr = sp.descendants().any(|n| n.tag_name().name() == "ph" && find_attr_ci(n, "type") == Some("hdr"));
+                                if !is_hdr {
+                                    return false;
+                                }
+                                let txt: String = sp.descendants().filter(|n| n.tag_name().name() == "t").filter_map(|n| n.text()).collect();
+                                txt.to_lowercase().contains(&want)
+                            })
+                        })
+                        .unwrap_or(false);
+                    (ok, if ok { "Handout Master header verified.".into() } else { format!("Handout Master header placeholder must contain '{}'.", want) })
+                }
+                "custom_layout_pic_only" => {
+                    let min_layouts = spec.get("min_layouts").and_then(|v| v.as_u64()).unwrap_or(17) as usize;
+                    let layouts = pkg.keys_matching("ppt/slideLayouts/slideLayout", ".xml");
+                    if layouts.len() < min_layouts {
+                        return (false, "Custom layout must contain only a Picture placeholder (remove extra body/content placeholders).".into());
+                    }
+                    let ok = layouts.iter().filter_map(|k| pkg.read_str(k)).any(|lx| {
+                        Document::parse(&lx)
+                            .map(|d| {
+                                let phs: Vec<Option<String>> = d
+                                    .descendants()
+                                    .filter(|n| n.tag_name().name() == "ph")
+                                    .map(|n| find_attr_ci(n, "type").map(|s| s.to_lowercase()))
+                                    .collect();
+                                let has_pic = phs.iter().any(|t| t.as_deref() == Some("pic"));
+                                let has_body_or_content = phs.iter().any(|t| t.is_none() || t.as_deref() == Some("body") || t.as_deref() == Some("obj"));
+                                has_pic && !has_body_or_content
+                            })
+                            .unwrap_or(false)
+                    });
+                    (ok, if ok { "Custom Picture-only layout verified.".into() } else { "Custom layout must contain only a Picture placeholder (remove extra body/content placeholders).".into() })
+                }
+                "duplicate_morph_pic" => {
+                    let title = spec.get("title_contains").and_then(|v| v.as_str()).unwrap_or("").to_lowercase();
+                    let want_h = spec.get("pic_height_in").and_then(val_to_f64).unwrap_or(3.0);
+                    let tol = 0.12;
+                    let all_paths = ppt_ordered_slide_paths(pkg);
+                    let mut morph_slides = 0usize;
+                    let mut dup_matched = false;
+                    for spath in &all_paths {
+                        let x = pkg.read_str(spath).unwrap_or_default();
+                        let has_morph = x.to_lowercase().contains("morph");
+                        if has_morph {
+                            morph_slides += 1;
+                        }
+                        if has_morph && collect_all_text(&x, "t").to_lowercase().contains(&title) {
+                            if let Ok(d) = Document::parse(&x) {
+                                let has_pic_h = d.descendants().filter(|n| n.tag_name().name() == "pic").any(|pic| {
+                                    pic.descendants()
+                                        .find(|n| n.tag_name().name() == "ext")
+                                        .and_then(|e| find_attr_ci(e, "cy"))
+                                        .and_then(|v| v.parse::<f64>().ok())
+                                        .map(|cy| ((cy / 914400.0) - want_h).abs() <= tol)
+                                        .unwrap_or(false)
+                                });
+                                if has_pic_h {
+                                    dup_matched = true;
+                                }
+                            }
+                        }
+                    }
+                    let ok = dup_matched && morph_slides == 1;
+                    (ok, if ok { "Duplicated Morph slide verified.".into() } else { "Duplicated slide must have 3 in picture height and Morph transition applied only to that slide.".into() })
+                }
+                "pareto_chart_on_slide" => {
+                    let slides = ppt_target_slides(pkg, spec);
+                    let mut ok = false;
+                    for (_, spath, _) in &slides {
+                        let fname = spath.split('/').last().unwrap_or("");
+                        let rels = pkg.read_str(&format!("ppt/slides/_rels/{}.rels", fname)).unwrap_or_default();
+                        if let Ok(rd) = Document::parse(&rels) {
+                            for r in rd.descendants().filter(|n| n.tag_name().name() == "Relationship") {
+                                let tgt = find_attr_ci(r, "Target").unwrap_or("");
+                                if tgt.to_lowercase().contains("chart") {
+                                    let cpath = format!("ppt/{}", tgt.trim_start_matches("../"));
+                                    if let Some(cxml) = pkg.read_str(&cpath) {
+                                        if cxml.to_lowercase().contains("pareto") {
+                                            ok = true;
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    (ok, if ok { "Pareto chart verified.".into() } else { "Slide must contain a Pareto chart.".into() })
+                }
+                "slide_zoom_target" => {
+                    let slides = ppt_target_slides(pkg, spec);
+                    let target_slide = spec.get("target_slide").and_then(|v| v.as_u64()).unwrap_or(4);
+                    let target_suffix = format!("slide{}.xml", target_slide);
+                    let ok = slides.iter().any(|(_, spath, x)| {
+                        let has_zm = x.contains("slideZoom") || x.contains("p16:") || x.contains("zm");
+                        if !has_zm {
+                            return false;
+                        }
+                        let fname = spath.split('/').last().unwrap_or("");
+                        let rels = pkg.read_str(&format!("ppt/slides/_rels/{}.rels", fname)).unwrap_or_default();
+                        rels.to_lowercase().contains(&target_suffix)
+                    });
+                    (ok, if ok { "Slide Zoom target verified.".into() } else { format!("Slide Zoom must link to slide {}.", target_slide) })
+                }
+                "summary_zoom_links" => {
+                    let req_titles = spec_str_list(spec, "required_titles");
+                    let forbid_titles = spec_str_list(spec, "forbid_titles");
+                    let all_paths = ppt_ordered_slide_paths(pkg);
+                    let mut slide_texts_by_file: HashMap<String, String> = HashMap::new();
+                    for sp in &all_paths {
+                        let fnm = sp.split('/').last().unwrap_or("").to_lowercase();
+                        let txt = collect_all_text(&pkg.read_str(sp).unwrap_or_default(), "t").to_lowercase();
+                        slide_texts_by_file.insert(fnm, txt);
+                    }
+                    let mut ok = false;
+                    for sp in &all_paths {
+                        let x = pkg.read_str(sp).unwrap_or_default();
+                        if !(x.contains("Zoom") || x.contains("p16:") || x.contains("zm")) {
+                            continue;
+                        }
+                        if req_titles.is_empty() {
+                            ok = true;
+                            break;
+                        }
+                        let fname = sp.split('/').last().unwrap_or("");
+                        let rels = pkg.read_str(&format!("ppt/slides/_rels/{}.rels", fname)).unwrap_or_default();
+                        let mut linked_texts: Vec<String> = Vec::new();
+                        if let Ok(rd) = Document::parse(&rels) {
+                            for r in rd.descendants().filter(|n| n.tag_name().name() == "Relationship") {
+                                let tgt = find_attr_ci(r, "Target").unwrap_or("").to_lowercase();
+                                if let Some(lf) = tgt.split('/').last() {
+                                    if lf.starts_with("slide") && lf.ends_with(".xml") {
+                                        if let Some(lt) = slide_texts_by_file.get(lf) {
+                                            linked_texts.push(lt.clone());
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        let all_req = req_titles.iter().all(|rt| linked_texts.iter().any(|lt| lt.contains(&rt.to_lowercase())));
+                        let any_forbid = forbid_titles.iter().any(|ft| linked_texts.iter().any(|lt| lt.contains(&ft.to_lowercase())));
+                        if all_req && !any_forbid {
+                            ok = true;
+                            break;
+                        }
+                    }
+                    (ok, if ok { "Summary Zoom links verified.".into() } else { "Summary Zoom must link only to the specified slides.".into() })
+                }
+                "video_on_slide_titled" => {
+                    let title = spec.get("title_contains").and_then(|v| v.as_str()).unwrap_or("").to_lowercase();
+                    let ok = ppt_ordered_slide_paths(pkg).iter().any(|sp| {
+                        let x = pkg.read_str(sp).unwrap_or_default();
+                        collect_all_text(&x, "t").to_lowercase().contains(&title) && x.contains("videoFile")
+                    });
+                    (ok, if ok { "Video on target slide verified.".into() } else { format!("Insert video on the '{}' slide.", title) })
+                }
+                _ => (false, format!("Unsupported ppt_structural_check mode: {}", mode)),
+            }
         }
         _ => (false, format!("Unsupported PowerPoint check: {}", ctype)),
     }
@@ -5995,10 +8302,23 @@ mod tests {
         );
         let (w_ok, w_msg) = eval_office_check(
             &OpenXmlPackage { entries: wp },
-            &serde_json::json!({"type": "word_hyperlink", "anchor_contains": "oud"}),
+            &serde_json::json!({"type": "word_hyperlink", "anchor_contains": "oud", "text_exact": "oud"}),
             Path::new("test.docx"),
         );
         assert!(w_ok, "Expected word_hyperlink pass: {}", w_msg);
+
+        let mut wp_space = HashMap::new();
+        wp_space.insert(
+            "word/document.xml".to_string(),
+            br#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:hyperlink w:anchor="Oud"><w:r><w:t xml:space="preserve">oud </w:t></w:r></w:hyperlink></w:p></w:body></w:document>"#.to_vec(),
+        );
+        let (ws_ok, ws_msg) = eval_office_check(
+            &OpenXmlPackage { entries: wp_space },
+            &serde_json::json!({"type": "word_hyperlink", "anchor_contains": "oud", "text_exact": "oud"}),
+            Path::new("test.docx"),
+        );
+        assert!(!ws_ok, "Expected trailing space hyperlink to fail");
+        assert!(ws_msg.contains("extra spaces"), "Unexpected message: {}", ws_msg);
 
         let mut pp = HashMap::new();
         pp.insert(
@@ -6041,5 +8361,197 @@ mod tests {
         assert!(msg.contains("chưa có công thức"));
         assert!(msg.contains("(trống)"));
         assert!(!msg.contains("Some("));
+    }
+
+    #[test]
+    fn strict_certiport_trap_checks_catch_common_mistakes() {
+        // 1. Word external hyperlink with trailing space fails, exact text passes
+        let rels = br#"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId9" Target="https://en.wikipedia.org/wiki/Log_cabin"/></Relationships>"#.to_vec();
+        let hl_spec = serde_json::json!({
+            "type": "word_hyperlink",
+            "target_contains_all": ["https://en.wikipedia.org/wiki/Log_cabin"],
+            "text_exact": "log cabin"
+        });
+        let mut bad_hl = HashMap::new();
+        bad_hl.insert("word/_rels/document.xml.rels".into(), rels.clone());
+        bad_hl.insert(
+            "word/document.xml".into(),
+            br#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body><w:p><w:hyperlink r:id="rId9"><w:r><w:t xml:space="preserve">log cabin </w:t></w:r></w:hyperlink></w:p></w:body></w:document>"#.to_vec(),
+        );
+        assert!(!eval_office_check(&OpenXmlPackage { entries: bad_hl }, &hl_spec, Path::new("t.docx")).0);
+
+        let mut ok_hl = HashMap::new();
+        ok_hl.insert("word/_rels/document.xml.rels".into(), rels);
+        ok_hl.insert(
+            "word/document.xml".into(),
+            br#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body><w:p><w:hyperlink r:id="rId9"><w:r><w:t>log cabin</w:t></w:r></w:hyperlink></w:p></w:body></w:document>"#.to_vec(),
+        );
+        assert!(eval_office_check(&OpenXmlPackage { entries: ok_hl }, &hl_spec, Path::new("t.docx")).0);
+
+        // 2. Word bookmark trailing space fails, exact text passes
+        let bm_spec = serde_json::json!({
+            "type": "word_bookmark",
+            "name_contains": "Resorts",
+            "text_exact": "World-Class Ski Resorts"
+        });
+        let mut bad_bm = HashMap::new();
+        bad_bm.insert(
+            "word/document.xml".into(),
+            br#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:bookmarkStart w:id="1" w:name="Resorts"/><w:r><w:t xml:space="preserve">World-Class Ski Resorts </w:t></w:r><w:bookmarkEnd w:id="1"/></w:p></w:body></w:document>"#.to_vec(),
+        );
+        assert!(!eval_office_check(&OpenXmlPackage { entries: bad_bm }, &bm_spec, Path::new("t.docx")).0);
+
+        let mut ok_bm = HashMap::new();
+        ok_bm.insert(
+            "word/document.xml".into(),
+            br#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:bookmarkStart w:id="1" w:name="Resorts"/><w:r><w:t>World-Class Ski Resorts</w:t></w:r><w:bookmarkEnd w:id="1"/></w:p></w:body></w:document>"#.to_vec(),
+        );
+        assert!(eval_office_check(&OpenXmlPackage { entries: ok_bm }, &bm_spec, Path::new("t.docx")).0);
+
+        // 3. Word columns applied to whole doc fails when not_whole_doc=true
+        let col_spec = serde_json::json!({"type": "word_page_setup", "columns": 2, "not_whole_doc": true});
+        let mut whole_col = HashMap::new();
+        whole_col.insert(
+            "word/document.xml".into(),
+            br#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:sectPr><w:cols w:num="2"/></w:sectPr></w:body></w:document>"#.to_vec(),
+        );
+        assert!(!eval_office_check(&OpenXmlPackage { entries: whole_col }, &col_spec, Path::new("t.docx")).0);
+
+        let mut scoped_col = HashMap::new();
+        scoped_col.insert(
+            "word/document.xml".into(),
+            br#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:pPr><w:sectPr><w:cols w:num="2"/></w:sectPr></w:pPr></w:p><w:sectPr><w:cols w:num="1"/></w:sectPr></w:body></w:document>"#.to_vec(),
+        );
+        assert!(eval_office_check(&OpenXmlPackage { entries: scoped_col }, &col_spec, Path::new("t.docx")).0);
+
+        // 4. Word partial All Caps fails under strict_all_runs=true
+        let caps_spec = serde_json::json!({"type": "word_formatting_on_text", "text_contains": "At Metaverse", "all_caps": true, "strict_all_runs": true});
+        let mut partial_caps = HashMap::new();
+        partial_caps.insert(
+            "word/document.xml".into(),
+            br#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:rPr><w:caps/></w:rPr><w:t>At Metaverse, </w:t></w:r><w:r><w:t>we play them!</w:t></w:r></w:p></w:body></w:document>"#.to_vec(),
+        );
+        assert!(!eval_office_check(&OpenXmlPackage { entries: partial_caps }, &caps_spec, Path::new("t.docx")).0);
+
+        // 5. PPT transition only_this_slide catches Apply To All mistake
+        let tr_spec = serde_json::json!({"type": "ppt_transition", "slide_index": 2, "transition_tag": "wipe", "forbid_tag": "reveal", "only_this_slide": true});
+        let mut apply_all_ppt = HashMap::new();
+        apply_all_ppt.insert("ppt/slides/slide1.xml".into(), br#"<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:transition><p:wipe/></p:transition></p:sld>"#.to_vec());
+        apply_all_ppt.insert("ppt/slides/slide2.xml".into(), br#"<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:transition><p:wipe/></p:transition></p:sld>"#.to_vec());
+        assert!(!eval_office_check(&OpenXmlPackage { entries: apply_all_ppt }, &tr_spec, Path::new("t.pptx")).0);
+
+        let mut single_tr_ppt = HashMap::new();
+        single_tr_ppt.insert("ppt/slides/slide1.xml".into(), br#"<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"></p:sld>"#.to_vec());
+        single_tr_ppt.insert("ppt/slides/slide2.xml".into(), br#"<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:transition><p:wipe/></p:transition></p:sld>"#.to_vec());
+        assert!(eval_office_check(&OpenXmlPackage { entries: single_tr_ppt }, &tr_spec, Path::new("t.pptx")).0);
+
+        // 6. PPT shape effect catches wrong direction & wrong shape
+        let eff_spec = serde_json::json!({"type": "ppt_shape_effect", "slide_index": 2, "shape_preset": "sun", "effect_tag": "innerShdw", "expected_dir": "13500000"});
+        let mut wrong_dir_ppt = HashMap::new();
+        wrong_dir_ppt.insert("ppt/slides/slide1.xml".into(), br#"<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"/>"#.to_vec());
+        wrong_dir_ppt.insert("ppt/slides/slide2.xml".into(), br#"<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:cSld><p:spTree><p:sp><p:spPr><a:prstGeom prst="sun"/><a:effectLst><a:innerShdw dir="2700000"/></a:effectLst></p:spPr></p:sp></p:spTree></p:cSld></p:sld>"#.to_vec());
+        assert!(!eval_office_check(&OpenXmlPackage { entries: wrong_dir_ppt }, &eff_spec, Path::new("t.pptx")).0);
+
+        let mut ok_dir_ppt = HashMap::new();
+        ok_dir_ppt.insert("ppt/slides/slide1.xml".into(), br#"<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"/>"#.to_vec());
+        ok_dir_ppt.insert("ppt/slides/slide2.xml".into(), br#"<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:cSld><p:spTree><p:sp><p:spPr><a:prstGeom prst="sun"/><a:effectLst><a:innerShdw dir="13500000"/></a:effectLst></p:spPr></p:sp></p:spTree></p:cSld></p:sld>"#.to_vec());
+        assert!(eval_office_check(&OpenXmlPackage { entries: ok_dir_ppt }, &eff_spec, Path::new("t.pptx")).0);
+
+        // 7. PPT center picture Align Middle + Bring to Front
+        let pic_spec = serde_json::json!({"type": "ppt_picture_align_zorder", "slide_text_contains": "Crawling"});
+        let pres = br#"<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:sldSz cx="12192000" cy="6858000"/></p:presentation>"#.to_vec();
+        // Centered vertically (y + cy/2 = 2141838 + 1287162 = 3429000) BUT NOT in front (first pic)
+        let mut not_front = HashMap::new();
+        not_front.insert("ppt/presentation.xml".into(), pres.clone());
+        not_front.insert("ppt/slides/slide1.xml".into(), br#"<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>Our Rock Crawling</a:t></a:r></a:p></p:txBody></p:sp><p:pic><p:spPr><a:xfrm><a:off x="3487271" y="2141838"/><a:ext cx="4572000" cy="2574324"/></a:xfrm></p:spPr></p:pic><p:pic><p:spPr><a:xfrm><a:off x="315378" y="268935"/><a:ext cx="4114800" cy="2316900"/></a:xfrm></p:spPr></p:pic><p:pic><p:spPr><a:xfrm><a:off x="7294401" y="3429000"/><a:ext cx="4572000" cy="2574324"/></a:xfrm></p:spPr></p:pic></p:spTree></p:cSld></p:sld>"#.to_vec());
+        assert!(!eval_office_check(&OpenXmlPackage { entries: not_front }, &pic_spec, Path::new("t.pptx")).0);
+
+        // Centered vertically AND last (in front)
+        let mut ok_front = HashMap::new();
+        ok_front.insert("ppt/presentation.xml".into(), pres);
+        ok_front.insert("ppt/slides/slide1.xml".into(), br#"<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>Our Rock Crawling</a:t></a:r></a:p></p:txBody></p:sp><p:pic><p:spPr><a:xfrm><a:off x="315378" y="268935"/><a:ext cx="4114800" cy="2316900"/></a:xfrm></p:spPr></p:pic><p:pic><p:spPr><a:xfrm><a:off x="7294401" y="3429000"/><a:ext cx="4572000" cy="2574324"/></a:xfrm></p:spPr></p:pic><p:pic><p:spPr><a:xfrm><a:off x="3487271" y="2141838"/><a:ext cx="4572000" cy="2574324"/></a:xfrm></p:spPr></p:pic></p:spTree></p:cSld></p:sld>"#.to_vec());
+        assert!(eval_office_check(&OpenXmlPackage { entries: ok_front }, &pic_spec, Path::new("t.pptx")).0);
+    }
+
+    #[test]
+    fn audit_wave2_strict_checks_catch_traps_and_accept_valid() {
+        // 1. Excel outline requires BOTH rows and columns
+        let mut ex_rows_only = HashMap::new();
+        ex_rows_only.insert("xl/workbook.xml".into(), br#"<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Summary" sheetId="1" r:id="rId1"/></sheets></workbook>"#.to_vec());
+        ex_rows_only.insert("xl/_rels/workbook.xml.rels".into(), br#"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>"#.to_vec());
+        ex_rows_only.insert("xl/worksheets/sheet1.xml".into(), br#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="12"/></cols><sheetData><row r="2" outlineLevel="1"/></sheetData></worksheet>"#.to_vec());
+        let out_spec = serde_json::json!({"type": "excel_outline_levels", "sheet": "Summary", "require_cols": true, "require_rows": true});
+        let pkg_r = OpenXmlPackage { entries: ex_rows_only.clone() };
+        assert!(!eval_excel_check(&pkg_r, &ExcelContext::build(&pkg_r), &out_spec, Path::new("t.xlsx")).0);
+
+        let mut ex_both = ex_rows_only;
+        ex_both.insert("xl/worksheets/sheet1.xml".into(), br#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="2" max="4" width="12" outlineLevel="1"/></cols><sheetData><row r="2" outlineLevel="1"/></sheetData></worksheet>"#.to_vec());
+        let pkg_b = OpenXmlPackage { entries: ex_both };
+        assert!(eval_excel_check(&pkg_b, &ExcelContext::build(&pkg_b), &out_spec, Path::new("t.xlsx")).0);
+
+        // 2. Excel chart bounds H3:O19 catches wrong row/col
+        let bnd_spec = serde_json::json!({"type": "excel_chart_bounds", "sheet": "Feed Inventory", "part": "xl/drawings/drawing1.xml", "from_col_min": 7, "from_col_max": 7, "from_row_min": 2, "from_row_max": 2, "to_col_min": 14, "to_col_max": 15, "to_row_min": 18, "to_row_max": 19});
+        let mut bad_drw = HashMap::new();
+        bad_drw.insert("xl/drawings/drawing1.xml".into(), br#"<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><xdr:twoCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:row>0</xdr:row></xdr:from><xdr:to><xdr:col>14</xdr:col><xdr:row>18</xdr:row></xdr:to><xdr:graphicFrame><c:chart/></xdr:graphicFrame></xdr:twoCellAnchor></xdr:wsDr>"#.to_vec());
+        let p_bd = OpenXmlPackage { entries: bad_drw };
+        assert!(!eval_excel_check(&p_bd, &ExcelContext::build(&p_bd), &bnd_spec, Path::new("t.xlsx")).0);
+
+        let mut ok_drw = HashMap::new();
+        ok_drw.insert("xl/drawings/drawing1.xml".into(), br#"<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><xdr:twoCellAnchor><xdr:from><xdr:col>7</xdr:col><xdr:row>2</xdr:row></xdr:from><xdr:to><xdr:col>14</xdr:col><xdr:row>18</xdr:row></xdr:to><xdr:graphicFrame><c:chart/></xdr:graphicFrame></xdr:twoCellAnchor></xdr:wsDr>"#.to_vec());
+        let p_od = OpenXmlPackage { entries: ok_drw };
+        assert!(eval_excel_check(&p_od, &ExcelContext::build(&p_od), &bnd_spec, Path::new("t.xlsx")).0);
+
+        // 3. Word artisticPaintBrush rejects wrong artistic effect (e.g. artisticPencilSketch)
+        let art_spec = serde_json::json!({"type": "word_picture_effect", "require_tags": ["artisticPaintBrush"]});
+        let mut wrong_art = HashMap::new();
+        wrong_art.insert("word/document.xml".into(), br#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main"><w:body><w:p><w:r><w:drawing><wp:anchor><pic:pic><a14:artisticPencilSketch/></pic:pic></wp:anchor></w:drawing></w:r></w:p></w:body></w:document>"#.to_vec());
+        assert!(!eval_office_check(&OpenXmlPackage { entries: wrong_art }, &art_spec, Path::new("t.docx")).0);
+
+        let mut ok_art = HashMap::new();
+        ok_art.insert("word/document.xml".into(), br#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main"><w:body><w:p><w:r><w:drawing><wp:anchor><pic:pic><a14:artisticPaintBrush/></pic:pic></wp:anchor></w:drawing></w:r></w:p></w:body></w:document>"#.to_vec());
+        assert!(eval_office_check(&OpenXmlPackage { entries: ok_art }, &art_spec, Path::new("t.docx")).0);
+
+        // 4. Word section_margins_scope rejects modifying section 1 to Wide
+        let sec_spec = serde_json::json!({"type": "word_structural_check", "mode": "section_margins_scope"});
+        let mut all_wide = HashMap::new();
+        all_wide.insert("word/document.xml".into(), br#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:pPr><w:sectPr><w:pgMar w:left="2880" w:right="2880"/></w:sectPr></w:pPr></w:p><w:sectPr><w:pgMar w:left="2880" w:right="2880"/></w:sectPr></w:body></w:document>"#.to_vec());
+        assert!(!eval_office_check(&OpenXmlPackage { entries: all_wide }, &sec_spec, Path::new("t.docx")).0);
+
+        let mut sec2_wide = HashMap::new();
+        sec2_wide.insert("word/document.xml".into(), br#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:pPr><w:sectPr><w:pgMar w:left="720" w:right="720"/></w:sectPr></w:pPr></w:p><w:sectPr><w:pgMar w:left="2880" w:right="2880"/></w:sectPr></w:body></w:document>"#.to_vec());
+        assert!(eval_office_check(&OpenXmlPackage { entries: sec2_wide }, &sec_spec, Path::new("t.docx")).0);
+
+        // 5. PPT hyperlink catches trailing space on slide text
+        let ppt_hl_spec = serde_json::json!({"type": "ppt_hyperlink", "slide_index": 1, "target_contains_all": ["customconstruction.gmetrix.com"], "text_exact": "Custom Construction"});
+        let ppt_rels = br#"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId5" Target="http://customconstruction.gmetrix.com"/></Relationships>"#.to_vec();
+        let mut bad_ppt_hl = HashMap::new();
+        bad_ppt_hl.insert("ppt/slides/_rels/slide1.xml.rels".into(), ppt_rels.clone());
+        bad_ppt_hl.insert("ppt/slides/slide1.xml".into(), br#"<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:rPr><a:hlinkClick r:id="rId5"/></a:rPr><a:t>Custom Construction </a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:sld>"#.to_vec());
+        assert!(!eval_office_check(&OpenXmlPackage { entries: bad_ppt_hl }, &ppt_hl_spec, Path::new("t.pptx")).0);
+
+        let mut ok_ppt_hl = HashMap::new();
+        ok_ppt_hl.insert("ppt/slides/_rels/slide1.xml.rels".into(), ppt_rels);
+        ok_ppt_hl.insert("ppt/slides/slide1.xml".into(), br#"<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:rPr><a:hlinkClick r:id="rId5"/></a:rPr><a:t>Custom Construction</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:sld>"#.to_vec());
+        assert!(eval_office_check(&OpenXmlPackage { entries: ok_ppt_hl }, &ppt_hl_spec, Path::new("t.pptx")).0);
+
+        // 6. PPT animation paragraph order catches wrong order [2,0,1] and accepts [0,1,2]
+        let ord_spec = serde_json::json!({"type": "ppt_structural_check", "mode": "anim_para_order", "slide_index": 1, "expected_order": [0, 1, 2]});
+        let mut bad_ord = HashMap::new();
+        bad_ord.insert("ppt/slides/slide1.xml".into(), br#"<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:timing><p:pRg st="2" end="2"/><p:pRg st="0" end="0"/><p:pRg st="1" end="1"/></p:timing></p:sld>"#.to_vec());
+        assert!(!eval_office_check(&OpenXmlPackage { entries: bad_ord }, &ord_spec, Path::new("t.pptx")).0);
+
+        let mut ok_ord = HashMap::new();
+        ok_ord.insert("ppt/slides/slide1.xml".into(), br#"<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:timing><p:pRg st="0" end="0"/><p:pRg st="0" end="0"/><p:pRg st="1" end="1"/><p:pRg st="2" end="2"/></p:timing></p:sld>"#.to_vec());
+        assert!(eval_office_check(&OpenXmlPackage { entries: ok_ord }, &ord_spec, Path::new("t.pptx")).0);
+
+        // 7. PPT hollow square bullets catches round bullet and accepts Wingdings q across all items
+        let bul_spec = serde_json::json!({"type": "ppt_structural_check", "mode": "bullet_list_style", "slide_index": 1, "items_contain": ["Waterproofing", "Folding Displays"]});
+        let mut bad_bul = HashMap::new();
+        bad_bul.insert("ppt/slides/slide1.xml".into(), r#"<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:pPr><a:buChar char="•"/></a:pPr><a:r><a:t>Waterproofing</a:t></a:r></a:p><a:p><a:pPr><a:buChar char="•"/></a:pPr><a:r><a:t>Folding Displays</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:sld>"#.as_bytes().to_vec());
+        assert!(!eval_office_check(&OpenXmlPackage { entries: bad_bul }, &bul_spec, Path::new("t.pptx")).0);
+
+        let mut ok_bul = HashMap::new();
+        ok_bul.insert("ppt/slides/slide1.xml".into(), br#"<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:pPr><a:buFont typeface="Wingdings"/><a:buChar char="q"/></a:pPr><a:r><a:t>Waterproofing</a:t></a:r></a:p><a:p><a:pPr><a:buFont typeface="Wingdings"/><a:buChar char="q"/></a:pPr><a:r><a:t>Folding Displays</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:sld>"#.to_vec());
+        assert!(eval_office_check(&OpenXmlPackage { entries: ok_bul }, &bul_spec, Path::new("t.pptx")).0);
     }
 }

@@ -61,7 +61,7 @@ export const en: TranslationKeys = {
     rhythmCheckedSuffix: 'days logged',
     todayLabel: 'Today',
     recentScores: 'Score history',
-    noScoresYet: 'No attempts yet. Open Practice Exams to practice on Word, Excel, or PowerPoint with automatic grading.',
+    noScoresYet: 'No attempts yet. Open Practice Exams to practice in Office with automatic grading.',
     startFirstExam: 'Start first mock exam',
     quickActions: 'Quick access',
     featuredTag: 'Primary',

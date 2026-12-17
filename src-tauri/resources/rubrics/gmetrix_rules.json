@@ -9,6 +9,7 @@
           {
             "type": "word_hyperlink",
             "anchor_contains": "oud",
+            "text_exact": "oud",
             "desc": "Hyperlink text 'oud' to Bookmark 'Oud'"
           }
         ]
@@ -168,10 +169,10 @@
         "domainId": "W_D5",
         "checks": [
           {
-            "type": "word_xml_contains",
-            "part": "word/document.xml",
-            "needles": ["artisticPaintBrush", "artisticEffect"],
-            "any_match": true,
+            "type": "word_picture_effect",
+            "require_tags": [
+              "artisticPaintBrush"
+            ],
             "desc": "Apply Paint Brush Artistic Effect to bakery graphic"
           }
         ]
@@ -256,7 +257,9 @@
         "checks": [
           {
             "type": "word_diagram_contains",
-            "needles": ["Attach Shoes"],
+            "needles": [
+              "Attach Shoes"
+            ],
             "desc": "Add text 'Attach Shoes' to third SmartArt shape"
           }
         ]
@@ -302,7 +305,9 @@
         "checks": [
           {
             "type": "word_diagram_contains",
-            "needles": ["Finish Edges"],
+            "needles": [
+              "Finish Edges"
+            ],
             "desc": "Add fourth diagram shape and enter 'Finish Edges'"
           }
         ]
@@ -390,7 +395,7 @@
           {
             "type": "word_text_contains",
             "needle": "HyOctane™",
-            "alt_needle": "HyOctane\u2122",
+            "alt_needle": "HyOctane™",
             "desc": "Insert Trademark (™) symbol after 'HyOctane'"
           }
         ]
@@ -401,7 +406,12 @@
         "checks": [
           {
             "type": "word_small_caps",
-            "needles": ["Triticale", "Planting Dates", "Harvesting for Feed", "Grazing Tips"],
+            "needles": [
+              "Triticale",
+              "Planting Dates",
+              "Harvesting for Feed",
+              "Grazing Tips"
+            ],
             "desc": "Apply Small Caps effect to the four headings"
           }
         ]
@@ -484,7 +494,9 @@
         "checks": [
           {
             "type": "ppt_properties_cleared",
-            "props": ["creator"],
+            "props": [
+              "creator"
+            ],
             "desc": "Remove Document Properties and Personal Information only"
           }
         ]
@@ -522,7 +534,10 @@
         "checks": [
           {
             "type": "ppt_chart_style_changed",
-            "initial_ids": [233, 215],
+            "initial_ids": [
+              233,
+              215
+            ],
             "expected_id": 9,
             "desc": "Apply Style 9 to IEEE Wireless Network Standards chart"
           }
@@ -699,7 +714,11 @@
           {
             "type": "ppt_equalize_char_height",
             "slide": 2,
-            "needles": ["10%", "12%", "60%"],
+            "needles": [
+              "10%",
+              "12%",
+              "60%"
+            ],
             "desc": "Format 10%, 12%, 60% on Slide 2 with Yellow color and Equalize Character Height"
           }
         ]
@@ -709,9 +728,11 @@
         "domainId": "P_D3",
         "checks": [
           {
-            "type": "ppt_xml_contains",
-            "slide": 2,
-            "needle": "innerShdw",
+            "type": "ppt_shape_effect",
+            "slide_index": 2,
+            "shape_preset": "sun",
+            "effect_tag": "innerShdw",
+            "expected_dir": "13500000",
             "desc": "Apply Inside: Bottom Right shadow effect to sun shape on Slide 2"
           }
         ]
@@ -721,10 +742,9 @@
         "domainId": "P_D3",
         "checks": [
           {
-            "type": "ppt_xml_contains",
-            "slide": 5,
-            "needle": "prstGeom prst=\"ellipse\"",
-            "alt_needle": "prst=\"ellipse\"",
+            "type": "ppt_picture_props",
+            "slide_index": 5,
+            "crop_preset": "ellipse",
             "desc": "Crop picture on Slide 5 to an Oval shape"
           }
         ]
@@ -773,7 +793,11 @@
         "checks": [
           {
             "type": "ppt_smartart_order",
-            "ordered": ["Quality Ingredients", "Exciting Flavors", "Amazing Ice Cream"],
+            "ordered": [
+              "Quality Ingredients",
+              "Exciting Flavors",
+              "Amazing Ice Cream"
+            ],
             "desc": "Reorder SmartArt shapes: Quality Ingredients -> Exciting Flavors -> Amazing Ice Cream"
           }
         ]

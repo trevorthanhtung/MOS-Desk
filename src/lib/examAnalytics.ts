@@ -60,7 +60,61 @@ export interface SubjectScorePrediction {
   confidence: 'none' | 'low' | 'medium' | 'high';
 }
 
+export function rebuildDomainStatsFromHistory(
+  scoreHistory: UserProgressState['scoreHistory']
+): Record<string, DomainStatRecord> {
+  const counts: Record<string, DomainStatRecord> = {};
+  for (const entry of scoreHistory) {
+    const domainList = entry.fullReport?.domains ?? entry.singleReport?.domains ?? [];
+    if (domainList.length > 0) {
+      for (const dom of domainList) {
+        const cur = counts[dom.domainId] ?? { passed: 0, total: 0 };
+        counts[dom.domainId] = {
+          passed: cur.passed + dom.passedTasks,
+          total: cur.total + dom.totalTasks,
+        };
+      }
+      continue;
+    }
+
+    const matchedPack =
+      FULL_MOCK_EXAMS.find((m) => m.id === entry.projectId) ??
+      (entry.projectId.startsWith('full_')
+        ? FULL_MOCK_EXAMS.find((m) => m.subject === entry.subject)
+        : undefined);
+    const matchedProjects = matchedPack
+      ? matchedPack.projectIds
+          .map((id) => EXAM_PROJECTS.find((ep) => ep.id === id))
+          .filter((ep): ep is ExamProject => Boolean(ep))
+      : EXAM_PROJECTS.filter((ep) => ep.id === entry.projectId);
+
+    const allTasks = matchedProjects.flatMap((p) => p.tasks);
+    if (allTasks.length === 0) continue;
+
+    const allPassed = entry.passedTasks >= entry.totalTasks && entry.totalTasks > 0;
+    const nonePassed = entry.passedTasks === 0;
+    const ratio = allPassed ? 1 : nonePassed ? 0 : entry.passedTasks / Math.max(1, entry.totalTasks);
+
+    for (const tk of allTasks) {
+      const cur = counts[tk.domainId] ?? { passed: 0, total: 0 };
+      counts[tk.domainId] = {
+        passed: cur.passed + (ratio === 1 ? 1 : 0),
+        total: cur.total + 1,
+      };
+    }
+    if (!allPassed && !nonePassed && entry.passedTasks > 0) {
+      const touchedDomains = new Set(allTasks.map((t) => t.domainId));
+      for (const domId of touchedDomains) {
+        const domTaskCount = allTasks.filter((t) => t.domainId === domId).length;
+        counts[domId].passed += Math.round(domTaskCount * ratio);
+      }
+    }
+  }
+  return counts;
+}
+
 function buildCumulativeDomainCounts(progress: UserProgressState): Record<string, DomainStatRecord> {
+  if (progress.scoreHistory.length === 0) return {};
   const counts: Record<string, DomainStatRecord> = {};
   const stored = progress.domainStats ?? {};
   for (const [k, v] of Object.entries(stored)) {
@@ -69,52 +123,7 @@ function buildCumulativeDomainCounts(progress: UserProgressState): Record<string
 
   // Graceful backfill for users who already took mock exams before domainStats existed
   if (Object.keys(counts).length === 0 && progress.scoreHistory.length > 0) {
-    for (const entry of progress.scoreHistory) {
-      const domainList = entry.fullReport?.domains ?? entry.singleReport?.domains ?? [];
-      if (domainList.length > 0) {
-        for (const dom of domainList) {
-          const cur = counts[dom.domainId] ?? { passed: 0, total: 0 };
-          counts[dom.domainId] = {
-            passed: cur.passed + dom.passedTasks,
-            total: cur.total + dom.totalTasks,
-          };
-        }
-        continue;
-      }
-
-      const matchedPack =
-        FULL_MOCK_EXAMS.find((m) => m.id === entry.projectId) ??
-        (entry.projectId.startsWith('full_')
-          ? FULL_MOCK_EXAMS.find((m) => m.subject === entry.subject)
-          : undefined);
-      const matchedProjects = matchedPack
-        ? matchedPack.projectIds
-            .map((id) => EXAM_PROJECTS.find((ep) => ep.id === id))
-            .filter((ep): ep is ExamProject => Boolean(ep))
-        : EXAM_PROJECTS.filter((ep) => ep.id === entry.projectId);
-
-      const allTasks = matchedProjects.flatMap((p) => p.tasks);
-      if (allTasks.length === 0) continue;
-
-      const allPassed = entry.passedTasks >= entry.totalTasks && entry.totalTasks > 0;
-      const nonePassed = entry.passedTasks === 0;
-      const ratio = allPassed ? 1 : nonePassed ? 0 : entry.passedTasks / Math.max(1, entry.totalTasks);
-
-      for (const tk of allTasks) {
-        const cur = counts[tk.domainId] ?? { passed: 0, total: 0 };
-        counts[tk.domainId] = {
-          passed: cur.passed + (ratio === 1 ? 1 : 0),
-          total: cur.total + 1,
-        };
-      }
-      if (!allPassed && !nonePassed && entry.passedTasks > 0) {
-        const touchedDomains = new Set(allTasks.map((t) => t.domainId));
-        for (const domId of touchedDomains) {
-          const domTaskCount = allTasks.filter((t) => t.domainId === domId).length;
-          counts[domId].passed += Math.round(domTaskCount * ratio);
-        }
-      }
-    }
+    return rebuildDomainStatsFromHistory(progress.scoreHistory);
   }
 
   return counts;
@@ -222,7 +231,7 @@ export function computeSubjectScorePrediction(
       ? Math.round(fullExams.reduce((acc, s) => acc + s.score, 0) / fullExams.length)
       : 0;
 
-  if (subjectEntries.length === 0 && domainsCovered === 0) {
+  if (subjectEntries.length === 0) {
     return {
       subject,
       hasData: false,

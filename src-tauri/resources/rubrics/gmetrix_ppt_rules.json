@@ -13,9 +13,12 @@
             "desc": "Crop the picture on slide 4 to an Oval shape"
           },
           {
-            "type": "zip_part_check",
-            "part": "ppt/slides/slide4.xml",
-            "not_contains": ["cy=\"3811588\""],
+            "type": "ppt_picture_props",
+            "slide_index": 4,
+            "crop_preset": "ellipse",
+            "width_in": 4.5,
+            "height_in": 3.5,
+            "tol_in": 0.12,
             "desc": "Resize the slide 4 picture to 3.5\" high and 4.5\" wide"
           }
         ]
@@ -25,16 +28,12 @@
         "domainId": "P_D3",
         "checks": [
           {
-            "type": "ppt_media_or_shape",
+            "type": "ppt_shapes_aligned_grouped",
             "slide_index": 5,
-            "aligned": true,
-            "desc": "Center align the equal sign shapes on slide 5"
-          },
-          {
-            "type": "zip_part_check",
-            "part": "ppt/slides/slide5.xml",
-            "contains_all": ["<p:grpSp>"],
-            "desc": "Group the aligned shapes on slide 5"
+            "shape_preset": "mathEqual",
+            "min_shapes": 3,
+            "forbid_slide_center": true,
+            "desc": "Center align the equal sign shapes to the top shape and group them on slide 5"
           }
         ]
       },
@@ -71,7 +70,9 @@
             "type": "zip_part_check",
             "prefix": "ppt/comments/",
             "suffix": ".xml",
-            "not_contains": ["Should we show price ranges?"],
+            "not_contains": [
+              "Should we show price ranges?"
+            ],
             "desc": "Delete the comment by Thor Christensen reading 'Should we show price ranges?'"
           }
         ]
@@ -102,11 +103,9 @@
         "domainId": "P_D4",
         "checks": [
           {
-            "type": "zip_part_check",
-            "prefix": "ppt/slides/slide",
-            "suffix": ".xml",
-            "contains_all": ["videoFile"],
-            "min_occurrences": 2,
+            "type": "ppt_structural_check",
+            "mode": "video_on_slide_titled",
+            "title_contains": "Summary",
             "desc": "Insert a screen recording video on the Summary slide"
           }
         ]
@@ -117,7 +116,9 @@
         "checks": [
           {
             "type": "ppt_slide_text",
-            "not_contains": ["Word of Mouth"],
+            "not_contains": [
+              "Word of Mouth"
+            ],
             "desc": "Delete the 'Word of Mouth' row from the Generating Income table"
           }
         ]
@@ -130,7 +131,10 @@
             "type": "zip_part_check",
             "prefix": "ppt/slides/slide",
             "suffix": ".xml",
-            "contains_all": ["trim", "end=\"14000\""],
+            "contains_all": [
+              "trim",
+              "end=\"14000\""
+            ],
             "desc": "Trim the video on Investing in Internet Technologies slide to end at 14 seconds"
           }
         ]
@@ -140,11 +144,11 @@
         "domainId": "P_D4",
         "checks": [
           {
-            "type": "zip_part_check",
-            "prefix": "ppt/slides/slide",
-            "suffix": ".xml",
-            "contains_all": ["cy=\"42"],
-            "not_contains": ["cy=\"4140949\""],
+            "type": "ppt_picture_props",
+            "slide_title_contains": "Investing in Internet",
+            "is_video": true,
+            "height_in": 4.7,
+            "tol_in": 0.12,
             "desc": "Set the video height on Investing in Internet Technologies slide to 4.7\" (11.9 cm)"
           }
         ]
@@ -166,7 +170,9 @@
           {
             "type": "zip_part_check",
             "part": "ppt/presentation.xml",
-            "not_contains": ["Untitled Section"],
+            "not_contains": [
+              "Untitled Section"
+            ],
             "desc": "Verify 'Untitled Section' was renamed"
           }
         ]
@@ -176,11 +182,11 @@
         "domainId": "P_D3",
         "checks": [
           {
-            "type": "zip_part_check",
-            "prefix": "ppt/slides/slide",
-            "suffix": ".xml",
-            "contains_all": ["bevelT"],
-            "min_occurrences": 5,
+            "type": "ppt_picture_props",
+            "slide_title_contains": "Backpacking Trips",
+            "require_tags": [
+              "bevelT"
+            ],
             "desc": "Apply the Bevel Rectangle picture style on the Backpacking Trips slide"
           }
         ]
@@ -190,10 +196,8 @@
         "domainId": "P_D3",
         "checks": [
           {
-            "type": "zip_part_check",
-            "prefix": "ppt/slides/slide",
-            "suffix": ".xml",
-            "not_contains": ["y=\"1427385\""],
+            "type": "ppt_picture_align_zorder",
+            "slide_text_contains": "Crawling",
             "desc": "Align Middle the center picture and bring it to front on Our Rock Crawling adventures slide"
           }
         ]
@@ -211,7 +215,11 @@
             "type": "zip_part_check",
             "prefix": "ppt/slides/slide",
             "suffix": ".xml",
-            "contains_any": ["Zoom", "p16:", "zm"],
+            "contains_any": [
+              "Zoom",
+              "p16:",
+              "zm"
+            ],
             "desc": "Verify Summary Zoom object in presentation"
           }
         ]
@@ -237,9 +245,9 @@
         "domainId": "P_D1",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "ppt/slideMasters/slideMaster1.xml",
-            "contains_all": ["<p:pic"],
+            "type": "ppt_picture_props",
+            "in_slide_master": true,
+            "corner": "bottom_right",
             "desc": "Insert Badge.png in the lower-right corner of the slide master"
           }
         ]
@@ -252,9 +260,13 @@
             "type": "zip_part_check",
             "prefix": "ppt/slides/slide",
             "suffix": ".xml",
-            "contains_all": ["<p:fade"],
+            "contains_all": [
+              "<p:fade"
+            ],
             "min_occurrences": 5,
-            "not_contains": ["thruBlk=\"1\""],
+            "not_contains": [
+              "thruBlk=\"1\""
+            ],
             "desc": "Apply the Smoothly effect option to the Fade transition on all slides"
           }
         ]
@@ -292,7 +304,9 @@
             "type": "zip_part_check",
             "part": "docProps/custom.xml",
             "exists": true,
-            "contains_all": ["_MarkAsFinal"],
+            "contains_all": [
+              "_MarkAsFinal"
+            ],
             "desc": "Restrict editing by marking the presentation as final"
           }
         ]
@@ -309,8 +323,14 @@
           {
             "type": "zip_part_check",
             "part": "ppt/presProps.xml",
-            "contains_all": ["<p:prnPr"],
-            "not_contains": ["handouts", "notes", "outline"],
+            "contains_all": [
+              "<p:prnPr"
+            ],
+            "not_contains": [
+              "handouts",
+              "notes",
+              "outline"
+            ],
             "desc": "Configure print settings to print slides 1, 3, and 4 as full page slides"
           }
         ]
@@ -322,7 +342,9 @@
           {
             "type": "zip_part_check",
             "part": "ppt/presProps.xml",
-            "contains_all": ["clrMode=\"gray\""],
+            "contains_all": [
+              "clrMode=\"gray\""
+            ],
             "desc": "Configure the presentation to print in Grayscale"
           }
         ]
@@ -334,7 +356,10 @@
           {
             "type": "zip_part_check",
             "part": "ppt/slides/slide4.xml",
-            "contains_all": ["numCol=\"2\"", "spcCol=\"457200\""],
+            "contains_all": [
+              "numCol=\"2\"",
+              "spcCol=\"457200\""
+            ],
             "desc": "Format the slide 4 text in two columns with 0.5\" (1.27 cm) spacing"
           }
         ]
@@ -360,10 +385,9 @@
         "domainId": "P_D5",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "ppt/slides/slide6.xml",
-            "contains_all": ["<p:animMotion"],
-            "not_contains": ["C 0.069"],
+            "type": "ppt_structural_check",
+            "mode": "motion_path_square",
+            "slide_index": 6,
             "desc": "Change the motion path of the MOS certificate on slide 6 to Square"
           }
         ]
@@ -380,7 +404,10 @@
           {
             "type": "zip_part_check",
             "part": "ppt/notesMasters/notesMaster1.xml",
-            "not_contains": ["type=\"hdr\"", "type=\"ftr\""],
+            "not_contains": [
+              "type=\"hdr\"",
+              "type=\"ftr\""
+            ],
             "desc": "Remove header and footer placeholders from the notes master"
           }
         ]
@@ -403,7 +430,9 @@
           {
             "type": "zip_part_check",
             "part": "ppt/presProps.xml",
-            "contains_all": ["prnWhat=\"notes\""],
+            "contains_all": [
+              "prnWhat=\"notes\""
+            ],
             "desc": "Configure print settings to print Notes Pages"
           }
         ]
@@ -413,12 +442,9 @@
         "domainId": "P_D4",
         "checks": [
           {
-            "type": "zip_part_check",
-            "prefix": "ppt/charts/",
-            "suffix": ".xml",
-            "exists": true,
-            "min_parts": 1,
-            "contains_any": ["pareto", "chartEx", "histogram"],
+            "type": "ppt_structural_check",
+            "mode": "pareto_chart_on_slide",
+            "slide_index": 5,
             "desc": "Insert a Pareto chart on slide 5"
           }
         ]
@@ -456,9 +482,12 @@
         "domainId": "P_D3",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "ppt/slides/_rels/slide7.xml.rels",
-            "contains_all": ["hyperlink", "computerstore.gmetrix.com"],
+            "type": "ppt_hyperlink",
+            "slide_index": 7,
+            "target_contains_all": [
+              "computerstore.gmetrix.com"
+            ],
+            "text_exact": "computerstore.gmetrix.com",
             "desc": "Link 'computerstore.gmetrix.com' to http://www.computerstore.gmetrix.com on the last slide"
           }
         ]
@@ -486,9 +515,11 @@
             "desc": "Change slide 3 layout to Two Content"
           },
           {
-            "type": "zip_part_check",
-            "part": "ppt/slides/slide3.xml",
-            "contains_all": ["<a:schemeClr val=\"accent1\"", "effectRef idx=\"2\""],
+            "type": "ppt_shape_props",
+            "slide_index": 3,
+            "shape_preset": "heart",
+            "style_color": "accent1",
+            "min_effect_idx": 2,
             "desc": "Apply Intense Effect - Blue-Gray, Accent 1 style to the heart shape on slide 3"
           }
         ]
@@ -581,9 +612,13 @@
         "domainId": "P_D3",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "ppt/slides/slide2.xml",
-            "contains_any": ["sp3d", "bevelT", "scene3d"],
+            "type": "ppt_picture_props",
+            "slide_index": 2,
+            "require_tags": [
+              "bevelT",
+              "scene3d"
+            ],
+            "camera_contains": "left",
             "desc": "Apply Bevel Perspective Left, White style to the picture on slide 2"
           }
         ]
@@ -605,7 +640,10 @@
         "checks": [
           {
             "type": "ppt_chart_style_changed",
-            "initial_ids": [233, 215],
+            "initial_ids": [
+              233,
+              215
+            ],
             "expected_id": 9,
             "desc": "Apply Style 9 to the IEEE Wireless Network Standards chart on slide 4"
           }
@@ -790,9 +828,11 @@
         "domainId": "P_D3",
         "checks": [
           {
-            "type": "ppt_xml_contains",
-            "slide": 2,
-            "needle": "innerShdw",
+            "type": "ppt_shape_effect",
+            "slide_index": 2,
+            "shape_preset": "sun",
+            "effect_tag": "innerShdw",
+            "expected_dir": "13500000",
             "desc": "Apply Inside: Bottom Right shadow effect to the sun shape on slide 2"
           }
         ]
@@ -802,10 +842,9 @@
         "domainId": "P_D3",
         "checks": [
           {
-            "type": "ppt_xml_contains",
-            "slide": 5,
-            "needle": "prstGeom prst=\"ellipse\"",
-            "alt_needle": "prst=\"ellipse\"",
+            "type": "ppt_picture_props",
+            "slide_index": 5,
+            "crop_preset": "ellipse",
             "desc": "Crop the picture on slide 5 to an Oval shape"
           }
         ]
@@ -881,7 +920,10 @@
           {
             "type": "zip_part_check",
             "part": "ppt/presProps.xml",
-            "contains_any": ["highQuality", "<p:prnPr"],
+            "contains_any": [
+              "highQuality",
+              "<p:prnPr"
+            ],
             "desc": "Configure print settings to use High Quality"
           }
         ]
@@ -907,9 +949,11 @@
         "domainId": "P_D5",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "ppt/slides/slide2.xml",
-            "contains_all": ["presetSubtype=\"6\""],
+            "type": "ppt_structural_check",
+            "mode": "anim_all_subtype",
+            "slide_index": 2,
+            "subtype": "6",
+            "min_count": 4,
             "desc": "Modify slide 2 list animations to enter From Bottom-Right"
           }
         ]
@@ -930,10 +974,13 @@
         "domainId": "P_D5",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "ppt/slides/slide5.xml",
-            "not_contains": [
-              "<p:cTn id=\"5\" presetID=\"2\" presetClass=\"entr\" presetSubtype=\"2\" fill=\"hold\" nodeType=\"clickEffect\"><p:stCondLst><p:cond delay=\"0\"/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id=\"6\" dur=\"1\" fill=\"hold\"><p:stCondLst><p:cond delay=\"0\"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid=\"14\"><p:txEl><p:pRg st=\"2\" end=\"2\"/>"
+            "type": "ppt_structural_check",
+            "mode": "anim_para_order",
+            "slide_index": 5,
+            "expected_order": [
+              0,
+              1,
+              2
             ],
             "desc": "Reorder slide 5 animations to Theory, Skills, Ocean Dive"
           }
@@ -945,7 +992,10 @@
         "checks": [
           {
             "type": "ppt_properties_cleared",
-            "props": ["lastModifiedBy", "contentStatus"],
+            "props": [
+              "lastModifiedBy",
+              "contentStatus"
+            ],
             "desc": "Remove document properties and personal information via Document Inspector"
           }
         ]
@@ -960,9 +1010,16 @@
         "domainId": "P_D3",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "ppt/slides/slide5.xml",
-            "contains_all": ["outerShdw"],
+            "type": "ppt_wordart_on_text",
+            "slide_index": 5,
+            "text_contains": "Update At Least Weekly",
+            "fill_any": [
+              "tx1",
+              "lt1",
+              "bg1",
+              "FFFFFF",
+              "white"
+            ],
             "desc": "Apply WordArt style 'Fill: White, Text color 1; Shadow' to 'Update At Least Weekly!' on slide 5"
           }
         ]
@@ -972,9 +1029,12 @@
         "domainId": "P_D3",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "ppt/slides/_rels/slide7.xml.rels",
-            "contains_all": ["hyperlink", "computerstore.gmetrix.com"],
+            "type": "ppt_hyperlink",
+            "slide_index": 7,
+            "target_contains_all": [
+              "computerstore.gmetrix.com"
+            ],
+            "text_exact": "computerstore.gmetrix.com",
             "desc": "Link 'computerstore.gmetrix.com' to http://www.computerstore.gmetrix.com on the last slide"
           }
         ]
@@ -1002,9 +1062,11 @@
             "desc": "Change slide 3 layout to Two Content"
           },
           {
-            "type": "zip_part_check",
-            "part": "ppt/slides/slide3.xml",
-            "contains_all": ["accent6", "effectRef idx=\"2\""],
+            "type": "ppt_shape_props",
+            "slide_index": 3,
+            "shape_preset": "heart",
+            "style_color": "accent6",
+            "min_effect_idx": 2,
             "desc": "Apply Intense Effect - Lavender, Accent 6 style to the heart shape on slide 3"
           }
         ]
@@ -1033,7 +1095,10 @@
           {
             "type": "zip_part_check",
             "part": "ppt/notesMasters/notesMaster1.xml",
-            "not_contains": ["type=\"hdr\"", "type=\"ftr\""],
+            "not_contains": [
+              "type=\"hdr\"",
+              "type=\"ftr\""
+            ],
             "desc": "Remove header and footer from the notes master"
           }
         ]
@@ -1056,7 +1121,9 @@
           {
             "type": "zip_part_check",
             "part": "ppt/presProps.xml",
-            "contains_all": ["prnWhat=\"notes\""],
+            "contains_all": [
+              "prnWhat=\"notes\""
+            ],
             "desc": "Configure print settings to print notes pages"
           }
         ]
@@ -1066,12 +1133,9 @@
         "domainId": "P_D4",
         "checks": [
           {
-            "type": "zip_part_check",
-            "prefix": "ppt/charts/",
-            "suffix": ".xml",
-            "exists": true,
-            "min_parts": 1,
-            "contains_any": ["pareto", "chartEx", "histogram"],
+            "type": "ppt_structural_check",
+            "mode": "pareto_chart_on_slide",
+            "slide_index": 5,
             "desc": "Insert a Pareto chart on slide 5"
           }
         ]
@@ -1099,8 +1163,14 @@
           {
             "type": "zip_part_check",
             "part": "ppt/presProps.xml",
-            "contains_all": ["<p:prnPr"],
-            "not_contains": ["handouts", "notes", "outline"],
+            "contains_all": [
+              "<p:prnPr"
+            ],
+            "not_contains": [
+              "handouts",
+              "notes",
+              "outline"
+            ],
             "desc": "Configure print settings to print slides 1, 3, and 4 as full page slides"
           }
         ]
@@ -1112,7 +1182,9 @@
           {
             "type": "zip_part_check",
             "part": "ppt/presProps.xml",
-            "contains_all": ["clrMode=\"gray\""],
+            "contains_all": [
+              "clrMode=\"gray\""
+            ],
             "desc": "Configure the presentation to print in Grayscale"
           }
         ]
@@ -1124,7 +1196,10 @@
           {
             "type": "zip_part_check",
             "part": "ppt/slides/slide4.xml",
-            "contains_all": ["numCol=\"2\"", "spcCol=\"457200\""],
+            "contains_all": [
+              "numCol=\"2\"",
+              "spcCol=\"457200\""
+            ],
             "desc": "Format slide 4 text in two columns with 0.5\" (1.27 cm) spacing"
           }
         ]
@@ -1150,10 +1225,9 @@
         "domainId": "P_D5",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "ppt/slides/slide6.xml",
-            "contains_all": ["<p:animMotion"],
-            "not_contains": ["C 0.069"],
+            "type": "ppt_structural_check",
+            "mode": "motion_path_square",
+            "slide_index": 6,
             "desc": "Change the motion path of the MOS certificate on slide 6 to Square"
           }
         ]
@@ -1168,9 +1242,9 @@
         "domainId": "P_D1",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "ppt/slideMasters/slideMaster1.xml",
-            "contains_all": ["<p:pic"],
+            "type": "ppt_picture_props",
+            "in_slide_master": true,
+            "corner": "bottom_right",
             "desc": "Insert Badge.png in the lower-right corner of the slide master"
           }
         ]
@@ -1183,9 +1257,13 @@
             "type": "zip_part_check",
             "prefix": "ppt/slides/slide",
             "suffix": ".xml",
-            "contains_all": ["<p:fade"],
+            "contains_all": [
+              "<p:fade"
+            ],
             "min_occurrences": 5,
-            "not_contains": ["thruBlk=\"1\""],
+            "not_contains": [
+              "thruBlk=\"1\""
+            ],
             "desc": "Apply Smoothly effect option to the Fade transition on all slides"
           }
         ]
@@ -1220,9 +1298,10 @@
         "domainId": "P_D3",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "ppt/slides/slide1.xml",
-            "contains_any": ["slideZoom", "p16:", "zm"],
+            "type": "ppt_structural_check",
+            "mode": "slide_zoom_target",
+            "slide_index": 1,
+            "target_slide": 4,
             "desc": "Insert a Slide Zoom link on slide 1 to slide 4 (Processing steps)"
           }
         ]
@@ -1244,7 +1323,9 @@
           {
             "type": "zip_part_check",
             "part": "ppt/presentation.xml",
-            "not_contains": ["Untitled Section"],
+            "not_contains": [
+              "Untitled Section"
+            ],
             "desc": "Verify 'Untitled Section' was renamed"
           }
         ]
@@ -1254,10 +1335,13 @@
         "domainId": "P_D3",
         "checks": [
           {
-            "type": "zip_part_check",
-            "prefix": "ppt/slides/slide",
-            "suffix": ".xml",
-            "contains_any": ["sp3d", "scene3d", "outerShdw"],
+            "type": "ppt_picture_props",
+            "slide_title_contains": "Backpacking Trips",
+            "rotated": true,
+            "require_tags": [
+              "outerShdw"
+            ],
+            "require_white_border": true,
             "desc": "Apply the Rotated, White style to the picture on the Backpacking Trips slide"
           }
         ]
@@ -1267,11 +1351,9 @@
         "domainId": "P_D3",
         "checks": [
           {
-            "type": "zip_part_check",
-            "prefix": "ppt/slides/slide",
-            "suffix": ".xml",
-            "not_contains": ["y=\"1525277\""],
-            "desc": "Align Middle the center picture and bring it in front on Our Rock Crawling adventures slide"
+            "type": "ppt_picture_align_zorder",
+            "slide_text_contains": "Crawling",
+            "desc": "Align Middle the center picture and bring it to front on Our Rock Crawling adventures slide"
           }
         ]
       },
@@ -1285,11 +1367,18 @@
             "desc": "Insert a Summary Zoom slide linking to Backpacking Trips, River Rafting, and Nearby Lodging"
           },
           {
-            "type": "zip_part_check",
-            "prefix": "ppt/slides/slide",
-            "suffix": ".xml",
-            "contains_any": ["Zoom", "p16:", "zm"],
-            "desc": "Verify Summary Zoom object in presentation"
+            "type": "ppt_structural_check",
+            "mode": "summary_zoom_links",
+            "required_titles": [
+              "Backpacking Trips",
+              "River Rafting",
+              "Nearby Lodging"
+            ],
+            "forbid_titles": [
+              "Why Travel With Us",
+              "Other Adventures"
+            ],
+            "desc": "Verify Summary Zoom links only to Backpacking Trips, River Rafting, and Nearby Lodging"
           }
         ]
       },
@@ -1331,7 +1420,9 @@
         "checks": [
           {
             "type": "ppt_slide_text",
-            "not_contains": ["Summary"],
+            "not_contains": [
+              "Summary"
+            ],
             "desc": "Delete the last slide titled 'Summary'"
           }
         ]
@@ -1342,7 +1433,9 @@
         "checks": [
           {
             "type": "ppt_slide_text",
-            "not_contains": ["Word of Mouth"],
+            "not_contains": [
+              "Word of Mouth"
+            ],
             "desc": "Delete the 'Word of Mouth' row from the Generating Income table"
           }
         ]
@@ -1355,7 +1448,10 @@
             "type": "zip_part_check",
             "prefix": "ppt/slides/slide",
             "suffix": ".xml",
-            "contains_all": ["trim", "end=\"14000\""],
+            "contains_all": [
+              "trim",
+              "end=\"14000\""
+            ],
             "desc": "Trim the video on Investing in Internet Technologies slide to end at 14 seconds"
           }
         ]
@@ -1368,7 +1464,9 @@
             "type": "zip_part_check",
             "prefix": "ppt/slides/slide",
             "suffix": ".xml",
-            "contains_all": ["vol=\"50000\""],
+            "contains_all": [
+              "vol=\"50000\""
+            ],
             "desc": "Set the video volume on Investing in Internet Technologies slide to Medium"
           }
         ]
@@ -1395,16 +1493,12 @@
         "domainId": "P_D3",
         "checks": [
           {
-            "type": "ppt_media_or_shape",
+            "type": "ppt_shapes_aligned_grouped",
             "slide_index": 5,
-            "aligned": true,
-            "desc": "Center align the equal sign shapes on slide 5"
-          },
-          {
-            "type": "zip_part_check",
-            "part": "ppt/slides/slide5.xml",
-            "contains_all": ["<p:grpSp>"],
-            "desc": "Group the aligned shapes on slide 5"
+            "shape_preset": "mathEqual",
+            "min_shapes": 3,
+            "forbid_slide_center": true,
+            "desc": "Center align the equal sign shapes to the top shape and group them on slide 5"
           }
         ]
       },
@@ -1441,7 +1535,9 @@
             "type": "zip_part_check",
             "prefix": "ppt/comments/",
             "suffix": ".xml",
-            "not_contains": ["Should we show price ranges?"],
+            "not_contains": [
+              "Should we show price ranges?"
+            ],
             "desc": "Delete the comment by Thor Christensen reading 'Should we show price ranges?'"
           }
         ]
@@ -1487,14 +1583,18 @@
             "type": "zip_part_check",
             "prefix": "ppt/slides/slide",
             "suffix": ".xml",
-            "contains_all": ["type=\"slidenum\""],
+            "contains_all": [
+              "type=\"slidenum\""
+            ],
             "min_occurrences": 5,
             "desc": "Add slide numbers to all slides except the title slide"
           },
           {
             "type": "zip_part_check",
             "part": "ppt/slides/slide1.xml",
-            "not_contains": ["type=\"slidenum\""],
+            "not_contains": [
+              "type=\"slidenum\""
+            ],
             "desc": "Do not show slide number on the title slide"
           }
         ]
@@ -1504,13 +1604,10 @@
         "domainId": "P_D1",
         "checks": [
           {
-            "type": "zip_part_check",
-            "prefix": "ppt/slideLayouts/slideLayout",
-            "suffix": ".xml",
-            "min_parts": 17,
-            "contains_all": ["type=\"pic\""],
-            "min_occurrences": 2,
-            "desc": "Create a custom slide layout containing a Picture placeholder in Slide Master"
+            "type": "ppt_structural_check",
+            "mode": "custom_layout_pic_only",
+            "min_layouts": 17,
+            "desc": "Create a custom slide layout containing only a Picture placeholder in Slide Master"
           }
         ]
       },
@@ -1521,7 +1618,11 @@
           {
             "type": "zip_part_check",
             "part": "ppt/slideLayouts/slideLayout6.xml",
-            "not_contains": ["type=\"ftr\"", "type=\"dt\"", "type=\"sldNum\""],
+            "not_contains": [
+              "type=\"ftr\"",
+              "type=\"dt\"",
+              "type=\"sldNum\""
+            ],
             "desc": "Remove footer, date, and slide number placeholders from Blank layout"
           }
         ]
@@ -1531,9 +1632,9 @@
         "domainId": "P_D1",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "ppt/handoutMasters/handoutMaster1.xml",
-            "contains_all": ["Beekeeping"],
+            "type": "ppt_structural_check",
+            "mode": "handout_header_text",
+            "contains": "Beekeeping",
             "desc": "Modify the left header of the handout master to read 'Beekeeping'"
           }
         ]
@@ -1545,7 +1646,9 @@
           {
             "type": "zip_part_check",
             "part": "ppt/viewProps.xml",
-            "contains_all": ["sldSorterView"],
+            "contains_all": [
+              "sldSorterView"
+            ],
             "desc": "Display the presentation in Slide Sorter view"
           }
         ]
@@ -1574,7 +1677,9 @@
           {
             "type": "zip_part_check",
             "part": "ppt/presProps.xml",
-            "contains_all": ["prnWhat=\"notes\""],
+            "contains_all": [
+              "prnWhat=\"notes\""
+            ],
             "desc": "Configure print settings to print the presentation with notes"
           }
         ]
@@ -1584,9 +1689,15 @@
         "domainId": "P_D3",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "ppt/slides/slide4.xml",
-            "contains_all": ["outerShdw"],
+            "type": "ppt_wordart_on_text",
+            "slide_index": 4,
+            "text_contains": "smartphones are very",
+            "fill_any": [
+              "tx1",
+              "dk1",
+              "000000",
+              "black"
+            ],
             "desc": "Apply WordArt style 'Fill: Black, Text color 1; Shadow' to last sentence on slide 4"
           }
         ]
@@ -1596,9 +1707,18 @@
         "domainId": "P_D3",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "ppt/slides/slide4.xml",
-            "contains_all": ["<a:buChar"],
+            "type": "ppt_structural_check",
+            "mode": "bullet_list_style",
+            "slide_index": 4,
+            "items_contain": [
+              "Waterproofing",
+              "Removable Batteries",
+              "Expandable Storage",
+              "Cameras",
+              "Dual SIMS",
+              "Biometric Security",
+              "Folding Displays"
+            ],
             "desc": "Format the 7 feature lines on slide 4 as a Hollow Square Bullets list"
           }
         ]
@@ -1610,7 +1730,9 @@
           {
             "type": "zip_part_check",
             "part": "ppt/presProps.xml",
-            "contains_all": ["loop=\"1\""],
+            "contains_all": [
+              "loop=\"1\""
+            ],
             "desc": "Configure the slide show to loop continuously until Esc is pressed"
           }
         ]
@@ -1625,9 +1747,12 @@
         "domainId": "P_D3",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "ppt/slides/_rels/slide2.xml.rels",
-            "contains_all": ["hyperlink", "customconstruction.gmetrix.com"],
+            "type": "ppt_hyperlink",
+            "slide_index": 2,
+            "target_contains_all": [
+              "customconstruction.gmetrix.com"
+            ],
+            "text_exact": "Custom Construction",
             "desc": "Link 'Custom Construction' on slide 2 to http://customconstruction.gmetrix.com"
           }
         ]
@@ -1637,10 +1762,14 @@
         "domainId": "P_D3",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "ppt/slides/slide2.xml",
-            "contains_all": ["prst=\"ribbon"],
-            "desc": "Insert a Ribbon: Tilted Down shape (1\" x 2.5\") at the bottom of slide 2"
+            "type": "ppt_shape_props",
+            "slide_index": 2,
+            "shape_preset": "ribbon",
+            "width_in": 2.5,
+            "height_in": 1.0,
+            "tol_in": 0.15,
+            "bottom_centered": true,
+            "desc": "Insert a Ribbon: Tilted Down shape (1\" x 2.5\") centered at the bottom of slide 2"
           }
         ]
       },
@@ -1652,7 +1781,9 @@
             "type": "zip_part_check",
             "prefix": "ppt/diagrams/",
             "suffix": ".xml",
-            "contains_all": ["moderate"],
+            "contains_all": [
+              "moderate"
+            ],
             "desc": "Apply the Moderate Effect SmartArt style on slide 4"
           }
         ]
@@ -1668,9 +1799,11 @@
             "desc": "Insert barn.jpg in the empty placeholder on slide 3"
           },
           {
-            "type": "zip_part_check",
-            "part": "ppt/slides/slide3.xml",
-            "contains_any": ["cy=\"2743200\"", "cy=\"2743"],
+            "type": "ppt_picture_props",
+            "slide_index": 3,
+            "width_in": 6.0,
+            "height_in": 3.0,
+            "tol_in": 0.12,
             "desc": "Resize the slide 3 picture to 3\" high and 6\" wide"
           }
         ]
@@ -1680,9 +1813,12 @@
         "domainId": "P_D3",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "ppt/slides/slide5.xml",
-            "contains_all": ["outerShdw"],
+            "type": "ppt_picture_props",
+            "slide_index": 5,
+            "require_tags": [
+              "outerShdw"
+            ],
+            "shadow_align": "ctr",
             "desc": "Apply the Center Shadow Rectangle style to the picture on slide 5"
           }
         ]
@@ -1697,9 +1833,11 @@
         "domainId": "P_D3",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "ppt/slides/slide2.xml",
-            "contains_all": ["<p:grpSp>"],
+            "type": "ppt_structural_check",
+            "mode": "group_contains",
+            "slide_index": 2,
+            "text_contains": "Our motto",
+            "require_pic": true,
             "desc": "Group the picture and 'Our motto:' text box on slide 2"
           }
         ]
@@ -1725,7 +1863,10 @@
           {
             "type": "zip_part_check",
             "part": "ppt/slides/slide3.xml",
-            "contains_any": ["Poprock Pancake Syrup", "oleObj"],
+            "contains_any": [
+              "Poprock Pancake Syrup",
+              "oleObj"
+            ],
             "desc": "Import the table from Flavors.xlsx into the right placeholder on slide 3"
           }
         ]
@@ -1800,7 +1941,9 @@
           {
             "type": "zip_part_check",
             "part": "ppt/slides/slide4.xml",
-            "contains_all": ["videoFile"],
+            "contains_all": [
+              "videoFile"
+            ],
             "desc": "Insert BroncRide.wmv video on slide 4"
           }
         ]
@@ -1810,9 +1953,11 @@
         "domainId": "P_D4",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "ppt/slides/slide5.xml",
-            "contains_all": ["cy=\"3657600\""],
+            "type": "ppt_picture_props",
+            "slide_index": 5,
+            "is_video": true,
+            "height_in": 4.0,
+            "tol_in": 0.12,
             "desc": "Set the video height on slide 5 to 4\" (10.16 cm)"
           }
         ]
@@ -1827,10 +1972,11 @@
         "domainId": "P_D5",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "ppt/slides/slide2.xml",
-            "contains_all": ["<p:wipe"],
-            "not_contains": ["reveal"],
+            "type": "ppt_transition",
+            "slide_index": 2,
+            "transition_tag": "wipe",
+            "forbid_tag": "reveal",
+            "only_this_slide": true,
             "desc": "Apply the Wipe transition only between slides 1 and 2"
           }
         ]
@@ -1883,11 +2029,11 @@
             "desc": "Duplicate the slide titled 'Major Mobile Platforms'"
           },
           {
-            "type": "zip_part_check",
-            "prefix": "ppt/slides/slide",
-            "suffix": ".xml",
-            "contains_all": ["morph"],
-            "desc": "Apply Morph transition and 3\" picture height to the duplicated slide"
+            "type": "ppt_structural_check",
+            "mode": "duplicate_morph_pic",
+            "title_contains": "Major Mobile Platforms",
+            "pic_height_in": 3.0,
+            "desc": "Apply Morph transition (only to duplicate) and 3\" picture height to the duplicated slide"
           }
         ]
       }
@@ -1953,7 +2099,9 @@
             "type": "zip_part_check",
             "part": "docProps/custom.xml",
             "exists": true,
-            "contains_all": ["_MarkAsFinal"],
+            "contains_all": [
+              "_MarkAsFinal"
+            ],
             "desc": "Mark the presentation as final"
           }
         ]

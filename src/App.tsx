@@ -35,7 +35,11 @@ import {
   type ScoreHistoryEntry,
   type UserProgressState,
 } from './lib/storage';
-import { buildCustomMockProjects, OFFICIAL_DOMAINS } from './lib/examAnalytics';
+import {
+  buildCustomMockProjects,
+  OFFICIAL_DOMAINS,
+  rebuildDomainStatsFromHistory,
+} from './lib/examAnalytics';
 import {
   EXAM_PROJECTS,
   FULL_MOCK_EXAMS,
@@ -719,9 +723,11 @@ export default function App() {
   };
 
   const handleDeleteHistoryEntry = (entryId: string) => {
+    const nextHistory = progress.scoreHistory.filter((item) => item.id !== entryId);
     updateProgress({
       ...progress,
-      scoreHistory: progress.scoreHistory.filter((item) => item.id !== entryId),
+      scoreHistory: nextHistory,
+      domainStats: rebuildDomainStatsFromHistory(nextHistory),
     });
   };
 
@@ -772,7 +778,6 @@ export default function App() {
       updateProgress({
         ...progressRef.current,
         missedTasks: outcomes.missedTasks,
-        domainStats: outcomes.domainStats,
       });
     } catch (err) {
       setExamStatusMsg(String(err));
@@ -982,15 +987,7 @@ export default function App() {
     }
   }, [examMode, sessionProjects.length, fullExamReport, grading, secondsLeft, isFullExam, lang]);
 
-  const handleSaveAndExitSession = () => {
-    const draft = buildCurrentDraft();
-    if (draft) {
-      updateProgress({ ...progressRef.current, savedExamDraft: draft });
-    }
-    handleExitSession();
-  };
-
-  const handleExitSession = () => {
+  const closeExamSession = () => {
     const activeSubject = sessionProjects[0]?.subject;
     const sessionFiles = sessionProjects.map((p) => p.templateFilename);
     const wasDocked = isDocked;
@@ -1015,6 +1012,21 @@ export default function App() {
     if (activeSubject) {
       void closeOfficeSession(activeSubject, sessionFiles).catch(() => {});
     }
+  };
+
+  const handleSaveAndExitSession = () => {
+    const draft = buildCurrentDraft();
+    if (draft) {
+      updateProgress({ ...progressRef.current, savedExamDraft: draft });
+    }
+    closeExamSession();
+  };
+
+  const handleExitSession = () => {
+    if (progressRef.current.savedExamDraft) {
+      updateProgress({ ...progressRef.current, savedExamDraft: null });
+    }
+    closeExamSession();
   };
 
   const handleToggleMastered = (cardId: string) => {

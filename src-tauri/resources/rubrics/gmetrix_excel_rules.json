@@ -11,7 +11,10 @@
             "sheet": "Sheet1",
             "min_rows": 18,
             "min_cols": 6,
-            "expected_tokens": ["Life Vest", "Liquid Force"],
+            "expected_tokens": [
+              "Life Vest",
+              "Liquid Force"
+            ],
             "desc": "MoreToys.csv imported into Sheet1 starting at A16"
           }
         ]
@@ -128,7 +131,9 @@
           {
             "type": "zip_part_check",
             "part": "xl/worksheets/sheet1.xml",
-            "contains_all": ["3Flags"],
+            "contains_all": [
+              "3Flags"
+            ],
             "desc": "3 Flags icon set style applied"
           }
         ]
@@ -216,7 +221,9 @@
             "type": "cell_formula",
             "sheet": "Profits",
             "cell": "B28",
-            "must_contain": ["COUNTIF("],
+            "must_contain": [
+              "COUNTIF("
+            ],
             "expected_value": 9,
             "desc": "COUNTIF formula in Profits!B28 counts Sales > 250"
           }
@@ -295,7 +302,9 @@
           {
             "type": "text_rotation",
             "sheet": "Hardware",
-            "cells": ["C3"],
+            "cells": [
+              "C3"
+            ],
             "rotation": 135,
             "desc": "Wired Networks rotated to Angle Clockwise (135)"
           }
@@ -310,7 +319,12 @@
             "sheet": "Hardware",
             "start_row": 5,
             "end_row": 13,
-            "keys": [["A", false]],
+            "keys": [
+              [
+                "A",
+                false
+              ]
+            ],
             "desc": "Wired Networks table sorted by ProductID smallest to largest"
           }
         ]
@@ -364,7 +378,9 @@
             "type": "cell_formula",
             "sheet": "Q1 Sales",
             "cell": "B19",
-            "must_contain": ["SUM("],
+            "must_contain": [
+              "SUM("
+            ],
             "expected_value": 247422,
             "desc": "SUM formula in Q1 Sales!B19 totals Total column"
           }
@@ -378,7 +394,10 @@
             "type": "cell_formula",
             "sheet": "Q1 Sales",
             "cell": "B4",
-            "must_contain_any": ["CONCAT", "D4"],
+            "must_contain_any": [
+              "CONCAT",
+              "D4"
+            ],
             "expected_value": "Cross Country - Hardtail",
             "desc": "Formula in Q1 Sales!B4 joins Description and Style with hyphen"
           }
@@ -411,7 +430,10 @@
           {
             "type": "excel_sheet_formula_any",
             "sheet": "Qtr 1",
-            "must_contain": ["MAX(", "B10"],
+            "must_contain": [
+              "MAX(",
+              "B10"
+            ],
             "min_count": 1,
             "desc": "MAX formula inserted in Maximum row for January column"
           }
@@ -441,9 +463,15 @@
             "type": "zip_part_check",
             "prefix": "xl/tables/",
             "min_parts": 2,
-            "contains_all": ["A9:E14", "TableStyleMedium18"],
+            "contains_all": [
+              "A9:E14",
+              "TableStyleMedium18"
+            ],
             "min_occurrences": 2,
-            "desc": "Table A9:E14 created on Qtr 2 with Table Style Medium 18"
+            "desc": "Table A9:E14 created on Qtr 2 with Table Style Medium 18",
+            "not_contains": [
+              "headerRowCount=\"0\""
+            ]
           }
         ]
       },
@@ -460,7 +488,10 @@
           {
             "type": "excel_chart_xml",
             "sheet": "Qtr 2",
-            "contains_any": ["<c:style val=\"3\"", "<style val=\"3\""],
+            "contains_any": [
+              "<c:style val=\"3\"",
+              "<style val=\"3\""
+            ],
             "desc": "Style 3 applied to pie chart on Qtr 2"
           }
         ]
@@ -477,8 +508,18 @@
           {
             "type": "range_formula",
             "sheet": "Employee Bonuses",
-            "cells": ["H5", "H6", "H7", "H8", "H9", "H10", "H11"],
-            "must_contain": ["SUM("],
+            "cells": [
+              "H5",
+              "H6",
+              "H7",
+              "H8",
+              "H9",
+              "H10",
+              "H11"
+            ],
+            "must_contain": [
+              "SUM("
+            ],
             "desc": "Total Compensation SUM formula copied to H5:H11"
           }
         ]
@@ -491,7 +532,10 @@
             "type": "cell_formula",
             "sheet": "Employee Bonuses",
             "cell": "G4",
-            "must_contain_any": ["SUMIF(", "IF("],
+            "must_contain_any": [
+              "SUMIF(",
+              "IF("
+            ],
             "expected_value": 2886.6,
             "tol": 0.1,
             "desc": "Quarter Bonus formula in Employee Bonuses!G4"
@@ -505,7 +549,9 @@
           {
             "type": "excel_text_check",
             "sheet": "Parts",
-            "not_contains": ["Allen"],
+            "not_contains": [
+              "Allen"
+            ],
             "desc": "Allen row removed from Parts worksheet"
           }
         ]
@@ -517,7 +563,9 @@
           {
             "type": "zip_part_check",
             "part": "xl/tables/table2.xml",
-            "contains_all": ["headerRowCount=\"0\""],
+            "contains_all": [
+              "headerRowCount=\"0\""
+            ],
             "desc": "Header Row disabled on Rates table"
           }
         ]
@@ -581,7 +629,10 @@
             "type": "cell_formula",
             "sheet": "New Releases",
             "cell": "I7",
-            "must_contain_any": ["AVERAGEIF(", "AVERAGEIFS("],
+            "must_contain_any": [
+              "AVERAGEIF(",
+              "AVERAGEIFS("
+            ],
             "expected_value": 6.5,
             "desc": "AVERAGEIF formula in New Releases!I7 for YCube 720"
           }
@@ -630,7 +681,11 @@
             "sheet": "Home-Made Pet Food",
             "min_rows": 10,
             "min_cols": 5,
-            "expected_tokens": ["Vegetarian Dog Food", "Vegetarian Rabbit Food", "Dog Food w/ Pork"],
+            "expected_tokens": [
+              "Vegetarian Dog Food",
+              "Vegetarian Rabbit Food",
+              "Dog Food w/ Pork"
+            ],
             "desc": "New Flavors.txt imported at A9 on Home-Made Pet Food"
           }
         ]
@@ -668,8 +723,13 @@
             "type": "zip_part_check",
             "prefix": "xl/tables/",
             "min_parts": 1,
-            "contains_all": ["A3:E11"],
-            "desc": "Table created from A3:E11 on Home-Made Pet Food"
+            "contains_all": [
+              "A3:E11"
+            ],
+            "desc": "Table created from A3:E11 on Home-Made Pet Food",
+            "not_contains": [
+              "headerRowCount=\"0\""
+            ]
           }
         ]
       },
@@ -678,10 +738,17 @@
         "domainId": "E_D5",
         "checks": [
           {
-            "type": "zip_part_check",
+            "type": "excel_chart_bounds",
+            "sheet": "Feed Inventory",
             "part": "xl/drawings/drawing1.xml",
-            "not_contains": ["<xdr:col>13</xdr:col>"],
-            "contains_any": ["<xdr:col>14</xdr:col>", "<xdr:col>15</xdr:col>"],
+            "from_col_min": 7,
+            "from_col_max": 7,
+            "from_row_min": 2,
+            "from_row_max": 2,
+            "to_col_min": 14,
+            "to_col_max": 15,
+            "to_row_min": 18,
+            "to_row_max": 19,
             "desc": "Total Inventory chart resized to cover H3:O19"
           }
         ]
@@ -745,7 +812,9 @@
             "type": "cell_formula",
             "sheet": "Profits",
             "cell": "A29",
-            "must_contain": ["AVERAGE("],
+            "must_contain": [
+              "AVERAGE("
+            ],
             "expected_value": 1.73,
             "tol": 0.05,
             "desc": "AVERAGE formula in Profits!A29 for Cost column"
@@ -841,7 +910,14 @@
           {
             "type": "cell_wrap_and_style",
             "sheet": "Computer Rooms",
-            "cells": ["A4", "B4", "C4", "D4", "E4", "F4"],
+            "cells": [
+              "A4",
+              "B4",
+              "C4",
+              "D4",
+              "E4",
+              "F4"
+            ],
             "wrap_text": true,
             "desc": "Wrap Text enabled on table header row 4 of Computer Rooms"
           }
@@ -878,7 +954,12 @@
           {
             "type": "hidden_rows_cols",
             "sheet": "Sold",
-            "hidden_rows": [14, 15, 16, 17],
+            "hidden_rows": [
+              14,
+              15,
+              16,
+              17
+            ],
             "desc": "Rows 14 through 17 hidden on Sold worksheet"
           }
         ]
@@ -890,7 +971,9 @@
           {
             "type": "excel_sheet_formula_any",
             "sheet": "Vehicles",
-            "must_contain": ["SUBTOTAL("],
+            "must_contain": [
+              "SUBTOTAL("
+            ],
             "min_count": 3,
             "desc": "Subtotals added to Price column for each Type on Vehicles"
           },
@@ -923,7 +1006,9 @@
             "type": "cell_formula",
             "sheet": "Vehicles",
             "cell": "B4",
-            "must_contain": ["LEFT("],
+            "must_contain": [
+              "LEFT("
+            ],
             "expected_value": "Se",
             "desc": "LEFT formula in Vehicles!B4 extracts first 2 letters of Style"
           }
@@ -970,7 +1055,12 @@
           {
             "type": "number_format",
             "sheet": "Qtr 1",
-            "cells": ["B10", "C10", "D10", "E10"],
+            "cells": [
+              "B10",
+              "C10",
+              "D10",
+              "E10"
+            ],
             "kind": "accounting_2",
             "desc": "US Dollar Accounting format (2 decimals) applied to B:E on Qtr 1"
           }
@@ -1046,7 +1136,9 @@
             "type": "cell_formula",
             "sheet": "Employee Hours",
             "cell": "H4",
-            "must_contain": ["IF("],
+            "must_contain": [
+              "IF("
+            ],
             "expected_value": "No",
             "desc": "IF formula in Employee Hours!H4 displays Yes if J4>40 else No"
           }
@@ -1060,7 +1152,9 @@
             "type": "cell_formula",
             "sheet": "Employee Hours",
             "cell": "I4",
-            "must_contain": ["PROPER("],
+            "must_contain": [
+              "PROPER("
+            ],
             "expected_value": "Emilio",
             "desc": "PROPER formula in Employee Hours!I4 capitalizes name from A4"
           }
@@ -1108,7 +1202,10 @@
         "checks": [
           {
             "type": "chart_anywhere",
-            "preferred_sheets": ["Charts", "Registration Revenues"],
+            "preferred_sheets": [
+              "Charts",
+              "Registration Revenues"
+            ],
             "chart_type": "pie",
             "title": "New Sports",
             "desc": "Pie chart titled New Sports"
@@ -1134,7 +1231,10 @@
         "checks": [
           {
             "type": "chart_anywhere",
-            "preferred_sheets": ["Charts", "Registration Revenues"],
+            "preferred_sheets": [
+              "Charts",
+              "Registration Revenues"
+            ],
             "chart_type": "pie",
             "series_ref_contains": "E15:G15",
             "alt_text": "New Sports",
@@ -1169,7 +1269,10 @@
             "type": "cell_formula",
             "sheet": "Food Inventory",
             "cell": "G1",
-            "must_contain_any": ["COUNTA(", "COUNT("],
+            "must_contain_any": [
+              "COUNTA(",
+              "COUNT("
+            ],
             "expected_value": 52,
             "desc": "COUNTA formula in Food Inventory!G1 counts Food Items"
           }
@@ -1183,7 +1286,9 @@
             "type": "cell_formula",
             "sheet": "Revenue",
             "cell": "J10",
-            "must_contain": ["AVERAGE("],
+            "must_contain": [
+              "AVERAGE("
+            ],
             "expected_value": 2806.4,
             "tol": 0.1,
             "desc": "AVERAGE formula in Revenue!J10 calculates average January revenue"
@@ -1212,7 +1317,9 @@
         "checks": [
           {
             "type": "properties_cleared",
-            "props": ["creator"],
+            "props": [
+              "creator"
+            ],
             "desc": "Hidden properties and personal information removed"
           }
         ]
@@ -1224,7 +1331,9 @@
           {
             "type": "cell_wrap_and_style",
             "sheet": "Grain Production",
-            "cells": ["A1"],
+            "cells": [
+              "A1"
+            ],
             "style_contains": "Title",
             "desc": "Title cell style applied to Grain Production!A1"
           }
@@ -1252,7 +1361,12 @@
             "sheet": "Grain Production",
             "start_row": 4,
             "end_row": 31,
-            "keys": [["A", false]],
+            "keys": [
+              [
+                "A",
+                false
+              ]
+            ],
             "desc": "Countries sorted alphabetically A to Z on Grain Production"
           }
         ]
@@ -1265,7 +1379,10 @@
             "type": "cell_formula",
             "sheet": "Grain Production",
             "cell": "E4",
-            "must_contain_any": ["SUMIF(", "SUMIFS("],
+            "must_contain_any": [
+              "SUMIF(",
+              "SUMIFS("
+            ],
             "expected_value": 30270882,
             "desc": "SUMIF formula in E4 calculates total Barley production"
           }
@@ -1283,7 +1400,9 @@
           {
             "type": "hidden_rows_cols",
             "sheet": "Sales Commissions",
-            "hidden_cols": ["B"],
+            "hidden_cols": [
+              "B"
+            ],
             "desc": "Target Sales column B hidden on Sales Commissions"
           }
         ]
@@ -1316,7 +1435,9 @@
           {
             "type": "excel_text_check",
             "sheet": "Sales Commissions",
-            "not_contains": ["Projected Sales"],
+            "not_contains": [
+              "Projected Sales"
+            ],
             "desc": "Projected Sales text removed from Sales Commissions"
           }
         ]
@@ -1335,7 +1456,9 @@
           {
             "type": "zip_part_check",
             "part": "xl/worksheets/sheet1.xml",
-            "not_contains": ["gradient=\"0\""],
+            "not_contains": [
+              "gradient=\"0\""
+            ],
             "desc": "Gradient Fill Data Bars used (not Solid Fill)"
           }
         ]
@@ -1347,9 +1470,27 @@
           {
             "type": "range_formula",
             "sheet": "Sales Commissions",
-            "cells": ["G4", "G5", "G6", "G7", "G8", "G9", "G10"],
-            "must_contain": ["J"],
-            "expected_values": [4599.0, 5248.8, 8100.0, 9239.1, 9626.4, 10128.0, 9201.3],
+            "cells": [
+              "G4",
+              "G5",
+              "G6",
+              "G7",
+              "G8",
+              "G9",
+              "G10"
+            ],
+            "must_contain": [
+              "J"
+            ],
+            "expected_values": [
+              4599.0,
+              5248.8,
+              8100.0,
+              9239.1,
+              9626.4,
+              10128.0,
+              9201.3
+            ],
             "desc": "Commission formulas in G4:G10 reference Total Sales and J3 rate"
           }
         ]
@@ -1377,7 +1518,10 @@
           {
             "type": "zip_part_check",
             "part": "xl/worksheets/sheet1.xml",
-            "contains_all": ["header=\"0.5\"", "footer=\"0.5\""],
+            "contains_all": [
+              "header=\"0.5\"",
+              "footer=\"0.5\""
+            ],
             "desc": "Summary header and footer margins set to 0.5 in"
           }
         ]
@@ -1410,9 +1554,10 @@
         "domainId": "E_D4",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "xl/worksheets/sheet1.xml",
-            "contains_all": ["outlineLevel=\"1\""],
+            "type": "excel_outline_levels",
+            "sheet": "Summary",
+            "require_cols": true,
+            "require_rows": true,
             "desc": "Rows and columns outlined on Summary worksheet"
           }
         ]
@@ -1426,7 +1571,16 @@
             "sheet": "Farmers Market",
             "start_row": 3,
             "end_row": 86,
-            "keys": [["B", false], ["C", false]],
+            "keys": [
+              [
+                "B",
+                false
+              ],
+              [
+                "C",
+                false
+              ]
+            ],
             "desc": "Farmers Market sorted A-Z by Location then Product"
           },
           {
@@ -1499,13 +1653,19 @@
             "type": "cell_format_match",
             "sheet": "Cookie Sales",
             "source_cell": "A1",
-            "target_cells": ["A2", "B2"],
+            "target_cells": [
+              "A2",
+              "B2"
+            ],
             "desc": "Cookie Sales!A2:B2 formatted with Orange Accent 2 fill, White font, and Bold"
           },
           {
             "type": "zip_part_check",
             "part": "xl/worksheets/sheet2.xml",
-            "not_contains": ["s=\"23\"", "s=\"24\""],
+            "not_contains": [
+              "s=\"23\"",
+              "s=\"24\""
+            ],
             "desc": "Starter 20% Accent 2 style replaced on Cookie Sales!A2:B2"
           }
         ]
@@ -1515,9 +1675,10 @@
         "domainId": "E_D3",
         "checks": [
           {
-            "type": "zip_part_check",
+            "type": "excel_table_color_filter",
+            "sheet": "Fundraiser",
             "part": "xl/tables/table1.xml",
-            "contains_all": ["colorFilter"],
+            "rgb_ends_with": "00B0F0",
             "desc": "Table filtered by color for Blazing Broncs club members"
           }
         ]
@@ -1560,9 +1721,15 @@
         "domainId": "E_D1",
         "checks": [
           {
-            "type": "zip_part_check",
-            "part": "xl/worksheets/sheet1.xml",
-            "contains_all": ["oddHeader", "&amp;P", "&amp;N"],
+            "type": "excel_header_footer_xml",
+            "sheet": "Q1 Sales",
+            "tag": "oddHeader",
+            "contains_all": [
+              "&P",
+              "&N",
+              "page",
+              "of"
+            ],
             "desc": "Page 1 of ? header inserted on Q1 Sales worksheet"
           }
         ]
@@ -1607,7 +1774,9 @@
             "type": "cell_formula",
             "sheet": "Small Tree Sales",
             "cell": "F20",
-            "must_contain": ["MIN("],
+            "must_contain": [
+              "MIN("
+            ],
             "expected_value": 550,
             "desc": "MIN formula in Small Tree Sales!F20 returns smallest Total"
           }
