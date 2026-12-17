@@ -1,0 +1,7 @@
+PartNo;PartName;Qty;Bin
+CW-101;Chain Ring;24;A1
+CW-102;Brake Pad Set;60;B2
+CW-103;Inner Tube 700c;150;C1
+CW-104;Handlebar Tape;45;A3
+CW-105;Derailleur Hanger;18;B4
+CW-106;Bottle Cage;75;C3

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "MOS Desk",
+  "version": "1.0.0",
+  "identifier": "com.mosstudio.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "MOS Desk",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 1280,
+        "minHeight": 820,
+        "resizable": true,
+        "maximizable": true,
+        "decorations": false,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "resources": {
+      "resources/sheetdrill": "resources/sheetdrill",
+      "resources/gmetrix_packs": "resources/gmetrix_packs",
+      "resources/tdtu_packs": "resources/tdtu_packs",
+      "resources/vault": "resources/vault",
+      "WebView2Loader.dll": "WebView2Loader.dll"
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "embedBootstrapper"
+      },
+      "nsis": {
+        "displayLanguageSelector": false,
+        "languages": ["Vietnamese", "English"],
+        "installMode": "currentUser"
+      }
+    }
+  }
+}

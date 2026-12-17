@@ -1,0 +1,3178 @@
+{
+  "tdtu_word_02": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "tdtu_word_02_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_text_contains",
+            "needle": "24/9/1997",
+            "desc": "Insert content of Gioithieu.docx after heading 'Giới thiệu về trường'"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_02_t2",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_text_contains",
+            "needle": "®",
+            "desc": "Insert Registered symbol (®) after 'TDTU'"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_02_t3",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "sibling_file_exists",
+            "rel_path": "TDTU.pdf",
+            "desc": "Save document copy as TDTU.pdf"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_02_t4",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "word_inspect_clean",
+            "no_properties": true,
+            "desc": "Remove Document Properties and Personal Information via Document Inspector"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_02_t5",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "word_show_marks",
+            "desc": "Enable displaying paragraph marks in Word Options"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_word_03": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "tdtu_word_03_t1",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "word_page_setup",
+            "orientation": "landscape",
+            "desc": "Set Landscape orientation"
+          },
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": [
+              "11906",
+              "11907"
+            ],
+            "any_match": true,
+            "desc": "Set A4 paper size"
+          },
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": [
+              "w:top=\"1440\""
+            ],
+            "desc": "Set Top margin to 1 inch"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_03_t2",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_page_setup",
+            "columns": 2,
+            "desc": "Format target content into 2 columns"
+          },
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": [
+              "type=\"column\""
+            ],
+            "desc": "Insert column break before 'Ngài Vítězslav Grepl'"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_03_t3",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_page_setup",
+            "min_sections": 2,
+            "orientation": "portrait",
+            "desc": "Insert Next Page section break and set last section to Portrait"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_03_t4",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "word_theme_or_color",
+            "theme_contains": "facet",
+            "page_color_set": true,
+            "desc": "Apply Facet theme and page background color"
+          },
+          {
+            "type": "word_page_border",
+            "sz": 4,
+            "desc": "Add page border on first page"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_03_t5",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "word_watermark",
+            "text_contains": "tdtu",
+            "desc": "Insert 'TDTU' text watermark"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_03_t6",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": [
+              "cover pages"
+            ],
+            "desc": "Insert Motion cover page"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_word_04": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "tdtu_word_04_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_para_style",
+            "text_contains": "du lịch đà lạt",
+            "style_id": "Heading1",
+            "desc": "Apply Heading 1 to 'Du lịch Đà Lạt'"
+          },
+          {
+            "type": "word_para_style",
+            "text_contains": "điều kiện sử dụng",
+            "style_id": "Heading2",
+            "desc": "Apply Heading 2 to subheadings"
+          },
+          {
+            "type": "zip_part_check",
+            "part": "word/styles.xml",
+            "contains_all": [
+              "tahoma"
+            ],
+            "desc": "Modify Heading 1 and Heading 2 font to Tahoma"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_04_t2",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_formatting_on_text",
+            "text_contains": "du lịch đà lạt",
+            "size_half_pt": 72,
+            "effect_present": true,
+            "desc": "Format 'Du lịch Đà Lạt' with 36 pt and text effect"
+          },
+          {
+            "type": "zip_part_check",
+            "part": "word/document.xml",
+            "contains_any": [
+              "w:spacing w:val=\"160\"",
+              "w:spacing w:val=\"140\""
+            ],
+            "desc": "Expand character spacing on 'Du lịch Đà Lạt'"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_04_t3",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_drop_cap",
+            "min_count": 1,
+            "desc": "Insert Dropped Drop Cap"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_04_t4",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_formatting_on_text",
+            "text_contains": "đặt online",
+            "highlight_set": true,
+            "desc": "Highlight 'Đặt online TẠI ĐÂY'"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_04_t5",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_table_props",
+            "min_tables": 1,
+            "desc": "Insert Tours.docx table at end of document"
+          },
+          {
+            "type": "word_text_contains",
+            "needle": "CÁC TOUR KHÁC",
+            "desc": "Verify content from Tours.docx inserted"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_04_t6",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_text_absent",
+            "needle": "3N2Đ",
+            "scope": "document",
+            "desc": "Remove all occurrences of '3N2Đ'"
+          },
+          {
+            "type": "word_text_contains",
+            "needle": "3 ngày 2 đêm",
+            "desc": "Replace '3N2Đ' with '3 ngày 2 đêm'"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_word_05": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "tdtu_word_05_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_formatting_on_text",
+            "text_contains": "phòng quay về tâm",
+            "style_contains": "title",
+            "color_set": true,
+            "desc": "Apply Title style and Red color to main heading"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_05_t2",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_para_style",
+            "text_contains": "giới thiệu",
+            "style_id": "Heading1",
+            "desc": "Apply Heading 1 to 'Giới thiệu'"
+          },
+          {
+            "type": "word_para_style",
+            "text_contains": "ra đời phòng quay về tâm",
+            "style_id": "Heading1",
+            "desc": "Apply Heading 1 to 'Ra đời phòng quay về tâm'"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_05_t3",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_page_setup",
+            "line_spacing": 360,
+            "space_before": 120,
+            "space_after": 120,
+            "desc": "Set 1.5 line spacing and 6 pt Before/After spacing"
+          },
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": [
+              "keepLines",
+              "keepNext",
+              "firstLine=\"720\""
+            ],
+            "desc": "Set Keep lines together, Keep with next, and 0.5 in First line indent"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_05_t4",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_list_props",
+            "level_present": 1,
+            "start_at": 13,
+            "desc": "Indent list 1 level and start numbering at letter m"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_05_t5",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": [
+              "leader=\"dot\"",
+              "leader=\"hyphen\"",
+              "pos=\"3600\"",
+              "pos=\"7920\""
+            ],
+            "desc": "Configure tab stops at 2.5 in (dotted) and 5.5 in (hyphen)"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_word_06": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "tdtu_word_06_t1",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_media_count",
+            "min_count": 1,
+            "desc": "Insert Maze.jpg picture"
+          },
+          {
+            "type": "word_shape_or_image",
+            "min_drawings": 1,
+            "alt_text_contains": "mê cung tình yêu",
+            "desc": "Add Alt Text to Maze.jpg"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_06_t2",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_shape_or_image",
+            "wrap_type": "wrapthrough",
+            "desc": "Set Through text wrapping"
+          },
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": [
+              "rot=\"21000000\""
+            ],
+            "desc": "Rotate picture 350 degrees"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_06_t3",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_shape_or_image",
+            "art_effect": "lightscreen",
+            "desc": "Apply Light Screen artistic effect"
+          },
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": [
+              "400000"
+            ],
+            "desc": "Apply Saturation 400%"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_06_t4",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_textbox_contains",
+            "needle": "đặt ngay để được giảm 10%",
+            "desc": "Insert shape with promotional text"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_06_t5",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_shape_or_image",
+            "shape_type": "irregularseal2",
+            "desc": "Change shape to Explosion 2"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_word_07": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "tdtu_word_07_t1",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_shape_or_image",
+            "min_drawings": 1,
+            "desc": "Convert title to WordArt"
+          },
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": [
+              "textoutline"
+            ],
+            "desc": "Apply WordArt outline/shadow style"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_07_t2",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_shape_or_image",
+            "min_drawings": 2,
+            "desc": "Insert second WordArt on page 2"
+          },
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": [
+              "reflection"
+            ],
+            "desc": "Apply Full Reflection effect to WordArt"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_07_t3",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_diagram_contains",
+            "needles": [
+              "ngồi thiền",
+              "nghe pháp",
+              "đọc sách"
+            ],
+            "desc": "Insert SmartArt 1 with required activity items"
+          },
+          {
+            "type": "word_diagram_style",
+            "contains": "cartoon",
+            "desc": "Apply Cartoon SmartArt style"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_07_t4",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "word/diagrams/data",
+            "suffix": ".xml",
+            "min_parts": 2,
+            "desc": "Duplicate SmartArt 1 into SmartArt 2"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_07_t5",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_textbox_contains",
+            "needle": "chuyển đổi của các hoạt động",
+            "desc": "Insert Text Box with required caption text"
+          },
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": [
+              "vert270"
+            ],
+            "desc": "Rotate Text Box text 270 degrees"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_word_08": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "tdtu_word_08_t1",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_table_props",
+            "table_index": 0,
+            "min_rows": 14,
+            "min_cols": 8,
+            "style_contains": "GridTable4",
+            "desc": "Convert text to table and apply Grid Table 4 - Accent 6"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_08_t2",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_table_props",
+            "table_index": 0,
+            "merged_cells_min": 1,
+            "desc": "Insert and merge header cells"
+          },
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": [
+              "btlr",
+              "tbrl"
+            ],
+            "any_match": true,
+            "desc": "Rotate subject headers vertically"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_08_t3",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_table_sorted",
+            "table_index": 0,
+            "start_row": 2,
+            "desc": "Sort table ascending by Mã HS"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_08_t4",
+        "domainId": "W_D4",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/_rels/document.xml.rels",
+            "contains_all": [
+              "tdtu.edu.vn"
+            ],
+            "desc": "Hyperlink 'website' to www.tdtu.edu.vn"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_08_t5",
+        "domainId": "W_D4",
+        "checks": [
+          {
+            "type": "word_table_count",
+            "min_count": 2,
+            "desc": "Insert Bảng điểm chuẩn table"
+          },
+          {
+            "type": "word_bookmark",
+            "name_contains": "bdc",
+            "desc": "Create bookmark 'BDC'"
+          },
+          {
+            "type": "word_hyperlink",
+            "anchor_contains": "bdc",
+            "desc": "Hyperlink top line to bookmark 'BDC'"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_word_09": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "tdtu_word_09_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": [
+              "cover pages"
+            ],
+            "desc": "Insert Austin cover page"
+          },
+          {
+            "type": "word_core_prop",
+            "prop": "title",
+            "expected": "Giờ Trái Đất",
+            "desc": "Set cover page Title to 'Giờ Trái Đất'"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_09_t2",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_page_setup",
+            "min_sections": 3,
+            "desc": "Insert Next Page section breaks before required headings"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_09_t3",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_shape_or_image",
+            "wrap_type": "wraptight",
+            "desc": "Set Tight text wrapping on picture"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_09_t4",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "word_header_footer",
+            "has_page_number": true,
+            "desc": "Insert Motion headers with page numbers"
+          },
+          {
+            "type": "zip_part_check",
+            "part": "word/settings.xml",
+            "contains_all": [
+              "evenAndOddHeaders"
+            ],
+            "desc": "Enable Different Odd & Even Pages"
+          },
+          {
+            "type": "zip_part_check",
+            "prefix": "word/footer",
+            "suffix": ".xml",
+            "exists": true,
+            "desc": "Insert Filigree footer"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_09_t5",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": [
+              "pgnumtype",
+              "start=\"2\"",
+              "start=\"6\""
+            ],
+            "desc": "Configure section page number start values (1, 2, 6)"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_word_10": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "tdtu_word_10_t1",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "word_page_border",
+            "sz": 4,
+            "desc": "Add first-page border"
+          },
+          {
+            "type": "word_formatting_on_text",
+            "text_contains": "bộ đề kiểm tra",
+            "effect_present": true,
+            "desc": "Apply text effects to thesis title"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_10_t2",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_para_style",
+            "text_contains": "kiểm tra, đánh giá kết quả học tập",
+            "style_id": "Heading1",
+            "desc": "Apply Heading 1 to yellow headings"
+          },
+          {
+            "type": "word_para_style",
+            "text_contains": "định nghĩa",
+            "style_id": "Heading2",
+            "desc": "Apply Heading 2 to pink headings"
+          },
+          {
+            "type": "zip_part_check",
+            "part": "word/document.xml",
+            "not_contains": [
+              "<w:highlight"
+            ],
+            "desc": "Remove all text highlighting"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_10_t3",
+        "domainId": "W_D4",
+        "checks": [
+          {
+            "type": "word_footnote_endnote",
+            "kind": "footnote",
+            "min_count": 2,
+            "contains": "là một khái niệm trong lĩnh vực giáo dục",
+            "desc": "Insert and update footnotes"
+          },
+          {
+            "type": "word_footnote_endnote",
+            "kind": "endnote",
+            "min_count": 1,
+            "contains": "ngân hàng câu hỏi",
+            "desc": "Insert endnote with required text"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_10_t4",
+        "domainId": "W_D4",
+        "checks": [
+          {
+            "type": "word_toc_present",
+            "desc": "Insert Custom Table of Contents on page 2"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_10_t5",
+        "domainId": "W_D4",
+        "checks": [
+          {
+            "type": "word_text_contains",
+            "needle": "ngân hàng câu hỏi trắc nghiệm khách quan",
+            "desc": "Append 'khách quan' to headings and update TOC"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_10_t6",
+        "domainId": "W_D4",
+        "checks": [
+          {
+            "type": "word_citation_bib",
+            "min_sources": 2,
+            "has_bibliography": true,
+            "contains": "dương thiệu tống",
+            "desc": "Add 2 citations and insert Works Cited bibliography"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_word_11": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "tdtu_word_11_t1",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "word/header",
+            "suffix": ".xml",
+            "exists": true,
+            "desc": "Insert document Header"
+          },
+          {
+            "type": "word_header_footer",
+            "has_page_number": true,
+            "desc": "Insert Footer with page numbers"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_11_t2",
+        "domainId": "W_D4",
+        "checks": [
+          {
+            "type": "word_media_count",
+            "min_count": 2,
+            "desc": "Insert Hinh2.jpg"
+          },
+          {
+            "type": "word_text_contains",
+            "needle": "Mục đích của kiểm tra đánh giá",
+            "desc": "Add caption for Hinh2.jpg"
+          },
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": [
+              "SEQ Hình"
+            ],
+            "desc": "Use custom caption label 'Hình'"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_11_t3",
+        "domainId": "W_D4",
+        "checks": [
+          {
+            "type": "word_media_count",
+            "min_count": 3,
+            "desc": "Insert Hinh3.jpg"
+          },
+          {
+            "type": "word_text_contains",
+            "needle": "Trắc nghiệm khách quan",
+            "desc": "Verify caption text"
+          },
+          {
+            "type": "word_text_contains",
+            "needle": "Hình 2",
+            "desc": "Add caption 'Hình 2. Trắc nghiệm khách quan'"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_11_t4",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "word/diagrams/data",
+            "suffix": ".xml",
+            "exists": true,
+            "desc": "Insert SmartArt diagram"
+          },
+          {
+            "type": "word_text_contains",
+            "needle": "Quy trình xây dựng ngân hàng TNKQ",
+            "desc": "Add caption for SmartArt diagram"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_11_t5",
+        "domainId": "W_D4",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/document.xml",
+            "contains_all": [
+              "TOC",
+              "\\c"
+            ],
+            "desc": "Insert Table of Figures for label 'Hình'"
+          },
+          {
+            "type": "word_text_contains",
+            "needle": "DANH MỤC HÌNH",
+            "desc": "Add DANH MỤC HÌNH heading"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_word_12": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "tdtu_word_12_t1",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "word_page_border",
+            "sz": 4,
+            "desc": "Add cover page border"
+          },
+          {
+            "type": "word_page_setup",
+            "min_sections": 2,
+            "desc": "Insert Next Page section break"
+          },
+          {
+            "type": "word_toc_present",
+            "desc": "Insert Table of Contents on page 2"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_12_t2",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_para_style",
+            "text_contains": "dẫn luận",
+            "style_id": "Heading1",
+            "desc": "Apply Heading 1 to main sections"
+          },
+          {
+            "type": "word_para_style",
+            "text_contains": "đặt vấn đề",
+            "style_id": "Heading2",
+            "desc": "Apply Heading 2 to subsections"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_12_t3",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "word_header_footer",
+            "has_page_number": true,
+            "contains": "Nguyễn Thị Thanh Thư",
+            "desc": "Add author Header and numbered Footer"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_12_t4",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_drop_cap",
+            "min_count": 1,
+            "desc": "Apply Dropped Drop Cap to opening paragraph"
+          },
+          {
+            "type": "word_list_present",
+            "min_count": 3,
+            "desc": "Format 3 main research points as bulleted list"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_word_12_t5",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_table_props",
+            "table_index": 0,
+            "min_rows": 14,
+            "min_cols": 4,
+            "desc": "Convert Buddhist population data into a 14x4 table"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_excel_03": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "tdtu_excel_03_t1",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "sheet_exists",
+            "sheet": "Trang 1",
+            "desc": "Worksheet 'Trang 1' created"
+          },
+          {
+            "type": "sheet_index",
+            "sheet": "Trang 1",
+            "index": 0,
+            "desc": "Worksheet 'Trang 1' is at position 1"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_03_t2",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "sheet_exists",
+            "sheet": "Trang 2",
+            "desc": "Worksheet 'Trang 2' inserted"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_03_t3",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "sheet_exists",
+            "sheet": "Bai 5",
+            "desc": "Copied worksheet renamed to 'Bai 5'"
+          },
+          {
+            "type": "sheet_index",
+            "sheet": "Bai 5",
+            "index": -1,
+            "desc": "'Bai 5' is at the end of the workbook"
+          },
+          {
+            "type": "excel_cell_contains",
+            "sheet": "Bai 5",
+            "cell": "A4",
+            "contains": "PHIẾU GIAO NHẬN",
+            "desc": "'Bai 5' is a copy of 'Bai 3'"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_03_t4",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "sheet_state",
+            "sheet": "Bai 1",
+            "state": "hidden",
+            "desc": "Worksheet 'Bai 1' is hidden"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_03_t5",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "sheet_absent",
+            "sheet": "BKNK",
+            "desc": "Worksheet 'BKNK' deleted"
+          },
+          {
+            "type": "sheet_absent",
+            "sheet": "BTT",
+            "desc": "Worksheet 'BTT' deleted"
+          },
+          {
+            "type": "sheet_tab_color",
+            "sheet": "Yeu cau",
+            "color_family": "blue",
+            "desc": "Tab color of 'Yeu cau' set to Blue"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_excel_05": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "tdtu_excel_05_t1",
+        "domainId": "E_D2",
+        "checks": [
+          {
+            "type": "cell_wrap_and_style",
+            "sheet": "Population",
+            "cells": [
+              "A1"
+            ],
+            "style_contains": "Title",
+            "desc": "Title style applied to Population!A1:I1"
+          },
+          {
+            "type": "cell_align_and_style",
+            "sheet": "Population",
+            "cells": [
+              "A4"
+            ],
+            "style_contains": "Accent 5",
+            "desc": "Accent 5 style applied to Population!A4:I6"
+          },
+          {
+            "type": "excel_row_height",
+            "sheet": "Population",
+            "row": 1,
+            "height": 40,
+            "tol": 1.0,
+            "desc": "Population row 1 height = 40"
+          },
+          {
+            "type": "excel_row_height",
+            "sheet": "Population",
+            "row": 7,
+            "height": 15,
+            "tol": 1.0,
+            "desc": "Population rows 7:14 height = 15"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_05_t2",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "col_width",
+            "sheet": "Population",
+            "col": "D",
+            "expected_width": 12,
+            "tol": 0.6,
+            "desc": "Population col D width = 12"
+          },
+          {
+            "type": "col_width",
+            "sheet": "Population",
+            "col": "F",
+            "expected_width": 12,
+            "tol": 0.6,
+            "desc": "Population col F width = 12"
+          },
+          {
+            "type": "col_width",
+            "sheet": "Population",
+            "col": "I",
+            "expected_width": 12,
+            "tol": 0.6,
+            "desc": "Population col I width = 12"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_05_t3",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "table",
+            "sheet": "Orders",
+            "name": "OrdersTable",
+            "ref_start": "A1",
+            "min_cols": 9,
+            "desc": "OrdersTable created on Orders!A1:I63"
+          },
+          {
+            "type": "table_style",
+            "sheet": "Orders",
+            "name": "OrdersTable",
+            "style_name": "TableStyleMedium4",
+            "banded_rows": true,
+            "filter_button": false,
+            "desc": "OrdersTable uses Medium 4, banded rows, no filter button"
+          },
+          {
+            "type": "row_count_nonempty",
+            "sheet": "Orders",
+            "col": "B",
+            "start_row": 2,
+            "expected_count": 60,
+            "desc": "Duplicate OrdID records removed (60 unique rows)"
+          },
+          {
+            "type": "table_total_row",
+            "sheet": "Orders",
+            "name": "OrdersTable",
+            "total_cell": "I62",
+            "subtotal_code": "109",
+            "desc": "Total Row sums Freight in I62"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_05_t4",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "cell_wrap_and_style",
+            "sheet": "AirReport",
+            "cells": [
+              "C4"
+            ],
+            "wrap_text": true,
+            "desc": "Wrap Text enabled on AirReport!C4"
+          },
+          {
+            "type": "row_count_nonempty",
+            "sheet": "AirReport",
+            "col": "A",
+            "start_row": 5,
+            "expected_count": 36,
+            "desc": "Duplicate Area records removed (36 unique rows)"
+          },
+          {
+            "type": "table_absent",
+            "sheet": "AirReport",
+            "keep_cell": "A5",
+            "desc": "Table1 converted to range on AirReport"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_05_t5",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "hidden_rows_cols",
+            "sheet": "AirReport",
+            "hidden_rows": [
+              20,
+              21
+            ],
+            "hidden_cols": [
+              "J"
+            ],
+            "desc": "Rows 20-21 and col J hidden on AirReport"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_excel_06": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "tdtu_excel_06_t1",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "data_import",
+            "sheet": "Mexican",
+            "min_rows": 7,
+            "min_cols": 7,
+            "expected_tokens": [
+              "Abrille",
+              "Aravia",
+              "Camiria"
+            ],
+            "desc": "MexicanData.csv imported into Mexican"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_06_t2",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "cells_exact",
+            "sheet": "Mexican",
+            "expected": {
+              "C4": "Employee ID",
+              "C5": "M001",
+              "C6": "M002",
+              "C10": "M006",
+              "I4": "Total"
+            },
+            "desc": "Headers copied and Employee IDs M001-M006 filled"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_06_t3",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "range_formula",
+            "sheet": "Mexican",
+            "cells": [
+              "I5",
+              "I6",
+              "I10"
+            ],
+            "must_contain": [
+              "SUM("
+            ],
+            "desc": "SUM formulas copied to Mexican!I5:I10"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_06_t4",
+        "domainId": "E_D2",
+        "checks": [
+          {
+            "type": "cells_exact",
+            "sheet": "Canadian",
+            "expected": {
+              "C7": "C2204",
+              "C8": "C2206",
+              "C11": "C2212"
+            },
+            "desc": "Canadian Employee IDs filled incrementing by 2"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_06_t5",
+        "domainId": "E_D2",
+        "checks": [
+          {
+            "type": "cells_exact",
+            "sheet": "Canadian",
+            "expected": {
+              "H5": 6486.5,
+              "H6": 12486.5,
+              "H11": 10817.5
+            },
+            "desc": "Canadian Qtr 4 values halved via Paste Special Multiply"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_excel_07": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "tdtu_excel_07_t1",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "named_range",
+            "sheet": "Basic",
+            "name": "x",
+            "range": "A20:A23",
+            "desc": "Named range x = Basic!A20:A23"
+          },
+          {
+            "type": "named_range",
+            "sheet": "Basic",
+            "name": "y",
+            "range": "B20:B23",
+            "desc": "Named range y = Basic!B20:B23"
+          },
+          {
+            "type": "range_formula",
+            "sheet": "Basic",
+            "cells": [
+              "C20",
+              "D20",
+              "E20",
+              "F20"
+            ],
+            "expected_values": [
+              9,
+              9,
+              0.5,
+              6
+            ],
+            "desc": "Formulas in Basic!C20:F20 verified"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_07_t2",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "Quarter4",
+            "cell": "E6",
+            "must_contain": [
+              "SUM("
+            ],
+            "desc": "Quarter4!E6 uses SUM"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Quarter4",
+            "cell": "H6",
+            "must_contain": [
+              "SUM("
+            ],
+            "desc": "Quarter4!H6 calculates Q4 total"
+          },
+          {
+            "type": "zip_part_check",
+            "part": "xl/workbook.xml",
+            "contains_all": [
+              "quarter4",
+              "December"
+            ],
+            "not_contains": [
+              "[Q4]"
+            ],
+            "desc": "Named range quarter4 redefined to October:December"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_07_t3",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "range_formula",
+            "sheet": "Summary",
+            "cells": [
+              "B6",
+              "C6",
+              "D6",
+              "E6"
+            ],
+            "must_contain": [
+              "Quarter"
+            ],
+            "desc": "Summary!B6:E6 reference Quarter1..Quarter4"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Summary",
+            "cell": "D7",
+            "must_contain": [
+              "(D6-C6)/C6"
+            ],
+            "desc": "Summary!D7 formula fixed to =(D6-C6)/C6"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_07_t4",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "Summary",
+            "cell": "B10",
+            "must_contain_any": [
+              "YEAR(",
+              "TODAY("
+            ],
+            "desc": "Summary!B10 displays current year"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Summary",
+            "cell": "B11",
+            "must_contain": [
+              "SUM("
+            ],
+            "desc": "Summary!B11 calculates yearly total"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Summary",
+            "cell": "B12",
+            "must_contain": [
+              "AVERAGE("
+            ],
+            "desc": "Summary!B12 uses AVERAGE"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Summary",
+            "cell": "B13",
+            "must_contain": [
+              "MAX("
+            ],
+            "desc": "Summary!B13 uses MAX"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Summary",
+            "cell": "B14",
+            "must_contain": [
+              "MIN("
+            ],
+            "desc": "Summary!B14 uses MIN"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_07_t5",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "Order",
+            "cell": "H5",
+            "must_contain": [
+              "LEFT("
+            ],
+            "desc": "Order!H5 extracts Day with LEFT"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Order",
+            "cell": "I5",
+            "must_contain": [
+              "MID("
+            ],
+            "desc": "Order!I5 extracts Month with MID"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Order",
+            "cell": "J5",
+            "must_contain": [
+              "RIGHT("
+            ],
+            "desc": "Order!J5 extracts Year with RIGHT"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Order",
+            "cell": "K5",
+            "must_contain": [
+              "DATE("
+            ],
+            "desc": "Order!K5 builds Date with DATE"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Order",
+            "cell": "G12",
+            "must_contain": [
+              "SUM("
+            ],
+            "desc": "Order!G12 sums Payment ($)"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_excel_08": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "tdtu_excel_08_t1",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "ConditionalFormula",
+            "cell": "C25",
+            "must_contain": [
+              "AND("
+            ],
+            "desc": "ConditionalFormula!C25 uses AND"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "ConditionalFormula",
+            "cell": "C26",
+            "must_contain": [
+              "OR("
+            ],
+            "desc": "ConditionalFormula!C26 uses OR"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_08_t2",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "ConditionalFormula",
+            "cell": "L10",
+            "must_contain": [
+              "IF("
+            ],
+            "expected_value": 85,
+            "desc": "L10 returns max of I10 and J10"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "ConditionalFormula",
+            "cell": "L11",
+            "must_contain": [
+              "IF("
+            ],
+            "expected_value": "Not Equal",
+            "desc": "L11 returns 'Not Equal'"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "ConditionalFormula",
+            "cell": "L12",
+            "must_contain": [
+              "IF(",
+              "<>"
+            ],
+            "expected_value": "Difference",
+            "desc": "L12 fixed to check I12<>J12"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_08_t3",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "range_formula",
+            "sheet": "Salary",
+            "cells": [
+              "F5",
+              "F11"
+            ],
+            "must_contain": [
+              "IF(",
+              "AND("
+            ],
+            "expected_values": [
+              100,
+              200
+            ],
+            "desc": "Benefit formulas in F5:F14 verified"
+          },
+          {
+            "type": "range_formula",
+            "sheet": "Salary",
+            "cells": [
+              "H5",
+              "H6",
+              "H9"
+            ],
+            "must_contain": [
+              "IF("
+            ],
+            "expected_values": [
+              250,
+              200,
+              100
+            ],
+            "desc": "Bonus formulas in H5:H14 verified"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_08_t4",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "range_formula",
+            "sheet": "Salary",
+            "cells": [
+              "I5",
+              "I6",
+              "I9"
+            ],
+            "expected_values": [
+              6600,
+              5500,
+              3620
+            ],
+            "desc": "Salary formulas in I5:I14 verified"
+          },
+          {
+            "type": "range_formula",
+            "sheet": "Salary",
+            "cells": [
+              "C16",
+              "C17",
+              "C18"
+            ],
+            "must_contain": [
+              "AVERAGEIF("
+            ],
+            "expected_values": [
+              4872.5,
+              5923.33,
+              3293.33
+            ],
+            "tol": 0.2,
+            "desc": "AVERAGEIF in C16:C18 verified"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_08_t5",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "range_formula",
+            "sheet": "Salary",
+            "cells": [
+              "F16",
+              "F17",
+              "F18"
+            ],
+            "must_contain": [
+              "SUMIF("
+            ],
+            "expected_values": [
+              19490,
+              17770,
+              9880
+            ],
+            "desc": "SUMIF in F16:F18 verified"
+          },
+          {
+            "type": "range_formula",
+            "sheet": "Salary",
+            "cells": [
+              "J16",
+              "J17",
+              "J18"
+            ],
+            "must_contain": [
+              "COUNTIF("
+            ],
+            "expected_values": [
+              4,
+              3,
+              3
+            ],
+            "desc": "COUNTIF in J16:J18 verified"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_excel_09": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "tdtu_excel_09_t1",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "Hotel Payment",
+            "cell": "I3",
+            "must_contain": [
+              "VLOOKUP(",
+              "LEFT("
+            ],
+            "expected_value": 3320,
+            "desc": "TIỀN TUẦN uses VLOOKUP(LEFT(...))"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Hotel Payment",
+            "cell": "J3",
+            "must_contain": [
+              "VLOOKUP(",
+              "LEFT("
+            ],
+            "expected_value": 500,
+            "desc": "TIỀN NGÀY uses VLOOKUP(LEFT(...))"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_09_t2",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "Hotel Payment",
+            "cell": "K3",
+            "expected_value": 84040000,
+            "desc": "THÀNH TIỀN calculated in K3:K14"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Hotel Payment",
+            "cell": "K15",
+            "must_contain": [
+              "SUM("
+            ],
+            "expected_value": 1415480000,
+            "desc": "Total calculated in K15 using SUM"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_09_t3",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "range_formula",
+            "sheet": "Hotel Payment",
+            "cells": [
+              "C19",
+              "C20"
+            ],
+            "must_contain": [
+              "SUMIF("
+            ],
+            "expected_values": [
+              276540000,
+              501600000
+            ],
+            "desc": "SUMIF completed in Bảng 1"
+          },
+          {
+            "type": "range_formula",
+            "sheet": "Hotel Payment",
+            "cells": [
+              "F19",
+              "F20"
+            ],
+            "must_contain": [
+              "COUNTIF("
+            ],
+            "expected_values": [
+              2,
+              3
+            ],
+            "desc": "COUNTIF completed in Bảng 2"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_09_t4",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "Sale",
+            "cell": "C4",
+            "must_contain": [
+              "VLOOKUP(",
+              "LEFT("
+            ],
+            "expected_value": "Thép tròn 20mm",
+            "desc": "Sale!C4 looks up Tên hàng with VLOOKUP"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Sale",
+            "cell": "D4",
+            "must_contain": [
+              "VLOOKUP(",
+              "LEFT("
+            ],
+            "expected_value": "Tấn",
+            "desc": "Sale!D4 looks up Đơn vị tính with VLOOKUP"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Sale",
+            "cell": "H4",
+            "must_contain": [
+              "VLOOKUP(",
+              "LEFT("
+            ],
+            "expected_value": 450,
+            "desc": "Sale!H4 looks up Đơn giá with VLOOKUP"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_09_t5",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "Sale",
+            "cell": "E4",
+            "must_contain": [
+              "HLOOKUP("
+            ],
+            "expected_value": "Australia",
+            "desc": "Sale!E4 looks up Xuất xứ with HLOOKUP"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Sale",
+            "cell": "I4",
+            "must_contain": [
+              "HLOOKUP("
+            ],
+            "expected_value": 120,
+            "desc": "Sale!I4 looks up Giá vận chuyển with HLOOKUP"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Sale",
+            "cell": "J5",
+            "must_contain": [
+              "IF("
+            ],
+            "expected_value": 554400000,
+            "desc": "Sale!J5 applies 10% Korea discount"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_excel_10": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "tdtu_excel_10_t1",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "chart",
+            "sheet": "Sales",
+            "chart_type": "col",
+            "is_3d": true,
+            "grouping": "clustered",
+            "min_series": 2,
+            "legend_pos": "l",
+            "series_ref_contains": "C6",
+            "desc": "3-D Clustered Column chart with October & November and left legend"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_10_t2",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "chartsheet_exists",
+            "name": "Chart",
+            "desc": "Pie chart moved to Chart Sheet 'Chart'"
+          },
+          {
+            "type": "chart",
+            "sheet": "Chart",
+            "chart_type": "pie",
+            "data_labels": true,
+            "show_percent": true,
+            "desc": "Chart sheet displays percentage data labels"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_10_t3",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "sparkline",
+            "sheet": "January",
+            "spark_type": "line",
+            "location": "P4:P34",
+            "markers": true,
+            "desc": "Line Sparklines with markers in January!P4:P34"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_10_t4",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "sparkline",
+            "sheet": "January",
+            "spark_type": "column",
+            "location": "C35:O35",
+            "high_point": true,
+            "low_point": true,
+            "desc": "Column Sparklines with High/Low points in January!C35:O35"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_10_t5",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "excel_media_count",
+            "min_count": 5,
+            "desc": "Logo2.jpg inserted into workbook"
+          },
+          {
+            "type": "zip_part_check",
+            "prefix": "xl/drawings/",
+            "contains_all": [
+              "Company Logo"
+            ],
+            "desc": "Alt Text 'Company Logo' added to Logo2.jpg"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_excel_11": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "tdtu_excel_11_t1",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "filter_active",
+            "sheet": "IF4",
+            "top10": true,
+            "count": 5,
+            "bottom": false,
+            "desc": "Top 5 filter applied on IF4"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_11_t2",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "sorted_check",
+            "sheet": "IS2",
+            "start_row": 10,
+            "end_row": 59,
+            "keys": [
+              [
+                "C",
+                false
+              ],
+              [
+                "H",
+                true
+              ]
+            ],
+            "desc": "IS2 sorted by Supplier Name asc then Quantity desc"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_11_t3",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "excel_sheet_formula_any",
+            "sheet": "CellRange",
+            "must_contain": [
+              "SUBTOTAL("
+            ],
+            "min_count": 1,
+            "desc": "Subtotals created on CellRange"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_11_t4",
+        "domainId": "E_D2",
+        "checks": [
+          {
+            "type": "conditional_formatting",
+            "sheet": "Inventory",
+            "range": "I10:I59",
+            "rule_type": "cellIs",
+            "operator": "between",
+            "formulas_contain": [
+              "10000",
+              "20000"
+            ],
+            "desc": "Between 10000-20000 rule applied to Inventory!I10:I59"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_11_t5",
+        "domainId": "E_D2",
+        "checks": [
+          {
+            "type": "conditional_formatting",
+            "sheet": "Inventory",
+            "range": "J10:J59",
+            "rule_type": "dataBar",
+            "solid": true,
+            "desc": "Solid Fill Data Bars applied to Inventory!J10:J59"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_11_t6",
+        "domainId": "E_D2",
+        "checks": [
+          {
+            "type": "conditional_formatting",
+            "sheet": "Inventory",
+            "range": "H10:H59",
+            "rule_type": "aboveAverage",
+            "above": true,
+            "desc": "Above Average rule applied to Inventory!H10:H59"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_excel_12": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "tdtu_excel_12_t1",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "page_setup",
+            "sheet": "JanFeb",
+            "margin_top": 0.9,
+            "margin_bottom": 0.9,
+            "margin_left": 0.3,
+            "margin_right": 0.3,
+            "print_title_cols": "A:B",
+            "print_gridlines": true,
+            "desc": "JanFeb margins, print title cols A:B, gridlines verified"
+          },
+          {
+            "type": "footer_check",
+            "sheet": "JanFeb",
+            "center_contains": "&P",
+            "desc": "JanFeb center footer Page 1 of ? verified"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_12_t2",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "page_setup",
+            "sheet": "Score Report",
+            "orientation": "landscape",
+            "fit_to_page": true,
+            "fit_width": 1,
+            "print_title_rows": "1:4",
+            "print_headings": true,
+            "desc": "Score Report Landscape, fit 1 page wide, repeat rows 1:4, print headings"
+          },
+          {
+            "type": "excel_row_breaks",
+            "sheet": "Score Report",
+            "min_count": 2,
+            "at_id": 25,
+            "desc": "Row page breaks inserted after rows 25 and 50"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_12_t3",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "page_setup",
+            "sheet": "Menu Items ",
+            "fit_to_page": true,
+            "fit_width": 1,
+            "fit_height": 1,
+            "print_area": "F1:O3",
+            "desc": "Menu Items print area and 1x1 page fit verified"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_12_t4",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "properties_cleared",
+            "props": [
+              "creator"
+            ],
+            "desc": "Personal info (creator) cleared"
+          },
+          {
+            "type": "no_comments",
+            "sheet": "Inventory",
+            "desc": "Comments cleared on Inventory"
+          },
+          {
+            "type": "no_comments",
+            "sheet": "Menu Items ",
+            "desc": "Comments cleared on Menu Items"
+          },
+          {
+            "type": "workbook_property",
+            "prop": "title",
+            "expected": "Week 12 In Class",
+            "desc": "Document title set to 'Week 12 In Class'"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_12_t5",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "Score Report",
+            "cell": "D72",
+            "must_contain": [
+              "COUNTIF("
+            ],
+            "expected_value": 49,
+            "desc": "D72 counts eligible students (>=600)"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Score Report",
+            "cell": "D73",
+            "must_contain": [
+              "COUNTIF("
+            ],
+            "expected_value": 15,
+            "desc": "D73 counts ineligible students (<600)"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_excel_13": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "tdtu_excel_13_t1",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "col_width",
+            "sheet": "CAIT",
+            "col": "H",
+            "expected_width": 15,
+            "tol": 0.6,
+            "desc": "CAIT col H width = 15"
+          },
+          {
+            "type": "col_width",
+            "sheet": "CAIT",
+            "col": "I",
+            "expected_width": 15,
+            "tol": 0.6,
+            "desc": "CAIT col I width = 15"
+          },
+          {
+            "type": "excel_row_height",
+            "sheet": "CAIT",
+            "row": 3,
+            "height": 25,
+            "tol": 1.0,
+            "desc": "CAIT row 3 height = 25"
+          },
+          {
+            "type": "hidden_rows_cols",
+            "sheet": "CAIT",
+            "hidden_rows": [
+              65,
+              66,
+              67
+            ],
+            "desc": "CAIT rows 65-67 hidden"
+          },
+          {
+            "type": "sheet_exists",
+            "sheet": "Total Sales Report",
+            "desc": "Sheet 'Total Sales Report' created"
+          },
+          {
+            "type": "sheet_state",
+            "sheet": "Questions",
+            "state": "visible",
+            "desc": "Hidden sheet 'Questions' unhidden"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_13_t2",
+        "domainId": "E_D2",
+        "checks": [
+          {
+            "type": "conditional_formatting",
+            "sheet": "CAIT",
+            "range": "I4:I97",
+            "rule_type": "aboveAverage",
+            "above": true,
+            "desc": "Above Average CF applied to CAIT!I4:I97"
+          },
+          {
+            "type": "cells_exact",
+            "sheet": "CAIT",
+            "expected": {
+              "K12": null,
+              "L15": null
+            },
+            "desc": "Table14 contents cleared"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_13_t3",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "sheet_exists",
+            "sheet": "Sales Report",
+            "desc": "bt1 renamed to 'Sales Report'"
+          },
+          {
+            "type": "sheet_absent",
+            "sheet": "bt1",
+            "desc": "Old 'bt1' name absent"
+          },
+          {
+            "type": "sheet_tab_color",
+            "sheet": "Sales Report",
+            "color_family": "yellow",
+            "desc": "Sales Report tab color set"
+          },
+          {
+            "type": "excel_merged_range",
+            "sheet": "Sales Report",
+            "exact_ref": "A2:I2",
+            "desc": "A2:I2 merged on Sales Report"
+          },
+          {
+            "type": "table_style",
+            "sheet": "Sales Report",
+            "name": "MonthlyTable",
+            "style_name": "TableStyleLight17",
+            "desc": "MonthlyTable styled with TableStyleLight17"
+          },
+          {
+            "type": "row_count_nonempty",
+            "sheet": "Sales Report",
+            "col": "D",
+            "start_row": 5,
+            "expected_count": 79,
+            "desc": "Duplicate EMP# rows removed (79 unique)"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_13_t4",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "data_import",
+            "sheet": "Faculty Advisors",
+            "min_rows": 25,
+            "min_cols": 10,
+            "expected_tokens": [
+              "FAC-6534",
+              "Lang"
+            ],
+            "desc": "bt13.csv imported at A23"
+          },
+          {
+            "type": "excel_cell_contains",
+            "sheet": "Faculty Advisors",
+            "cell": "J4",
+            "contains": "Email",
+            "desc": "Column J (Cell Phone) deleted"
+          },
+          {
+            "type": "hyperlink",
+            "sheet": "Faculty Advisors",
+            "cell": "B2",
+            "target_contains": "coffeebean.com.vn",
+            "desc": "Hyperlink added to B2"
+          },
+          {
+            "type": "cells_exact",
+            "sheet": "Faculty Advisors",
+            "expected": {
+              "B2": "URL"
+            },
+            "desc": "B2 displays 'URL'"
+          },
+          {
+            "type": "sheet_index",
+            "sheet": "Faculty Advisors",
+            "index": 0,
+            "desc": "Faculty Advisors moved to first position"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_13_t5",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "Targets",
+            "cell": "O2",
+            "must_contain": [
+              "COUNTIF("
+            ],
+            "expected_value": 6,
+            "desc": "Targets!O2 uses COUNTIF"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Targets",
+            "cell": "O3",
+            "must_contain": [
+              "SUMIF("
+            ],
+            "expected_value": 1175.68,
+            "tol": 0.2,
+            "desc": "Targets!O3 uses SUMIF"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Targets",
+            "cell": "O6",
+            "must_contain": [
+              "IF("
+            ],
+            "expected_value": "Yes",
+            "desc": "Targets!O6 uses IF"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_13_t6",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "table",
+            "sheet": "Targets",
+            "name": "TargetsTable",
+            "ref_start": "A5",
+            "min_cols": 13,
+            "min_rows": 21,
+            "desc": "TargetsTable created on A5:M25"
+          },
+          {
+            "type": "table_total_row",
+            "sheet": "Targets",
+            "name": "TargetsTable",
+            "total_cell": "M26",
+            "subtotal_code": "109",
+            "desc": "Total Row enabled on TargetsTable"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_excel_14": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "tdtu_excel_14_t1",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "table_absent",
+            "sheet": "Inventory",
+            "keep_cell": "A5",
+            "desc": "Inventory table converted to range"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Inventory",
+            "cell": "G1",
+            "must_contain": [
+              "SUM("
+            ],
+            "expected_value": 1118,
+            "desc": "Inventory!G1 sums Qty On Hand"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Inventory",
+            "cell": "G2",
+            "must_contain": [
+              "MIN("
+            ],
+            "expected_value": 0,
+            "desc": "Inventory!G2 finds min Qty On Hand"
+          },
+          {
+            "type": "excel_sheet_formula_any",
+            "sheet": "Inventory",
+            "must_contain": [
+              "D5*E5"
+            ],
+            "min_count": 1,
+            "desc": "Value formula =D5*E5 entered"
+          },
+          {
+            "type": "excel_cell_contains",
+            "sheet": "Inventory",
+            "cell": "G4",
+            "contains": "Discount",
+            "desc": "Discount column inserted left of Value"
+          },
+          {
+            "type": "page_setup",
+            "sheet": "Inventory",
+            "print_title_rows": "4:4",
+            "desc": "Row 4 set as Print Title Rows"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_14_t2",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "chartsheet_exists",
+            "name": "Invoice Report",
+            "desc": "Line chart moved to 'Invoice Report' Chart Sheet"
+          },
+          {
+            "type": "chart",
+            "sheet": "Targets",
+            "chart_type": "bar",
+            "is_3d": true,
+            "grouping": "clustered",
+            "title": "Targets by Region",
+            "exclude_rows": [
+              8
+            ],
+            "desc": "3-D Clustered Bar chart excluding Region3"
+          },
+          {
+            "type": "cells_exact",
+            "sheet": "Targets",
+            "expected": {
+              "A10": "Region5",
+              "A13": "Region8"
+            },
+            "desc": "Sheet1!A1:C4 copied to Targets!A10:C13"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_14_t3",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "footer_check",
+            "sheet": "Targets",
+            "center_contains": "&P",
+            "desc": "Targets center footer Page 1 of ? verified"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_14_t4",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "chart",
+            "sheet": "Expenses",
+            "series_ref_contains": "C3",
+            "desc": "Feb series (C3:C7) added to Expenses chart"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Expenses",
+            "cell": "C8",
+            "must_contain": [
+              "AVERAGE("
+            ],
+            "expected_value": 5896.8,
+            "desc": "Expenses!C8 calculates Feb average"
+          },
+          {
+            "type": "properties_cleared",
+            "props": [
+              "creator",
+              "title"
+            ],
+            "desc": "Document properties & personal info cleared"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_14_t5",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "chart",
+            "sheet": "Tracker",
+            "chart_type": "pie",
+            "is_3d": true,
+            "desc": "3-D Pie chart created on Tracker"
+          },
+          {
+            "type": "chart",
+            "sheet": "Tracker",
+            "chart_type": "line",
+            "min_series": 2,
+            "chart_style_changed": true,
+            "desc": "Line chart updated with Discount 2009 and Style 3"
+          },
+          {
+            "type": "sparkline",
+            "sheet": "Tracker",
+            "spark_type": "column",
+            "location": "C14",
+            "desc": "Column Sparkline inserted in Tracker!C14"
+          },
+          {
+            "type": "page_setup",
+            "sheet": "Tracker",
+            "margin_left": 0.25,
+            "margin_right": 0.25,
+            "desc": "Narrow margins applied to Tracker"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_excel_15": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "tdtu_excel_15_t1",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "cell_wrap_and_style",
+            "sheet": "Book List",
+            "cells": [
+              "B2",
+              "B6"
+            ],
+            "wrap_text": true,
+            "desc": "Wrap Text applied to Book List titles"
+          },
+          {
+            "type": "excel_cell_contains",
+            "sheet": "Book List",
+            "cell": "B2",
+            "contains": "Microsoft",
+            "desc": "'ms' replaced with 'Microsoft'"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Book List",
+            "cell": "C2",
+            "must_contain": [
+              "PROPER("
+            ],
+            "desc": "C2 uses PROPER()"
+          },
+          {
+            "type": "data_import",
+            "sheet": "Book List",
+            "min_rows": 8,
+            "min_cols": 6,
+            "expected_tokens": [
+              "MOAC_Word_2016_Core",
+              "Craig"
+            ],
+            "desc": "MOAC.txt imported starting at B7"
+          },
+          {
+            "type": "cells_exact",
+            "sheet": "Book List",
+            "expected": {
+              "A1": "No.",
+              "C1": "Title2",
+              "A2": 1,
+              "A9": 8
+            },
+            "desc": "No. and Title2 columns and numbering 1..8 verified"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_15_t2",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "excel_cell_contains",
+            "sheet": "Employees",
+            "cell": "C3",
+            "contains": "FullName",
+            "desc": "FullName column inserted at C"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Employees",
+            "cell": "C4",
+            "must_contain_any": [
+              "&",
+              "CONCAT"
+            ],
+            "expected_value": "Karen, Berg",
+            "desc": "C4 concatenates FirstName and LastName"
+          },
+          {
+            "type": "freeze_panes",
+            "sheet": "Employees",
+            "expected": "A4",
+            "desc": "Freeze Panes applied at A4"
+          },
+          {
+            "type": "excel_media_count",
+            "min_count": 3,
+            "desc": "team.jpg inserted into workbook"
+          },
+          {
+            "type": "no_hyperlink",
+            "sheet": "Employees",
+            "cell": "A15",
+            "keep_text": true,
+            "desc": "Hyperlink removed from A15 while keeping text"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_15_t3",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "number_format",
+            "sheet": "Sales",
+            "cells": [
+              "B4",
+              "B5"
+            ],
+            "kind": "custom_contains",
+            "pattern": "0.000",
+            "desc": "Sales formatted with 3 decimal places"
+          },
+          {
+            "type": "cell_formula",
+            "sheet": "Sales",
+            "cell": "C4",
+            "must_contain_any": [
+              "0.15",
+              "15%"
+            ],
+            "desc": "Discount calculated as 15% of Sales"
+          },
+          {
+            "type": "table_absent",
+            "sheet": "Sales",
+            "keep_cell": "A4",
+            "desc": "Table1 converted to range on Sales"
+          },
+          {
+            "type": "chart",
+            "sheet": "Sales",
+            "chart_type": "col",
+            "series_ref_contains": "$9",
+            "desc": "Total row added to Sales Column chart"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_15_t4",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "excel_merged_range",
+            "sheet": "Menu Items",
+            "exact_ref": "J5:K5",
+            "desc": "J5:K5 merged across on Menu Items"
+          },
+          {
+            "type": "cells_exact",
+            "sheet": "Menu Items",
+            "expected": {
+              "J5": "Menu Category"
+            },
+            "desc": "J5 renamed to 'Menu Category'"
+          },
+          {
+            "type": "range_formula",
+            "sheet": "Menu Items",
+            "cells": [
+              "G6",
+              "G7",
+              "G8",
+              "G9"
+            ],
+            "must_contain": [
+              "MAX("
+            ],
+            "expected_values": [
+              3780427,
+              2489316,
+              1280800,
+              1050253
+            ],
+            "desc": "MAX formulas in G6:G9 verified"
+          },
+          {
+            "type": "chart",
+            "sheet": "Menu Items",
+            "axis_title_contains": [
+              "Sales",
+              "Category"
+            ],
+            "desc": "Axis titles 'Sales' and 'Category' added to chart"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_excel_15_t5",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "table_absent",
+            "sheet": "MOS Result",
+            "keep_cell": "A7",
+            "desc": "Table3 converted to range on MOS Result"
+          },
+          {
+            "type": "excel_sheet_formula_any",
+            "sheet": "MOS Result",
+            "must_contain": [
+              "SUBTOTAL("
+            ],
+            "min_count": 1,
+            "desc": "Subtotals created on MOS Result"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_ppt_01": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "tdtu_ppt_01_t1",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slideMasters/slideMaster1.xml",
+            "contains_all": [
+              "Arial",
+              "4400",
+              "b=\"1\"",
+              "<a:ln"
+            ],
+            "desc": "Format Slide Master title placeholder with Arial, 44pt, Bold, and outline border"
+          },
+          {
+            "type": "ppt_layout_or_master",
+            "slide_number_visible": true,
+            "desc": "Enable Date and time, Footer, and Slide number (excluding title slide)"
+          },
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/slide",
+            "suffix": ".xml",
+            "contains_any": [
+              "<p:bgPr>"
+            ],
+            "desc": "Apply background fill to presentation slides"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_ppt_01_t2",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_slide_count",
+            "min_count": 8,
+            "desc": "Create 8 slides total in the presentation"
+          },
+          {
+            "type": "ppt_slide_text",
+            "slide_index": 1,
+            "contains": "PowerPoint",
+            "desc": "Slide 1 displays Microsoft PowerPoint 2016 WordArt title"
+          },
+          {
+            "type": "ppt_picture_bullet",
+            "slide": 2,
+            "desc": "Apply picture bullets (point.png) to Slide 2 list"
+          },
+          {
+            "type": "ppt_media_or_shape",
+            "slide_index": 2,
+            "min_pics": 1,
+            "hyperlink_contains": "hlinksldjump",
+            "desc": "Insert Computer.jpg and slide hyperlinks on Slide 2"
+          },
+          {
+            "type": "ppt_xml_contains",
+            "slide": 2,
+            "needle": "endshow",
+            "alt_needle": "EndShow",
+            "desc": "Link 'Kết thúc' item on Slide 2 to End Show"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_ppt_01_t3",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "ppt_media_or_shape",
+            "slide_index": 3,
+            "min_pics": 2,
+            "crop_or_style": true,
+            "desc": "Insert and style/crop multiple Eiffel.png pictures on Slide 3"
+          },
+          {
+            "type": "ppt_slide_text",
+            "slide_index": 5,
+            "contains": "Sơn Ca",
+            "desc": "Create two-column bird list on Slide 5"
+          },
+          {
+            "type": "ppt_media_or_shape",
+            "slide_index": 5,
+            "min_shapes": 4,
+            "desc": "Insert 2 Block Arrow shapes below the columns on Slide 5"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_ppt_01_t4",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_chart_or_table",
+            "slide_index": 4,
+            "has_chart": true,
+            "has_data_labels": true,
+            "has_legend": true,
+            "desc": "Insert Clustered Column chart with Data Labels and Legend on Slide 4"
+          },
+          {
+            "type": "ppt_chart_or_table",
+            "slide_index": 6,
+            "has_table": true,
+            "table_text_contains": "TIẾT",
+            "desc": "Insert timetable table on Slide 6"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_ppt_01_t5",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_has_video",
+            "desc": "Insert 20thTDT.wmv video on Slide 7"
+          },
+          {
+            "type": "ppt_xml_contains",
+            "slide": 8,
+            "needle": "prstTxWarp",
+            "alt_needle": "PowerPoint 2016",
+            "desc": "Insert transformed WordArt samples on Slide 8"
+          },
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/slides/slide",
+            "suffix": ".xml",
+            "contains_all": [
+              "ppaction://hlinkshowjump"
+            ],
+            "min_occurrences": 10,
+            "desc": "Insert 5 navigation Action Buttons across Slides 2–8"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_ppt_01_t6",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "ppt_transition",
+            "all_slides": true,
+            "desc": "Apply Slide Transition to all slides"
+          },
+          {
+            "type": "ppt_animation",
+            "min_anims": 4,
+            "preset_class": "entr",
+            "desc": "Apply Entrance animations to objects on Slides 2–8"
+          },
+          {
+            "type": "ppt_animation",
+            "min_anims": 2,
+            "preset_class": "exit",
+            "desc": "Apply Exit animations to objects on Slides 2–8"
+          }
+        ]
+      }
+    ]
+  },
+  "tdtu_ppt_02": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "tdtu_ppt_02_t1",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_slide_count",
+            "min_count": 25,
+            "desc": "Import wordOutline.docx so presentation contains 25 slides"
+          },
+          {
+            "type": "ppt_slide_text",
+            "contains": "Trình chiếu bài thuyết trình với nhiều màn hình",
+            "desc": "Verify imported outline slides from wordOutline.docx"
+          },
+          {
+            "type": "ppt_slide_text",
+            "slide_index": 1,
+            "contains": "Bài giảng Powerpoint",
+            "desc": "Slide 1 title set to 'Bài giảng Powerpoint'"
+          },
+          {
+            "type": "ppt_media_or_shape",
+            "slide_index": 1,
+            "hyperlink_contains": "cait.tdtu.edu.vn",
+            "desc": "Hyperlink 'Trường ĐH Tôn Đức Thắng' on Slide 1 to cait.tdtu.edu.vn"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_ppt_02_t2",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/slide",
+            "suffix": ".xml",
+            "contains_any": [
+              "bevelT",
+              "bevel",
+              "effectLst"
+            ],
+            "desc": "Format Slide Master title with Fill - Gold, Accent 4, Soft Bevel"
+          },
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/slideLayouts/",
+            "suffix": ".xml",
+            "contains_all": [
+              "<p:bgPr>",
+              "blipFill"
+            ],
+            "desc": "Apply Water droplets texture background to Title and Content layout"
+          },
+          {
+            "type": "ppt_layout_or_master",
+            "slide_index": 2,
+            "footer_text": "Trung Tâm Tin Học",
+            "slide_number_visible": true,
+            "desc": "Enable Date, Slide number, and Footer 'Trung Tâm Tin Học'"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_ppt_02_t3",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_slide_count",
+            "min_count": 26,
+            "desc": "Add new Comparison slide at the end (Slide 26)"
+          },
+          {
+            "type": "ppt_layout_or_master",
+            "slide_index": 26,
+            "layout_contains": "Comparison",
+            "desc": "Last slide uses Comparison layout"
+          },
+          {
+            "type": "ppt_media_or_shape",
+            "slide_index": 2,
+            "has_audio": true,
+            "desc": "Insert Audio.mp3 on Slide 2"
+          },
+          {
+            "type": "ppt_has_video",
+            "desc": "Insert 20thTDT.wmv video on Slide 26"
+          },
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/slides/slide",
+            "suffix": ".xml",
+            "contains_all": [
+              "withEffect"
+            ],
+            "min_occurrences": 2,
+            "desc": "Configure Audio and Video to Start: Automatically"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_ppt_02_t4",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/slide",
+            "suffix": ".xml",
+            "contains_all": [
+              "presetClass=\"entr\""
+            ],
+            "desc": "Apply Entrance animation to Title and Content content placeholder"
+          },
+          {
+            "type": "ppt_media_or_shape",
+            "slide_index": 2,
+            "hyperlink_contains": "hlinksldjump",
+            "desc": "Add slide hyperlinks on Slide 2 outline items"
+          },
+          {
+            "type": "ppt_media_or_shape",
+            "slide_index": 3,
+            "hyperlink_contains": "hlinksldjump",
+            "desc": "Hyperlink Slide 3 title back to Slide 2"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_ppt_02_t5",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/slide",
+            "suffix": ".xml",
+            "contains_all": [
+              "nextslide",
+              "previousslide"
+            ],
+            "desc": "Insert Next and Back Action Buttons on Title and Content layout"
+          }
+        ]
+      },
+      {
+        "taskId": "tdtu_ppt_02_t6",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "ppt_xml_contains",
+            "slide": 1,
+            "needle": "custGeom",
+            "alt_needle": "Ink",
+            "desc": "Keep Slide Show pen ink annotations on Slide 1"
+          },
+          {
+            "type": "sibling_file_exists",
+            "filename_contains": "mypdf",
+            "extensions": [
+              "pdf"
+            ],
+            "desc": "Export presentation as MyPDF.pdf in project folder"
+          }
+        ]
+      }
+    ]
+  }
+}

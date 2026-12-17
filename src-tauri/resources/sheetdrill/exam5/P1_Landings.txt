@@ -1,0 +1,7 @@
+LandingID	Species	Pounds	Port
+LND-301	Halibut	420	Astoria
+LND-302	Albacore	310	Newport
+LND-303	Dungeness Crab	180	Coos Bay
+LND-304	Lingcod	265	Astoria
+LND-305	Sablefish	140	Newport
+LND-306	Spot Prawn	95	Coos Bay

@@ -1,0 +1,1881 @@
+{
+  "word_gm_08": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_08_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_page_border",
+            "val": "single",
+            "sz": 24,
+            "desc": "Add a 3 pt Box page border (Tan, Accent 6, Darker 50%)"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_08_t2",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "word_inspect_clean",
+            "no_properties": true,
+            "desc": "Remove Document Properties and Personal Information via Document Inspector"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_08_t3",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_table_props",
+            "min_tables": 2,
+            "table_index": 1,
+            "exact_rows": 6,
+            "exact_cols": 3,
+            "desc": "Insert a 6-row, 3-column table on the last page below the employment text"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_08_t4",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_inspect_clean",
+            "no_comments": true,
+            "desc": "Delete all comments in the document"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_08_t5",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_show_marks",
+            "desc": "Display paragraph marks in the document"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_09": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_09_t1",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": ["<wp:align>center</wp:align>", "<wp:align>top</wp:align>", "wrapSquare"],
+            "desc": "Position top image at Top Center with Square Text Wrapping"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_09_t2",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_table_count",
+            "exact": 0,
+            "desc": "Convert table to text separated with commas"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_09_t3",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_comment_resolved",
+            "desc": "Resolve the comment"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_09_t4",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": ["reflection", "bevelT"],
+            "desc": "Apply Reflected Bevel, Black picture style to the graphic"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_09_t5",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/settings.xml",
+            "needles": ["trackRevisions"],
+            "desc": "Enable Track Changes for future modifications"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_10": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_10_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": ["<am3d:model3d"],
+            "desc": "Insert Visor.glb 3D model into the shaded text box on page 1"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_10_t2",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_formatting_on_text",
+            "text_contains": "At Metaverse",
+            "all_caps": true,
+            "desc": "Apply All Caps effect to 'At Metaverse, we don't just sell games. We play them!'"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_10_t3",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_table_props",
+            "table_index": 0,
+            "exact_rows": 1,
+            "exact_cols": 1,
+            "desc": "Merge all cells in the 'More of Our Most Popular Games!' table into one cell"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_10_t4",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/numbering.xml",
+            "needles": ["startOverride", "lvlOverride"],
+            "any_match": true,
+            "desc": "Restart numbering of 'Our Most Popular Games!' list at 1"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_10_t5",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": ["backgroundRemoval", "imgLayer"],
+            "any_match": true,
+            "desc": "Remove background from the game character illustration on page 2"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_11": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_11_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_shape_or_image",
+            "shape_type": "star4",
+            "desc": "Insert a centered 4-point star shape below the last paragraph"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_11_t2",
+        "domainId": "W_D4",
+        "checks": [
+          {
+            "type": "word_text_absent",
+            "needle": "curiously",
+            "scope": "document",
+            "desc": "Navigate to bookmark 'Insects' and delete 'curiously,' from that sentence"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_11_t3",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_header_footer",
+            "different_first_page": true,
+            "contains": "Totem Poles",
+            "desc": "Add Blank footer with 'Totem Poles' and hide it on the cover page"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_11_t4",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_toc_present",
+            "desc": "Insert Automatic Table 2 Table of Contents at top of page 2"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_11_t5",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_comment_contains",
+            "min_comments": 1,
+            "needle": "Is this spelled correctly?",
+            "desc": "Add directed comment on 'Duktoothl' asking 'Is this spelled correctly? @John Smith'"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_12": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_12_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/document.xml",
+            "not_contains": ["996633"],
+            "desc": "Copy formatting of 'Vol 5 Issue 1' to the date in the upper-left corner"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_12_t2",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/diagrams/colors1.xml",
+            "exists": true,
+            "contains_all": ["accent5"],
+            "desc": "Add SmartArt Basic Process (6\" x 0.5\", Bottom Center, Colored Fill - Accent 5)"
+          },
+          {
+            "type": "word_xml_contains",
+            "part": "word/diagrams/data1.xml",
+            "needles": ["process"],
+            "desc": "Verify SmartArt Basic Process layout data part"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_12_t3",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/document.xml",
+            "not_contains": ["w:w=\"1323\""],
+            "contains_any": ["w:w=\"1440\"", "w:w=\"1441\"", "w:w=\"1439\""],
+            "desc": "Change width of table column 'Month' to 1.0\""
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_12_t4",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_media_count",
+            "min_count": 3,
+            "desc": "Insert Waterfall.jpg photo below 'New Trail Open' on page 1"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_12_t5",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_shape_or_image",
+            "alt_text_contains": "New Logo",
+            "desc": "Add Alt Text 'New Logo' to the first picture missing alt text"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_13": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_13_t1",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_media_count",
+            "min_count": 1,
+            "desc": "Insert screen clipping of the photo from XeriscapeExample.docx"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_13_t2",
+        "domainId": "W_D4",
+        "checks": [
+          {
+            "type": "word_endnote",
+            "contains_text": "Xeriscaping",
+            "desc": "Convert the footnote on 'The Seven Principles of Xeriscaping' to an endnote"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_13_t3",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_page_setup",
+            "columns": 2,
+            "desc": "Format the seven principles into 2 columns"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_13_t4",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": ["w:type=\"column\""],
+            "desc": "Insert a Column Break after Principle 7"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_13_t5",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": ["tblCaption", "Office Hours"],
+            "desc": "Add alternative text title 'Office Hours' to the table on the last page"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_14": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_14_t1",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/document.xml",
+            "not_contains": ["<w:numPr>"],
+            "desc": "Decrease list level of 'Date: Next Saturday ... Cost: $25.'"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_14_t2",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "word/",
+            "suffix": ".xml",
+            "contains_all": ["relaxedInset"],
+            "desc": "Apply Bevel, Relaxed Inset shape effect to the three SmartArt shapes"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_14_t3",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "sibling_file_exists",
+            "rel_path": "GuitarWorkshop.pdf",
+            "desc": "Save document as GuitarWorkshop.pdf in GMetrixTemplates folder"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_14_t4",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/document.xml",
+            "contains_all": ["Hey,", "Workshop", "Saturday"],
+            "not_contains": ["<w:ins", "<w:del", "Friday"],
+            "desc": "Accept 'Hey, Music Teachers!' and 'Workshop', reject 'Friday' (keep 'Saturday')"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_14_t5",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_page_setup",
+            "line_spacing": 240,
+            "desc": "Set list line spacing to 1.0"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_15": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_15_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "word/footer",
+            "suffix": ".xml",
+            "exists": true,
+            "desc": "Add the Ion (Dark) footer to the document"
+          },
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": ["footerReference"],
+            "desc": "Verify footer reference in document.xml"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_15_t2",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/_rels/document.xml.rels",
+            "contains_all": ["mailto:registration@17thmobiledeviceshow.org", "Registration"],
+            "desc": "Hyperlink email to registration@17thmobiledeviceshow.org with subject 'Registration'"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_15_t3",
+        "domainId": "W_D4",
+        "checks": [
+          {
+            "type": "word_text_absent",
+            "needle": "Entertainment",
+            "scope": "document",
+            "desc": "Navigate to bookmark 'Shows' and delete the entire line"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_15_t4",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "word_page_setup",
+            "orientation": "portrait",
+            "desc": "Change page orientation to Portrait"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_15_t5",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_shape_or_image",
+            "alt_text_contains": "New Logo",
+            "desc": "Add Alt Text 'New Logo' to the first picture missing alt text"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_16": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_16_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/styles.xml",
+            "needles": ["pBdr"],
+            "desc": "Apply the Lines (Distinctive) style set to the document"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_16_t2",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_watermark",
+            "text_contains": "DRAFT 1",
+            "desc": "Add watermark 'DRAFT 1' to all pages"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_16_t3",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "sibling_file_exists",
+            "rel_path": "Ski Utah.pdf",
+            "desc": "Save the document in PDF format named 'Ski Utah'"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_16_t4",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_text_absent",
+            "needle": "snowboarder",
+            "scope": "document",
+            "desc": "Replace all instances of 'snowboarder' with 'skier'"
+          },
+          {
+            "type": "word_text_contains",
+            "needle": "skier",
+            "desc": "Verify 'skier' appears in document text"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_16_t5",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_diagram_contains",
+            "needles": ["Greatest Snow on Earth!"],
+            "desc": "Add 'Greatest Snow on Earth!' to the last shape of the SmartArt"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_17": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_17_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/settings.xml",
+            "needles": ["doNotPrintInBackground", "printInBackground"],
+            "any_match": true,
+            "desc": "Configure Word to not print in the background"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_17_t2",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/document.xml",
+            "contains_all": ["Sale Price"],
+            "not_contains": ["Heading1Char"],
+            "desc": "Use Format Painter to copy 'Taffy Flavor' formatting onto 'Sale Price (per lb.)'"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_17_t3",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_formatting_on_text",
+            "text_contains": "Ask about our free gift wrapping",
+            "bold": true,
+            "desc": "Apply Bold formatting to 'Ask about our free gift wrapping!'"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_17_t4",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_media_count",
+            "min_count": 1,
+            "desc": "Insert Taffy.jpg at the bottom of the page below the last sentence"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_17_t5",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/settings.xml",
+            "needles": ["reviewingPane"],
+            "desc": "Display the Reviewing Pane in Vertical view"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_18": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_18_t1",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_table_sorted",
+            "table_index": 0,
+            "start_row": 1,
+            "desc": "Sort first table alphabetically A-Z by column 1"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_18_t2",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": ["tblCellMar", "w=\"144\""],
+            "desc": "Set Left and Right cell margins of the first table to 0.1\" (144 twips)"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_18_t3",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/document.xml",
+            "not_contains": ["gridSpan"],
+            "desc": "Split top row heading of first table into two columns (Course and Instructor Name)"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_18_t4",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_table_count",
+            "min_count": 3,
+            "desc": "Split first table between OneNote and Outlook"
+          },
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": ["tblpPr"],
+            "desc": "Move split Outlook table to the right of the original table"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_18_t5",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_table_props",
+            "has_header_row": true,
+            "desc": "Configure Schedule table column headings to repeat onto the next page"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_19": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_19_t1",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_comment_contains",
+            "min_comments": 1,
+            "needle": "Shall we increase this price?",
+            "desc": "Add comment 'Shall we increase this price?' to The Big Burger price $3.75"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_19_t2",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/document.xml",
+            "not_contains": ["<w:szCs w:val=\"28\"/></w:rPr><w:t>Independently"],
+            "contains_all": ["<w:jc w:val=\"center\"/>"],
+            "desc": "Clear formatting on 'Independently Owned and Operated' and center it again"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_19_t3",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": ["w:left=\"2880\"", "w:right=\"2880\""],
+            "desc": "Change margins beneath the Section Break to Wide (2.0\" left/right)"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_19_t4",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_list_present",
+            "min_count": 20,
+            "desc": "Format the three paragraphs beneath 'Drinks' as a bulleted list"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_19_t5",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/numbering.xml",
+            "needles": ["numPicBullet"],
+            "desc": "Replace bullets in first list with picture bullet Hamburger.png"
+          },
+          {
+            "type": "word_media_count",
+            "min_count": 2,
+            "desc": "Verify Hamburger.png media file embedded in package"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_20": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_20_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_shape_or_image",
+            "wrap_type": "wrapTight",
+            "desc": "Apply Tight text wrapping to the first image"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_20_t2",
+        "domainId": "W_D4",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/settings.xml",
+            "needles": ["w:numFmt w:val=\"decimal\""],
+            "desc": "Modify endnote Number Format to 1, 2, 3..."
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_20_t3",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": ["<wp:align>left</wp:align>", "<wp:align>center</wp:align>", "wrapSquare"],
+            "desc": "Position 3D Model at Middle Left with Square Text Wrapping"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_20_t4",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_diagram_contains",
+            "needles": ["Insert seedling", "Backfill gently"],
+            "desc": "Add Continuous Cycle SmartArt and paste numbered list steps into its shapes"
+          },
+          {
+            "type": "zip_part_check",
+            "part": "word/diagrams/colors1.xml",
+            "exists": true,
+            "contains_all": ["accent6"],
+            "desc": "Set SmartArt color to Colored Fill - Accent 6"
+          },
+          {
+            "type": "zip_part_check",
+            "part": "word/document.xml",
+            "not_contains": ["w:numPr"],
+            "desc": "Cut steps from numbered list without list formatting"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_20_t5",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/settings.xml",
+            "needles": ["embedTrueTypeFonts"],
+            "desc": "Embed fonts in the document"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_21": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_21_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_text_absent",
+            "needle": "[Type here]",
+            "scope": "document",
+            "desc": "Replace '[Type here]' placeholder with tree icon"
+          },
+          {
+            "type": "word_media_count",
+            "min_count": 6,
+            "desc": "Verify tree icon added to document media"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_21_t2",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": ["outerShdw"],
+            "desc": "Apply Shadow, Outer, Offset: Right effect to Fruit Tree graphic"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_21_t3",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/document.xml",
+            "contains_all": ["relaxedInset"],
+            "min_occurrences": 4,
+            "desc": "Apply Top Bevel Relaxed Inset (6 pt) to all four photos"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_21_t4",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/document.xml",
+            "contains_all": ["<wp:align>center</wp:align>", "wrapSquare"],
+            "min_occurrences": 4,
+            "desc": "Position all four photos in Middle Center with Square Text Wrapping"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_21_t5",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/settings.xml",
+            "needles": ["trackRevisions"],
+            "desc": "Enable Track Changes for future modifications"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_22": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_22_t1",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_table_count",
+            "exact": 0,
+            "desc": "Convert Weekly Rental table to text separated by tabs"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_22_t2",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/_rels/document.xml.rels",
+            "contains_all": ["https://en.wikipedia.org/wiki/Log_cabin"],
+            "desc": "Hyperlink 'log cabin' to https://en.wikipedia.org/wiki/Log_cabin"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_22_t3",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "word_section_break",
+            "break_type": "continuous",
+            "min_count": 5,
+            "desc": "Insert Continuous Section Break before 'Affordable Pricing'"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_22_t4",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/numbering.xml",
+            "contains_all": ["numPicBullet"],
+            "min_occurrences": 40,
+            "desc": "Replace bullets of first list with picture bullet Trees.png"
+          },
+          {
+            "type": "word_media_count",
+            "min_count": 17,
+            "desc": "Verify Trees.png embedded into document media"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_22_t5",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_picture_style",
+            "border_min_w": 12700,
+            "desc": "Apply Simple Frame, Black style to the floorplan on page 1"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_23": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_23_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_textbox_contains",
+            "needle": "Note:",
+            "desc": "Place last paragraph beginning with 'Note:' into the bottom text box"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_23_t2",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "word_margins",
+            "top": 1440,
+            "bottom": 1440,
+            "left": 2160,
+            "right": 2160,
+            "tol": 40,
+            "desc": "Set document margins to Top/Bottom 1.0\" and Left/Right 1.5\""
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_23_t3",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/styles.xml",
+            "not_contains": ["E84C22"],
+            "desc": "Apply the Lines (Simple) style set to the document"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_23_t4",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_page_border",
+            "val": "single",
+            "sz": 12,
+            "desc": "Apply 1 1/2 pt solid Box page border in Light Blue"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_23_t5",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_media_count",
+            "min_count": 1,
+            "desc": "Insert Apps.jpg between heading and first paragraph"
+          },
+          {
+            "type": "word_shape_or_image",
+            "wrap_type": "wrapTight",
+            "desc": "Apply Tight text wrapping to Apps.jpg"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_24": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_24_t1",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_table_sorted",
+            "table_index": 0,
+            "start_row": 1,
+            "desc": "Sort Flavor table alphabetically from A to Z"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_24_t2",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_list_present",
+            "min_count": 1,
+            "desc": "Convert Key Clients text to a bulleted list"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_24_t3",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_textbox_contains",
+            "needle": "We love the unique",
+            "desc": "Insert Austin Quote text box and move quote inside"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_24_t4",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": ["artisticPaintBrush", "artisticEffect"],
+            "any_match": true,
+            "desc": "Apply Paint Brush Artistic Effect to Ice Cream graphic"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_24_t5",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": ["scene3d"],
+            "desc": "Apply 3-D Rotation Parallel, Off Axis 1: Right to Ice Cream graphic"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_25": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_25_t1",
+        "domainId": "W_D4",
+        "checks": [
+          {
+            "type": "word_bookmark",
+            "min_count": 1,
+            "name_contains": "Resorts",
+            "desc": "Bookmark 'WORLD-CLASS SKI RESORTS' heading as 'Resorts'"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_25_t2",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_toc_present",
+            "desc": "Insert custom Formal Table of Contents below TABLE OF CONTENTS"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_25_t3",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_table_props",
+            "min_tables": 1,
+            "exact_cols": 5,
+            "style_contains": "GridTable5Dark",
+            "desc": "Convert 'Resort Name' text to 5-column table with Grid Table 5 Dark - Accent 1 style"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_25_t4",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/document.xml",
+            "not_contains": ["w:numId w:val=\"16\""],
+            "desc": "Change SKI RESORTS sidebar list bullets to a solid square"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_25_t5",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_comment_resolved",
+            "desc": "Resolve the comment on the last page"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_26": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_26_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_page_setup",
+            "columns": 2,
+            "desc": "Format document from '1.1 SEEK TRUTH AND REPORT IT' to end into 2 columns"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_26_t2",
+        "domainId": "W_D4",
+        "checks": [
+          {
+            "type": "word_endnote",
+            "contains_text": "http://www.spj.org/index.asp",
+            "desc": "Insert endnote reading http://www.spj.org/index.asp"
+          },
+          {
+            "type": "word_xml_contains",
+            "part": "word/settings.xml",
+            "needles": ["w:numFmt w:val=\"decimal\""],
+            "desc": "Set endnote number format to 1, 2, 3..."
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_26_t3",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/diagrams/colors1.xml",
+            "needles": ["accent5_6"],
+            "desc": "Apply Colorful Range - Accent Colors 5 to 6 to SmartArt"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_26_t4",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_diagram_contains",
+            "needles": ["Be Accountable and Transparent"],
+            "desc": "Add fourth SmartArt shape with text 'Be Accountable and Transparent'"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_26_t5",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/document.xml",
+            "not_contains": ["<wp:align>bottom</wp:align>"],
+            "desc": "Move SmartArt to page 1 between heading and '1 Code of Ethics'"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_27": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_27_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_show_marks",
+            "desc": "Display paragraph marks in the document"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_27_t2",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "word_no_headers_footers",
+            "desc": "Remove Headers, Footers, and Watermarks via Document Inspector"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_27_t3",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_comment_contains",
+            "min_comments": 2,
+            "needle": "Green",
+            "desc": "Reply 'Green' to the existing comment"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_27_t4",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_para_style",
+            "text_contains": "Preventing Fleas and Ticks",
+            "style_id": "Heading2",
+            "desc": "Apply Heading 2 style to 'Preventing Fleas and Ticks'"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_27_t5",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/document.xml",
+            "not_contains": ["w=\"7110\""],
+            "desc": "Set table size to AutoFit Contents"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_28": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_28_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_core_prop",
+            "prop": "contentStatus",
+            "expected": "Draft",
+            "desc": "Change document Status property to 'Draft'"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_28_t2",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_text_contains",
+            "needle": "Registered®",
+            "alt_needle": "Registered\u00ae",
+            "desc": "Insert Registered Trademark (®) symbol after 'Registered'"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_28_t3",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_small_caps",
+            "needles": ["Trademark", "Registered", "Copyright"],
+            "desc": "Apply Small Caps effect to headings Trademark, Registered, and Copyright"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_28_t4",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_track_changes_locked",
+            "desc": "Enable Track Changes and lock tracking with password 'Legal'"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_28_t5",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_comment_contains",
+            "min_comments": 1,
+            "needle": "Should we explain Fair Use Law?",
+            "desc": "Add comment 'Should we explain Fair Use Law?' to Fair Use Law"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_29": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_29_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_header_footer",
+            "has_page_number": true,
+            "desc": "Add Accent Bar 4 page numbering to the bottom of all pages"
+          },
+          {
+            "type": "zip_part_check",
+            "prefix": "word/footer",
+            "suffix": ".xml",
+            "exists": true,
+            "desc": "Verify footer XML part created"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_29_t2",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_core_prop",
+            "prop": "keywords",
+            "expected": "Course",
+            "desc": "Add tag 'Course' to document properties"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_29_t3",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_show_marks",
+            "desc": "Display paragraph marks in the document"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_29_t4",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_inspect_clean",
+            "no_comments": true,
+            "desc": "Simultaneously delete all comments"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_29_t5",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_table_props",
+            "min_tables": 1,
+            "exact_rows": 6,
+            "exact_cols": 2,
+            "desc": "Add a 6-row, 2-column table between GRADING and COURSE LENGTH"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_30": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_30_t1",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/settings.xml",
+            "needles": ["trackRevisions"],
+            "desc": "Enable Track Changes for future modifications"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_30_t2",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_table_count",
+            "exact": 0,
+            "desc": "Convert table to text separated by paragraph marks"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_30_t3",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/numbering.xml",
+            "needles": ["startOverride", "lvlOverride"],
+            "any_match": true,
+            "desc": "Restart numbered list below 'What is Regular Maintenance?' at 1..5"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_30_t4",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_shape_or_image",
+            "shape_type": "heart",
+            "desc": "Add a Heart shape with blue fill below the last line of text"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_30_t5",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/document.xml",
+            "not_contains": ["3417570"],
+            "desc": "Align top image with left margin and first sentence"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_31": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_31_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": ["<am3d:model3d", "<wp:align>center</wp:align>", "wrapSquare"],
+            "desc": "Insert Visor.glb in page 2 gray cell, Middle Center with Square wrapping"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_31_t2",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_text_contains",
+            "needle": "Game Over™",
+            "alt_needle": "Game Over\u2122",
+            "desc": "Add Trademark (™) immediately after 'Game Over'"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_31_t3",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_table_props",
+            "table_index": 5,
+            "exact_rows": 1,
+            "exact_cols": 1,
+            "desc": "Merge all cells in 'More of Our Most Popular Games!' table into one cell"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_31_t4",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_list_present",
+            "min_count": 20,
+            "desc": "Convert text below 'More of Our Most Popular Games!' into a continued numbered list"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_31_t5",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": ["backgroundRemoval", "imgLayer"],
+            "any_match": true,
+            "desc": "Remove background from the game characters illustration on page 1"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_32": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_32_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/document.xml",
+            "case_insensitive": false,
+            "contains_any": ["BIBLIOGRAPHY", "Bibliographies"],
+            "desc": "Insert Bibliography below the Bibliography heading on the last page"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_32_t2",
+        "domainId": "W_D4",
+        "checks": [
+          {
+            "type": "word_text_absent",
+            "needle": "Newspaper Rock",
+            "scope": "document",
+            "desc": "Navigate to 'sites' bookmark and delete heading and paragraph"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_32_t3",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_header_footer",
+            "different_first_page": true,
+            "contains": "Ancient Cultures",
+            "desc": "Add Blank footer 'Ancient Cultures' and hide on cover page"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_32_t4",
+        "domainId": "W_D4",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/document.xml",
+            "case_insensitive": false,
+            "contains_all": ["CITATION", "Dav16"],
+            "desc": "Insert citation for David Greywolf after '...created rock art.'"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_32_t5",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_toc_present",
+            "desc": "Replace <Insert Table of Contents Here> with Automatic Table 2"
+          },
+          {
+            "type": "word_text_absent",
+            "needle": "<Insert Table of Contents Here>",
+            "scope": "document",
+            "desc": "Verify placeholder text removed"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_33": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_33_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/document.xml",
+            "contains_all": ["<w:i/>"],
+            "min_occurrences": 28,
+            "desc": "Copy formatting of 'Vol 5 Issue 1' to the date in the opposite corner"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_33_t2",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_shape_or_image",
+            "alt_text_contains": "New Logo",
+            "desc": "Add Alt Text 'New Logo' to the first picture missing alt text"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_33_t3",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/document.xml",
+            "not_contains": ["w:w=\"1323\""],
+            "contains_any": ["w:w=\"1440\"", "w:w=\"1441\"", "w:w=\"1439\""],
+            "desc": "Change width of table column 'Month' to 1.0\" (2.54 cm)"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_33_t4",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_media_count",
+            "min_count": 5,
+            "desc": "Insert Hiker.png above 'Don't Forget Your Permit'"
+          },
+          {
+            "type": "word_shape_or_image",
+            "wrap_type": "wrapTopAndBottom",
+            "desc": "Set Top and Bottom text wrapping on Hiker.png"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_33_t5",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/diagrams/colors1.xml",
+            "exists": true,
+            "contains_all": ["accent5"],
+            "desc": "Add SmartArt Basic Process (6\" x 0.5\", Colored Fill - Accent 5)"
+          },
+          {
+            "type": "word_xml_contains",
+            "part": "word/diagrams/data1.xml",
+            "needles": ["process"],
+            "desc": "Verify SmartArt Basic Process layout data part"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_34": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_34_t1",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_media_count",
+            "min_count": 1,
+            "desc": "Insert screen clipping of the photo from Project.docx below 'Landscaping Made Easy'"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_34_t2",
+        "domainId": "W_D4",
+        "checks": [
+          {
+            "type": "word_endnote",
+            "contains_text": "Landscape Design",
+            "desc": "Convert the footnote on 'Designing Your Yard' to an endnote"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_34_t3",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_page_setup",
+            "columns": 2,
+            "desc": "Format lists below 'Choosing a Tree' into 2 columns"
+          },
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": ["w:sep=\"1\""],
+            "desc": "Add vertical line separating the two columns"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_34_t4",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": ["w:type=\"column\""],
+            "desc": "Insert Column Break before 'The bigger the root ball, the better.'"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_34_t5",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": ["tblCaption", "Office Hours"],
+            "desc": "Add alternative text title 'Office Hours' to the table"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_35": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_35_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "word/document.xml",
+            "contains_all": ["Hey,", "Workshop", "Saturday"],
+            "not_contains": ["<w:ins", "<w:del", "Friday"],
+            "desc": "Accept 'Hey, Teachers!' and 'Workshop', reject 'Friday' (keep 'Saturday')"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_35_t2",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_page_setup",
+            "line_spacing": 240,
+            "desc": "Set list line spacing to 1.0"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_35_t3",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_list_props",
+            "level_present": 1,
+            "desc": "Increase list level to Level 2"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_35_t4",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "word/",
+            "suffix": ".xml",
+            "contains_all": ["relaxedInset"],
+            "desc": "Apply Bevel, Relaxed Inset shape effect to the three SmartArt shapes"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_35_t5",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "sibling_file_exists",
+            "rel_path": "MSWorkshop.pdf",
+            "desc": "Save document as MSWorkshop.pdf in GMetrixTemplates folder"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,222 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --surface-sidebar: #edf2fa;
+  --surface-canvas: #f4f7fc;
+  --surface-card: #ffffff;
+  --surface-raised: #eef3fb;
+  --surface-subtle: #f8fafd;
+  --border-hairline: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent: #2563eb;
+  --accent-bright: #3b82f6;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  --surface-sidebar: #070b15;
+  --surface-canvas: #0b101d;
+  --surface-card: #121829;
+  --surface-raised: #192238;
+  --surface-subtle: #151d31;
+  --border-hairline: rgba(148, 163, 184, 0.11);
+  --border-strong: rgba(148, 163, 184, 0.22);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent: #2563eb;
+  --accent-bright: #3b82f6;
+  --accent-soft: rgba(59, 130, 246, 0.15);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    transition-timing-function: var(--ease-ui);
+  }
+
+  :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent-bright);
+    outline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    html,
+    body {
+      overscroll-behavior-y: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+.surface-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.dark .surface-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.surface-raised-active {
+  background-color: var(--surface-card);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.dark .surface-raised-active {
+  background-color: var(--surface-raised);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.nav-pill-active {
+  background-color: rgba(37, 99, 235, 0.09);
+  color: #1d4ed8;
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+
+.dark .nav-pill-active {
+  background-color: rgba(96, 165, 250, 0.13);
+  color: #f8fafc;
+  border: 1px solid rgba(147, 197, 253, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.cta-cobalt {
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  color: #ffffff;
+  border: 1px solid rgba(147, 197, 253, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 6px 18px rgba(37, 99, 235, 0.34);
+}
+
+.cta-cobalt:hover {
+  background: linear-gradient(180deg, #4b90ff 0%, #2b6bf0 100%);
+}
+
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+
+/* Task status fills for ExamDockBar (solid & half-half split) */
+.task-state-done {
+  background-color: rgba(16, 185, 129, 0.15);
+  color: #065f46;
+}
+.dark .task-state-done {
+  background-color: rgba(16, 185, 129, 0.22);
+  color: #6ee7b7;
+}
+
+.task-state-flag {
+  background-color: rgba(245, 158, 11, 0.18);
+  color: #92400e;
+}
+.dark .task-state-flag {
+  background-color: rgba(245, 158, 11, 0.24);
+  color: #fcd34d;
+}
+
+.task-state-fail {
+  background-color: rgba(225, 29, 72, 0.13);
+  color: #9f1239;
+}
+.dark .task-state-fail {
+  background-color: rgba(244, 63, 94, 0.22);
+  color: #fda4af;
+}
+
+.task-state-done-flag {
+  background: linear-gradient(
+    90deg,
+    rgba(16, 185, 129, 0.17) 50%,
+    rgba(245, 158, 11, 0.21) 50%
+  );
+  color: #0f172a;
+}
+.dark .task-state-done-flag {
+  background: linear-gradient(
+    90deg,
+    rgba(16, 185, 129, 0.25) 50%,
+    rgba(245, 158, 11, 0.27) 50%
+  );
+  color: #f1f5f9;
+}
+
+.task-state-fail-flag {
+  background: linear-gradient(
+    90deg,
+    rgba(225, 29, 72, 0.15) 50%,
+    rgba(245, 158, 11, 0.21) 50%
+  );
+  color: #0f172a;
+}
+.dark .task-state-fail-flag {
+  background: linear-gradient(
+    90deg,
+    rgba(244, 63, 94, 0.23) 50%,
+    rgba(245, 158, 11, 0.27) 50%
+  );
+  color: #f1f5f9;
+}
+
+/* Subtle custom scrollbars for desktop study app */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.32);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.55);
+}

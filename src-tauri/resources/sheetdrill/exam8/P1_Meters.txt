@@ -1,0 +1,6 @@
+MeterID	District	ReadingM3	Status
+MT-401	North	1840	Normal
+MT-402	South	2190	Normal
+MT-403	East	1520	Check
+MT-404	West	2410	Normal
+MT-405	Central	1960	Normal

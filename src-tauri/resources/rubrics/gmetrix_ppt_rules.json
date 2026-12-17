@@ -1,0 +1,1963 @@
+{
+  "ppt_gm_08": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_08_t1",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "ppt_oval_shape",
+            "slide": 4,
+            "min_count": 1,
+            "desc": "Crop the picture on slide 4 to an Oval shape"
+          },
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide4.xml",
+            "not_contains": ["cy=\"3811588\""],
+            "desc": "Resize the slide 4 picture to 3.5\" high and 4.5\" wide"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_08_t2",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "ppt_media_or_shape",
+            "slide_index": 5,
+            "aligned": true,
+            "desc": "Center align the equal sign shapes on slide 5"
+          },
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide5.xml",
+            "contains_all": ["<p:grpSp>"],
+            "desc": "Group the aligned shapes on slide 5"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_08_t3",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_chart_or_table",
+            "has_chart": true,
+            "has_legend": true,
+            "legend_pos": "t",
+            "desc": "Add a legend above (Top) the chart on slide 6"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_08_t4",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_smartart",
+            "min_count": 1,
+            "contains": "Book",
+            "desc": "Convert the slide 7 list to a Target List SmartArt graphic"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_08_t5",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/comments/",
+            "suffix": ".xml",
+            "not_contains": ["Should we show price ranges?"],
+            "desc": "Delete the comment by Thor Christensen reading 'Should we show price ranges?'"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_09": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_09_t1",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_slide_count",
+            "min_count": 7,
+            "desc": "Import Marketing.rtf to create two new slides after the title slide"
+          },
+          {
+            "type": "ppt_slide_text",
+            "contains": "Interesting Statistics",
+            "desc": "Verify imported outline slides from Marketing.rtf"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_09_t2",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/slides/slide",
+            "suffix": ".xml",
+            "contains_all": ["videoFile"],
+            "min_occurrences": 2,
+            "desc": "Insert a screen recording video on the Summary slide"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_09_t3",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_slide_text",
+            "not_contains": ["Word of Mouth"],
+            "desc": "Delete the 'Word of Mouth' row from the Generating Income table"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_09_t4",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/slides/slide",
+            "suffix": ".xml",
+            "contains_all": ["trim", "end=\"14000\""],
+            "desc": "Trim the video on Investing in Internet Technologies slide to end at 14 seconds"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_09_t5",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/slides/slide",
+            "suffix": ".xml",
+            "contains_all": ["cy=\"42"],
+            "not_contains": ["cy=\"4140949\""],
+            "desc": "Set the video height on Investing in Internet Technologies slide to 4.7\" (11.9 cm)"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_10": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_10_t1",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_section",
+            "name_contains": "Intro",
+            "desc": "Rename section 'Untitled Section' to 'Intro'"
+          },
+          {
+            "type": "zip_part_check",
+            "part": "ppt/presentation.xml",
+            "not_contains": ["Untitled Section"],
+            "desc": "Verify 'Untitled Section' was renamed"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_10_t2",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/slides/slide",
+            "suffix": ".xml",
+            "contains_all": ["bevelT"],
+            "min_occurrences": 5,
+            "desc": "Apply the Bevel Rectangle picture style on the Backpacking Trips slide"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_10_t3",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/slides/slide",
+            "suffix": ".xml",
+            "not_contains": ["y=\"1427385\""],
+            "desc": "Align Middle the center picture and bring it to front on Our Rock Crawling adventures slide"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_10_t4",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_slide_count",
+            "min_count": 8,
+            "desc": "Insert a Summary Zoom slide between slides 1 and 2"
+          },
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/slides/slide",
+            "suffix": ".xml",
+            "contains_any": ["Zoom", "p16:", "zm"],
+            "desc": "Verify Summary Zoom object in presentation"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_10_t5",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "sibling_file_exists",
+            "rel_path": "Backcountry.pdf",
+            "desc": "Export the presentation as Backcountry.pdf in GMetrixTemplates"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_11": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_11_t1",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slideMasters/slideMaster1.xml",
+            "contains_all": ["<p:pic"],
+            "desc": "Insert Badge.png in the lower-right corner of the slide master"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_11_t2",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/slides/slide",
+            "suffix": ".xml",
+            "contains_all": ["<p:fade"],
+            "min_occurrences": 5,
+            "not_contains": ["thruBlk=\"1\""],
+            "desc": "Apply the Smoothly effect option to the Fade transition on all slides"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_11_t3",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "ppt_animation",
+            "slide_index": 5,
+            "min_anims": 1,
+            "preset_class": "entr",
+            "preset_id": 2,
+            "desc": "Apply the Fly In entrance animation to the list on the last slide"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_11_t4",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "ppt_all_transition_dur",
+            "dur": "750",
+            "desc": "Set transition duration to 0.75 seconds for all slides"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_11_t5",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "docProps/custom.xml",
+            "exists": true,
+            "contains_all": ["_MarkAsFinal"],
+            "desc": "Restrict editing by marking the presentation as final"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_12": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_12_t1",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/presProps.xml",
+            "contains_all": ["<p:prnPr"],
+            "not_contains": ["handouts", "notes", "outline"],
+            "desc": "Configure print settings to print slides 1, 3, and 4 as full page slides"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_12_t2",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/presProps.xml",
+            "contains_all": ["clrMode=\"gray\""],
+            "desc": "Configure the presentation to print in Grayscale"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_12_t3",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide4.xml",
+            "contains_all": ["numCol=\"2\"", "spcCol=\"457200\""],
+            "desc": "Format the slide 4 text in two columns with 0.5\" (1.27 cm) spacing"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_12_t4",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_smartart_order",
+            "ordered": [
+              "Offer a Microsoft Office Course",
+              "Invite Students from Course",
+              "Enroll Students",
+              "Get Accepted to Camp"
+            ],
+            "desc": "Add SmartArt shape 'Enroll Students' between 'Invite Students from Course' and 'Get Accepted to Camp'"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_12_t5",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide6.xml",
+            "contains_all": ["<p:animMotion"],
+            "not_contains": ["C 0.069"],
+            "desc": "Change the motion path of the MOS certificate on slide 6 to Square"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_13": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_13_t1",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/notesMasters/notesMaster1.xml",
+            "not_contains": ["type=\"hdr\"", "type=\"ftr\""],
+            "desc": "Remove header and footer placeholders from the notes master"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_13_t2",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "ppt_slide_size",
+            "widescreen_16_9": true,
+            "desc": "Change slide size to Widescreen (16:9)"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_13_t3",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/presProps.xml",
+            "contains_all": ["prnWhat=\"notes\""],
+            "desc": "Configure print settings to print Notes Pages"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_13_t4",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/charts/",
+            "suffix": ".xml",
+            "exists": true,
+            "min_parts": 1,
+            "contains_any": ["pareto", "chartEx", "histogram"],
+            "desc": "Insert a Pareto chart on slide 5"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_13_t5",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_has_smartart",
+            "min_diagrams": 1,
+            "desc": "Insert an Upward Arrow SmartArt graphic on the last slide"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_14": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_14_t1",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "ppt_media_or_shape",
+            "slide_index": 2,
+            "alt_text_contains": "Sick Computer",
+            "desc": "Add alt text 'Sick Computer' to the picture on slide 2"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_14_t2",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/_rels/slide7.xml.rels",
+            "contains_all": ["hyperlink", "computerstore.gmetrix.com"],
+            "desc": "Link 'computerstore.gmetrix.com' to http://www.computerstore.gmetrix.com on the last slide"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_14_t3",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "ppt_slide_text",
+            "slide_index": 7,
+            "contains": "Questions? Feel free to contact us",
+            "desc": "Insert a 2.5\" wide text box in lower-right of slide 7 with 'Questions? Feel free to contact us.'"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_14_t4",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_layout_or_master",
+            "slide_index": 3,
+            "layout_contains": "Two Content",
+            "desc": "Change slide 3 layout to Two Content"
+          },
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide3.xml",
+            "contains_all": ["<a:schemeClr val=\"accent1\"", "effectRef idx=\"2\""],
+            "desc": "Apply Intense Effect - Blue-Gray, Accent 1 style to the heart shape on slide 3"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_14_t5",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_layout_or_master",
+            "slide_index": 2,
+            "background_changed": true,
+            "desc": "Apply a Blue solid fill background to slide 2"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_15": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_15_t1",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "ppt_theme_color",
+            "name": "Blue",
+            "desc": "Set Slide Master theme colors to Blue"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_15_t2",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "ppt_picture_bullet",
+            "slide": 2,
+            "desc": "Apply TomoLogo.png picture bullets to slide 2 list"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_15_t3",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_slide_count",
+            "min_count": 6,
+            "slide": 3,
+            "contains": "Board of Directors",
+            "desc": "Reuse 'Board of Directors' slide from FT Draft.pptx as slide 3"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_15_t4",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_has_video",
+            "desc": "Insert FusionTomo.mp4 video on the FusionTomo slide"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_15_t5",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_slide_count",
+            "min_count": 6,
+            "desc": "Import Leadership.docx to add a slide at the end of the presentation"
+          },
+          {
+            "type": "ppt_slide_text",
+            "contains": "Innovate and pave the way",
+            "desc": "Verify imported Leadership.docx slide content"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_16": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_16_t1",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide2.xml",
+            "contains_any": ["sp3d", "bevelT", "scene3d"],
+            "desc": "Apply Bevel Perspective Left, White style to the picture on slide 2"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_16_t2",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_video_auto_rewind",
+            "slide": 3,
+            "desc": "Configure slide 3 video to start automatically and rewind after playing"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_16_t3",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_chart_style_changed",
+            "initial_ids": [233, 215],
+            "expected_id": 9,
+            "desc": "Apply Style 9 to the IEEE Wireless Network Standards chart on slide 4"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_16_t4",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_table_style_changed",
+            "slide": 5,
+            "forbidden_guid": "{BDBED569-4797-4DF1-A0F4-6AAB3CD982D8}",
+            "desc": "Apply Light Style 3 - Accent 6 to the table on slide 5"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_16_t5",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_smartart_color",
+            "contains": "colorful",
+            "desc": "Change slide 6 SmartArt colors to Colorful Range - Accent Colors 5 to 6"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_17": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_17_t1",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_slide_title_count",
+            "title_contains": "Most Popular",
+            "min_matches": 2,
+            "desc": "Duplicate the slide titled 'Most Popular'"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_17_t2",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_no_hidden_slides",
+            "desc": "Unhide the 'Other Activities' slide"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_17_t3",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "ppt_handout_date",
+            "desc": "Display the date in the upper-right corner of the handouts"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_17_t4",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_slide_contains_at",
+            "slide": 3,
+            "needle": "Adventurous Trails",
+            "desc": "Move 'Adventurous Trails!' to become slide 3"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_17_t5",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "ppt_print_handouts_3",
+            "desc": "Configure print settings to print handouts with 3 slides per page"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_18": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_18_t1",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "ppt_oval_shape",
+            "slide": 1,
+            "min_count": 1,
+            "desc": "Insert an Oval (2\" x 3.5\", Colored Outline - Dark Yellow, Accent 2) on slide 1 behind biker"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_18_t2",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "ppt_slide_text",
+            "slide_index": 3,
+            "contains": "Touring Bikes",
+            "desc": "Add title 'Touring Bikes' on slide 3"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_18_t3",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_table_dims",
+            "slide": 3,
+            "cols": 3,
+            "rows": 6,
+            "desc": "Create a 3 columns x 6 rows table in the left placeholder on slide 3"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_18_t4",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "ppt_custom_show",
+            "name": "Hardtail Bike Sale",
+            "min_slides": 4,
+            "desc": "Create custom slide show 'Hardtail Bike Sale' with slides 1, 2, 4, and 6"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_18_t5",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "ppt_show_flags_disabled",
+            "desc": "Turn off slide show options for narrations, timings, and media controls"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_19": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_19_t1",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "ppt_core_prop",
+            "prop": "subject",
+            "expected": "Summer Success",
+            "desc": "Set Subject property of the file to 'Summer Success'"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_19_t2",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "ppt_equalize_char_height",
+            "slide": 2,
+            "desc": "Format 10%, 12%, and 60% on slide 2 with Light Blue color and equalize character height"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_19_t3",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "ppt_xml_contains",
+            "slide": 2,
+            "needle": "innerShdw",
+            "desc": "Apply Inside: Bottom Right shadow effect to the sun shape on slide 2"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_19_t4",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "ppt_xml_contains",
+            "slide": 5,
+            "needle": "prstGeom prst=\"ellipse\"",
+            "alt_needle": "prst=\"ellipse\"",
+            "desc": "Crop the picture on slide 5 to an Oval shape"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_19_t5",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_has_smartart",
+            "min_diagrams": 1,
+            "desc": "Convert the list on the last slide to a Basic Process SmartArt graphic"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_20": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_20_t1",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "ppt_guides_visible",
+            "desc": "Display the alignment guides"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_20_t2",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_chart_bar_dir",
+            "bar_dir": "bar",
+            "grouping": "clustered",
+            "desc": "Change the slide 3 chart type to Clustered Bar"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_20_t3",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_smartart_order",
+            "ordered": [
+              "Quality Ingredients",
+              "Exciting Flavors",
+              "Amazing Ice Cream"
+            ],
+            "desc": "Reorder SmartArt shapes to Quality Ingredients, Exciting Flavors, Amazing Ice Cream"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_20_t4",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "ppt_all_transition_dur",
+            "dur": "1500",
+            "desc": "Set transition duration to 1.50 seconds for all slides"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_20_t5",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/presProps.xml",
+            "contains_any": ["highQuality", "<p:prnPr"],
+            "desc": "Configure print settings to use High Quality"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_21": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_21_t1",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "ppt_transition_all",
+            "transition_needle": "ripple",
+            "desc": "Apply the Ripple transition to all slides"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_21_t2",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide2.xml",
+            "contains_all": ["presetSubtype=\"6\""],
+            "desc": "Modify slide 2 list animations to enter From Bottom-Right"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_21_t3",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "ppt_comment_contains",
+            "needle": "Update the fee to $90",
+            "desc": "Add comment 'Update the fee to $90' to 'Pay $75' on slide 3"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_21_t4",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide5.xml",
+            "not_contains": [
+              "<p:cTn id=\"5\" presetID=\"2\" presetClass=\"entr\" presetSubtype=\"2\" fill=\"hold\" nodeType=\"clickEffect\"><p:stCondLst><p:cond delay=\"0\"/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id=\"6\" dur=\"1\" fill=\"hold\"><p:stCondLst><p:cond delay=\"0\"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid=\"14\"><p:txEl><p:pRg st=\"2\" end=\"2\"/>"
+            ],
+            "desc": "Reorder slide 5 animations to Theory, Skills, Ocean Dive"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_21_t5",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "ppt_properties_cleared",
+            "props": ["lastModifiedBy", "contentStatus"],
+            "desc": "Remove document properties and personal information via Document Inspector"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_22": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_22_t1",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide5.xml",
+            "contains_all": ["outerShdw"],
+            "desc": "Apply WordArt style 'Fill: White, Text color 1; Shadow' to 'Update At Least Weekly!' on slide 5"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_22_t2",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/_rels/slide7.xml.rels",
+            "contains_all": ["hyperlink", "computerstore.gmetrix.com"],
+            "desc": "Link 'computerstore.gmetrix.com' to http://www.computerstore.gmetrix.com on the last slide"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_22_t3",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "ppt_slide_text",
+            "slide_index": 7,
+            "contains": "Questions? Feel free to contact us",
+            "desc": "Insert a 2.5\" wide text box in lower-right of slide 7 with 'Questions? Feel free to contact us.'"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_22_t4",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_layout_or_master",
+            "slide_index": 3,
+            "layout_contains": "Two Content",
+            "desc": "Change slide 3 layout to Two Content"
+          },
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide3.xml",
+            "contains_all": ["accent6", "effectRef idx=\"2\""],
+            "desc": "Apply Intense Effect - Lavender, Accent 6 style to the heart shape on slide 3"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_22_t5",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_layout_or_master",
+            "slide_index": 2,
+            "background_changed": true,
+            "desc": "Apply a Blue solid fill background to slide 2"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_23": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_23_t1",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/notesMasters/notesMaster1.xml",
+            "not_contains": ["type=\"hdr\"", "type=\"ftr\""],
+            "desc": "Remove header and footer from the notes master"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_23_t2",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "ppt_slide_size",
+            "widescreen_16_9": true,
+            "desc": "Change slide size to Widescreen (16:9)"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_23_t3",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/presProps.xml",
+            "contains_all": ["prnWhat=\"notes\""],
+            "desc": "Configure print settings to print notes pages"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_23_t4",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/charts/",
+            "suffix": ".xml",
+            "exists": true,
+            "min_parts": 1,
+            "contains_any": ["pareto", "chartEx", "histogram"],
+            "desc": "Insert a Pareto chart on slide 5"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_23_t5",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_has_smartart",
+            "min_diagrams": 1,
+            "desc": "Insert an Upward Arrow SmartArt graphic on the last slide"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_24": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_24_t1",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/presProps.xml",
+            "contains_all": ["<p:prnPr"],
+            "not_contains": ["handouts", "notes", "outline"],
+            "desc": "Configure print settings to print slides 1, 3, and 4 as full page slides"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_24_t2",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/presProps.xml",
+            "contains_all": ["clrMode=\"gray\""],
+            "desc": "Configure the presentation to print in Grayscale"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_24_t3",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide4.xml",
+            "contains_all": ["numCol=\"2\"", "spcCol=\"457200\""],
+            "desc": "Format slide 4 text in two columns with 0.5\" (1.27 cm) spacing"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_24_t4",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_smartart_order",
+            "ordered": [
+              "Offer a Microsoft Office Course",
+              "Invite Students from Course",
+              "Enroll Students",
+              "Get Accepted to Camp"
+            ],
+            "desc": "Add 'Enroll Students' between 'Invite Students from Course' and 'Get Accepted to Camp' in SmartArt"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_24_t5",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide6.xml",
+            "contains_all": ["<p:animMotion"],
+            "not_contains": ["C 0.069"],
+            "desc": "Change the motion path of the MOS certificate on slide 6 to Square"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_25": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_25_t1",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slideMasters/slideMaster1.xml",
+            "contains_all": ["<p:pic"],
+            "desc": "Insert Badge.png in the lower-right corner of the slide master"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_25_t2",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/slides/slide",
+            "suffix": ".xml",
+            "contains_all": ["<p:fade"],
+            "min_occurrences": 5,
+            "not_contains": ["thruBlk=\"1\""],
+            "desc": "Apply Smoothly effect option to the Fade transition on all slides"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_25_t3",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "ppt_animation",
+            "slide_index": 5,
+            "min_anims": 1,
+            "preset_class": "entr",
+            "preset_id": 2,
+            "desc": "Apply the Fly In entrance animation to the list on the last slide"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_25_t4",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "ppt_all_transition_dur",
+            "dur": "750",
+            "desc": "Change transition duration to 0.75 seconds across all slides"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_25_t5",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide1.xml",
+            "contains_any": ["slideZoom", "p16:", "zm"],
+            "desc": "Insert a Slide Zoom link on slide 1 to slide 4 (Processing steps)"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_26": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_26_t1",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_section",
+            "name_contains": "Intro",
+            "desc": "Rename section 'Untitled Section' to 'Intro'"
+          },
+          {
+            "type": "zip_part_check",
+            "part": "ppt/presentation.xml",
+            "not_contains": ["Untitled Section"],
+            "desc": "Verify 'Untitled Section' was renamed"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_26_t2",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/slides/slide",
+            "suffix": ".xml",
+            "contains_any": ["sp3d", "scene3d", "outerShdw"],
+            "desc": "Apply the Rotated, White style to the picture on the Backpacking Trips slide"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_26_t3",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/slides/slide",
+            "suffix": ".xml",
+            "not_contains": ["y=\"1525277\""],
+            "desc": "Align Middle the center picture and bring it in front on Our Rock Crawling adventures slide"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_26_t4",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_slide_count",
+            "min_count": 8,
+            "desc": "Insert a Summary Zoom slide linking to Backpacking Trips, River Rafting, and Nearby Lodging"
+          },
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/slides/slide",
+            "suffix": ".xml",
+            "contains_any": ["Zoom", "p16:", "zm"],
+            "desc": "Verify Summary Zoom object in presentation"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_26_t5",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "sibling_file_exists",
+            "rel_path": "Handout.docx",
+            "desc": "Export presentation to Word handout as Handout.docx in GMetrixTemplates"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_27": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_27_t1",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_slide_count",
+            "min_count": 6,
+            "desc": "Import Marketing.rtf to create two new slides after the title slide"
+          },
+          {
+            "type": "ppt_slide_text",
+            "contains": "Interesting Statistics",
+            "desc": "Verify imported outline slides from Marketing.rtf"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_27_t2",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_slide_text",
+            "not_contains": ["Summary"],
+            "desc": "Delete the last slide titled 'Summary'"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_27_t3",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_slide_text",
+            "not_contains": ["Word of Mouth"],
+            "desc": "Delete the 'Word of Mouth' row from the Generating Income table"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_27_t4",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/slides/slide",
+            "suffix": ".xml",
+            "contains_all": ["trim", "end=\"14000\""],
+            "desc": "Trim the video on Investing in Internet Technologies slide to end at 14 seconds"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_27_t5",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/slides/slide",
+            "suffix": ".xml",
+            "contains_all": ["vol=\"50000\""],
+            "desc": "Set the video volume on Investing in Internet Technologies slide to Medium"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_28": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_28_t1",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "ppt_media_or_shape",
+            "slide_index": 4,
+            "min_pics": 1,
+            "desc": "Insert BoatAndCanoe.jpg in the right placeholder on slide 4"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_28_t2",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "ppt_media_or_shape",
+            "slide_index": 5,
+            "aligned": true,
+            "desc": "Center align the equal sign shapes on slide 5"
+          },
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide5.xml",
+            "contains_all": ["<p:grpSp>"],
+            "desc": "Group the aligned shapes on slide 5"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_28_t3",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_chart_or_table",
+            "has_chart": true,
+            "has_legend": true,
+            "legend_pos": "t",
+            "desc": "Add a legend above (Top) the chart on slide 6"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_28_t4",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_smartart",
+            "min_count": 1,
+            "contains": "Book a houseboat",
+            "desc": "Convert the slide 7 list to a Target List SmartArt graphic"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_28_t5",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/comments/",
+            "suffix": ".xml",
+            "not_contains": ["Should we show price ranges?"],
+            "desc": "Delete the comment by Thor Christensen reading 'Should we show price ranges?'"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_29": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_29_t1",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_slide_count",
+            "min_count": 7,
+            "desc": "Import BeeBooks.docx to add a slide at the end of the presentation"
+          },
+          {
+            "type": "ppt_slide_text",
+            "contains": "Top 5 Beekeeping Books",
+            "desc": "Verify imported BeeBooks.docx outline slide"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_29_t2",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_layout_or_master",
+            "slide_index": 2,
+            "layout_contains": "Two Content",
+            "desc": "Apply the Two Content layout to slide 2"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_29_t3",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/slides/slide",
+            "suffix": ".xml",
+            "contains_all": ["type=\"slidenum\""],
+            "min_occurrences": 5,
+            "desc": "Add slide numbers to all slides except the title slide"
+          },
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide1.xml",
+            "not_contains": ["type=\"slidenum\""],
+            "desc": "Do not show slide number on the title slide"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_29_t4",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/slideLayouts/slideLayout",
+            "suffix": ".xml",
+            "min_parts": 17,
+            "contains_all": ["type=\"pic\""],
+            "min_occurrences": 2,
+            "desc": "Create a custom slide layout containing a Picture placeholder in Slide Master"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_29_t5",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slideLayouts/slideLayout6.xml",
+            "not_contains": ["type=\"ftr\"", "type=\"dt\"", "type=\"sldNum\""],
+            "desc": "Remove footer, date, and slide number placeholders from Blank layout"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_29_t6",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/handoutMasters/handoutMaster1.xml",
+            "contains_all": ["Beekeeping"],
+            "desc": "Modify the left header of the handout master to read 'Beekeeping'"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_29_t7",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/viewProps.xml",
+            "contains_all": ["sldSorterView"],
+            "desc": "Display the presentation in Slide Sorter view"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_30": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_30_t1",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_section",
+            "min_count": 2,
+            "name_contains": "History",
+            "desc": "Add a section named 'History' between slides 1 and 2"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_30_t2",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/presProps.xml",
+            "contains_all": ["prnWhat=\"notes\""],
+            "desc": "Configure print settings to print the presentation with notes"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_30_t3",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide4.xml",
+            "contains_all": ["outerShdw"],
+            "desc": "Apply WordArt style 'Fill: Black, Text color 1; Shadow' to last sentence on slide 4"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_30_t4",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide4.xml",
+            "contains_all": ["<a:buChar"],
+            "desc": "Format the 7 feature lines on slide 4 as a Hollow Square Bullets list"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_30_t5",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/presProps.xml",
+            "contains_all": ["loop=\"1\""],
+            "desc": "Configure the slide show to loop continuously until Esc is pressed"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_31": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_31_t1",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/_rels/slide2.xml.rels",
+            "contains_all": ["hyperlink", "customconstruction.gmetrix.com"],
+            "desc": "Link 'Custom Construction' on slide 2 to http://customconstruction.gmetrix.com"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_31_t2",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide2.xml",
+            "contains_all": ["prst=\"ribbon"],
+            "desc": "Insert a Ribbon: Tilted Down shape (1\" x 2.5\") at the bottom of slide 2"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_31_t3",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/diagrams/",
+            "suffix": ".xml",
+            "contains_all": ["moderate"],
+            "desc": "Apply the Moderate Effect SmartArt style on slide 4"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_31_t4",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "ppt_media_or_shape",
+            "slide_index": 3,
+            "min_pics": 1,
+            "desc": "Insert barn.jpg in the empty placeholder on slide 3"
+          },
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide3.xml",
+            "contains_any": ["cy=\"2743200\"", "cy=\"2743"],
+            "desc": "Resize the slide 3 picture to 3\" high and 6\" wide"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_31_t5",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide5.xml",
+            "contains_all": ["outerShdw"],
+            "desc": "Apply the Center Shadow Rectangle style to the picture on slide 5"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_32": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_32_t1",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide2.xml",
+            "contains_all": ["<p:grpSp>"],
+            "desc": "Group the picture and 'Our motto:' text box on slide 2"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_32_t2",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_chart_or_table",
+            "slide_index": 3,
+            "has_table": true,
+            "rows": 10,
+            "cols": 1,
+            "desc": "Create a 1 column x 10 rows table in the left placeholder on slide 3 with Light Style 3 - Accent 3"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_32_t3",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide3.xml",
+            "contains_any": ["Poprock Pancake Syrup", "oleObj"],
+            "desc": "Import the table from Flavors.xlsx into the right placeholder on slide 3"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_32_t4",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_chart_or_table",
+            "has_chart": true,
+            "chart_type": "pieChart",
+            "desc": "Insert a Pie chart with default settings and data on slide 4"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_32_t5",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_smartart",
+            "min_count": 1,
+            "contains": "Consult Our Flavor Specialist",
+            "desc": "Convert the slide 6 list to a Basic Timeline SmartArt graphic"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_33": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_33_t1",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_chart_or_table",
+            "has_chart": true,
+            "desc": "Insert the chart from NFRTicketPrices.xlsx on the last slide"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_33_t2",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_smartart",
+            "min_count": 1,
+            "contains": "Win $1,000",
+            "desc": "Add 'Win $1,000 to receive a permanent PRCA Card.' to the end of the slide 6 SmartArt"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_33_t3",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_smartart_color",
+            "contains": "colorful",
+            "desc": "Change slide 6 SmartArt colors to Colorful - Accent Colors"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_33_t4",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide4.xml",
+            "contains_all": ["videoFile"],
+            "desc": "Insert BroncRide.wmv video on slide 4"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_33_t5",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide5.xml",
+            "contains_all": ["cy=\"3657600\""],
+            "desc": "Set the video height on slide 5 to 4\" (10.16 cm)"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_34": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_34_t1",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "ppt/slides/slide2.xml",
+            "contains_all": ["<p:wipe"],
+            "not_contains": ["reveal"],
+            "desc": "Apply the Wipe transition only between slides 1 and 2"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_34_t2",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "ppt_animation",
+            "slide_index": 3,
+            "min_anims": 4,
+            "trigger": "clickEffect",
+            "desc": "Animate the slide 3 list so each item appears individually on mouse click"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_34_t3",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "ppt_transition",
+            "slide_index": 2,
+            "duration_ms": 1000,
+            "desc": "Set the transition duration on slide 2 to 1 second"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_34_t4",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "ppt_transition",
+            "slide_index": 4,
+            "advance_ms": 5000,
+            "desc": "Configure slide 4 to advance after 5 seconds if mouse is not clicked"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_34_t5",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_slide_title_count",
+            "title_contains": "Major Mobile Platforms",
+            "min_matches": 2,
+            "desc": "Duplicate the slide titled 'Major Mobile Platforms'"
+          },
+          {
+            "type": "zip_part_check",
+            "prefix": "ppt/slides/slide",
+            "suffix": ".xml",
+            "contains_all": ["morph"],
+            "desc": "Apply Morph transition and 3\" picture height to the duplicated slide"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_35": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_35_t1",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_slide_count",
+            "min_count": 5,
+            "desc": "Insert 'Certifications Can Launch Careers' from Certifications.pptx between slides 1 and 2"
+          },
+          {
+            "type": "ppt_slide_text",
+            "contains": "Certifications Can Launch Careers",
+            "desc": "Verify inserted 'Certifications Can Launch Careers' slide"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_35_t2",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "ppt_comment_contains",
+            "needle": "Update this screenshot",
+            "desc": "Insert comment 'Update this screenshot' on slide 3"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_35_t3",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_media_or_shape",
+            "has_3d_model": true,
+            "desc": "Insert 3D model Trophy.glb (3\" high) on the right of the last slide"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_35_t4",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "sibling_file_exists",
+            "rel_path": "Certify.xps",
+            "desc": "Export the presentation as Certify.xps in GMetrixTemplates"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_35_t5",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "docProps/custom.xml",
+            "exists": true,
+            "contains_all": ["_MarkAsFinal"],
+            "desc": "Mark the presentation as final"
+          }
+        ]
+      }
+    ]
+  }
+}

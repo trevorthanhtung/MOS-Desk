@@ -1,0 +1,6 @@
+Code	Hub	Boxes	Status
+SHP-01	Seattle	14	Delivered
+SHP-02	Denver	9	InTransit
+SHP-03	Dallas	22	Delivered
+SHP-04	Miami	7	Pending
+SHP-05	Boston	16	Delivered

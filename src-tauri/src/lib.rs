@@ -1,0 +1,885 @@
+mod grader;
+mod office_bridge;
+mod rule_grader;
+
+use grader::{
+    grade_full_exam, grade_project, grade_single_task, ExamGradeItemInput, FullExamGradeReport,
+    ProjectGradeReport, TaskGradeResult,
+};
+use office_bridge::{
+    apply_split_screen, com_close_office_session, com_focus_excel_sheet, com_save_office_document,
+    detect_windows_list_separator, ComFocusResult, ComSaveResult, SplitSnapResult,
+};
+use serde::{Deserialize, Serialize};
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use tauri::{AppHandle, Manager, WebviewWindow};
+
+#[cfg(target_os = "windows")]
+use std::os::windows::process::CommandExt;
+
+#[cfg(target_os = "windows")]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EnvironmentInfo {
+    pub has_word: bool,
+    pub has_excel: bool,
+    pub has_powerpoint: bool,
+    pub has_unrar: bool,
+    pub list_separator: String,
+    pub workspace_dir: String,
+    pub detected_vault_dir: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VaultItem {
+    pub id: String,
+    pub subject: String,
+    pub category: String,
+    pub name: String,
+    pub path: String,
+    pub ext: String,
+    pub size_kb: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VaultScanResult {
+    pub root_dir: Option<String>,
+    pub items: Vec<VaultItem>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExtractedFile {
+    pub name: String,
+    pub path: String,
+    pub ext: String,
+}
+
+fn app_data_root() -> PathBuf {
+    let base = dirs::data_local_dir()
+        .or_else(dirs::home_dir)
+        .unwrap_or_else(|| PathBuf::from("."));
+    let root = base.join("MOSStudio");
+    let _ = fs::create_dir_all(&root);
+    root
+}
+
+fn workspace_root() -> PathBuf {
+    let dir = app_data_root().join("workspace");
+    let _ = fs::create_dir_all(&dir);
+    dir
+}
+
+fn find_office_exe_path(exe_name: &str) -> Option<PathBuf> {
+    let roots = [
+        r"C:\Program Files\Microsoft Office\root\Office16",
+        r"C:\Program Files (x86)\Microsoft Office\root\Office16",
+        r"C:\Program Files\Microsoft Office\Office16",
+        r"C:\Program Files (x86)\Microsoft Office\Office16",
+        r"C:\Program Files\Microsoft Office\Office15",
+        r"C:\Program Files (x86)\Microsoft Office\Office15",
+    ];
+    for r in roots {
+        let p = Path::new(r).join(exe_name);
+        if p.exists() {
+            return Some(p);
+        }
+    }
+    None
+}
+
+fn find_office_binary(exe_name: &str) -> bool {
+    find_office_exe_path(exe_name).is_some()
+}
+
+fn find_unrar_binary() -> Option<PathBuf> {
+    let candidates = [
+        r"C:\Program Files\WinRAR\UnRAR.exe",
+        r"C:\Program Files (x86)\WinRAR\UnRAR.exe",
+    ];
+    for c in candidates {
+        let p = PathBuf::from(c);
+        if p.exists() {
+            return Some(p);
+        }
+    }
+    None
+}
+
+fn detect_default_vault_dir(app: Option<&AppHandle>) -> Option<PathBuf> {
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    if let Some(app_handle) = app {
+        if let Ok(res_dir) = app_handle.path().resource_dir() {
+            candidates.push(res_dir.join("resources").join("vault"));
+            candidates.push(res_dir.join("vault"));
+        }
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(p1) = exe.parent() {
+            candidates.push(p1.join("resources").join("vault"));
+            candidates.push(p1.to_path_buf());
+            if let Some(p2) = p1.parent() {
+                candidates.push(p2.to_path_buf());
+                if let Some(p3) = p2.parent() {
+                    candidates.push(p3.to_path_buf());
+                }
+            }
+        }
+    }
+    candidates.push(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("resources")
+            .join("vault"),
+    );
+    if let Ok(cwd) = std::env::current_dir() {
+        candidates.push(cwd.clone());
+        if let Some(p) = cwd.parent() {
+            candidates.push(p.to_path_buf());
+            if let Some(p2) = p.parent() {
+                candidates.push(p2.to_path_buf());
+            }
+        }
+    }
+    candidates.push(PathBuf::from(
+        r"D:\01_STUDY_TDTU\KHÁC\MOS\MOS\GIAO TRINH MOS 2016",
+    ));
+
+    for cand in candidates {
+        if cand.join("MOS 1 WORD").is_dir() || cand.join("MOS 2 EXCEL").is_dir() {
+            return Some(cand);
+        }
+    }
+    None
+}
+
+#[cfg(target_os = "windows")]
+fn to_wide_null(s: &std::ffi::OsStr) -> Vec<u16> {
+    use std::os::windows::ffi::OsStrExt;
+    s.encode_wide().chain(std::iter::once(0)).collect()
+}
+
+fn launch_path_safely(target: &Path) -> Result<(), String> {
+    if !target.exists() {
+        return Err(format!("Không tìm thấy tập tin: {}", target.display()));
+    }
+    #[cfg(target_os = "windows")]
+    {
+        use std::ffi::OsStr;
+        use windows_sys::Win32::UI::Shell::ShellExecuteW;
+        use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+
+        let op = to_wide_null(OsStr::new("open"));
+        let file = to_wide_null(target.as_os_str());
+        let res = unsafe {
+            ShellExecuteW(
+                std::ptr::null_mut(),
+                op.as_ptr(),
+                file.as_ptr(),
+                std::ptr::null(),
+                std::ptr::null(),
+                SW_SHOWNORMAL,
+            )
+        };
+        if (res as isize) <= 32 {
+            return Err(format!(
+                "Windows không thể mở tập tin '{}' (mã lỗi ShellExecute: {}).",
+                target.display(),
+                res as isize
+            ));
+        }
+        Ok(())
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = target;
+        Ok(())
+    }
+}
+
+fn launch_office_file(subject: &str, target: &Path) -> Result<(), String> {
+    if !target.exists() {
+        return Err(format!("Không tìm thấy file bài tập: {}", target.display()));
+    }
+    let exe_name = match subject.to_lowercase().as_str() {
+        "word" => Some("WINWORD.EXE"),
+        "excel" => Some("EXCEL.EXE"),
+        "powerpoint" => Some("POWERPNT.EXE"),
+        _ => None,
+    };
+    if let Some(name) = exe_name {
+        if let Some(exe_path) = find_office_exe_path(name) {
+            if Command::new(&exe_path).arg(target).spawn().is_ok() {
+                return Ok(());
+            }
+        }
+    }
+    launch_path_safely(target)
+}
+
+fn sanitize_project_id(project_id: &str) -> String {
+    project_id
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-')
+        .collect()
+}
+
+fn project_subdir_path(project_id: &str) -> PathBuf {
+    workspace_root().join(sanitize_project_id(project_id))
+}
+
+fn resolve_resource_path(app: &AppHandle, rel_path: &str) -> Result<PathBuf, String> {
+    let clean = rel_path.trim().replace('\\', "/");
+    if clean.is_empty()
+        || clean.contains("..")
+        || clean.starts_with('/')
+        || clean.contains(':')
+    {
+        return Err(format!("Đường dẫn tài nguyên không hợp lệ: {}", rel_path));
+    }
+
+    let mut roots: Vec<PathBuf> = Vec::new();
+    if let Ok(res_dir) = app.path().resource_dir() {
+        roots.push(res_dir.join("resources"));
+        roots.push(res_dir);
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            roots.push(dir.join("resources"));
+        }
+    }
+    roots.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("resources"));
+
+    let rel_buf: PathBuf = clean.split('/').filter(|s| !s.is_empty()).collect();
+    for root in &roots {
+        let cand = root.join(&rel_buf);
+        if cand.is_file() {
+            return Ok(cand);
+        }
+    }
+
+    Err(format!(
+        "Không tìm thấy tài nguyên '{}' trong gói ứng dụng.",
+        rel_path
+    ))
+}
+
+fn resolve_template_source(app: &AppHandle, template_filename: &str) -> Result<PathBuf, String> {
+    resolve_resource_path(app, template_filename)
+}
+
+fn working_file_path(project_id: &str, template_filename: &str) -> PathBuf {
+    let base = Path::new(template_filename)
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or(template_filename);
+    workspace_root().join(format!("{}_{}", sanitize_project_id(project_id), base))
+}
+
+fn extract_zip_to_dir(zip_path: &Path, dest_dir: &Path) -> Result<(), String> {
+    let file = fs::File::open(zip_path).map_err(|e| format!("Không thể mở gói đề: {}", e))?;
+    let mut archive =
+        zip::ZipArchive::new(file).map_err(|e| format!("Gói đề .zip không hợp lệ: {}", e))?;
+    for i in 0..archive.len() {
+        let mut entry = archive
+            .by_index(i)
+            .map_err(|e| format!("Lỗi đọc tệp #{}: {}", i, e))?;
+        let Some(rel) = entry.enclosed_name().map(|p| p.to_path_buf()) else {
+            continue;
+        };
+        let out_path = dest_dir.join(rel);
+        if entry.is_dir() {
+            let _ = fs::create_dir_all(&out_path);
+        } else {
+            if let Some(parent) = out_path.parent() {
+                fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+            }
+            let mut out_file = fs::File::create(&out_path).map_err(|e| e.to_string())?;
+            std::io::copy(&mut entry, &mut out_file).map_err(|e| e.to_string())?;
+        }
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn get_environment_info(app: AppHandle) -> EnvironmentInfo {
+    EnvironmentInfo {
+        has_word: find_office_binary("WINWORD.EXE"),
+        has_excel: find_office_binary("EXCEL.EXE"),
+        has_powerpoint: find_office_binary("POWERPNT.EXE"),
+        has_unrar: true,
+        list_separator: detect_windows_list_separator(),
+        workspace_dir: workspace_root().to_string_lossy().to_string(),
+        detected_vault_dir: detect_default_vault_dir(Some(&app))
+            .map(|p| p.to_string_lossy().to_string()),
+    }
+}
+
+#[tauri::command]
+async fn check_office_health() -> Result<office_bridge::OfficeHealthReport, String> {
+    tauri::async_runtime::spawn_blocking(office_bridge::probe_office_health)
+        .await
+        .map_err(|e| format!("Lỗi kiểm tra Office: {}", e))
+}
+
+/// True GMetrix / Certiport Win32 Auto-Split Screen:
+/// Docks MOS Studio to the bottom 29% and snaps Word/Excel/PowerPoint strictly to the top 71%.
+#[tauri::command]
+fn set_exam_dock_mode(
+    window: WebviewWindow,
+    docked: bool,
+    subject: Option<String>,
+    title_hint: Option<String>,
+) -> Result<SplitSnapResult, String> {
+    apply_split_screen(
+        &window,
+        docked,
+        subject.as_deref(),
+        title_hint.as_deref(),
+        if docked { 900 } else { 0 },
+    )
+}
+
+#[tauri::command]
+fn snap_office_split(
+    window: WebviewWindow,
+    subject: String,
+    title_hint: Option<String>,
+) -> Result<SplitSnapResult, String> {
+    apply_split_screen(&window, true, Some(&subject), title_hint.as_deref(), 1400)
+}
+
+#[tauri::command]
+fn prepare_and_open_project(
+    app: AppHandle,
+    window: WebviewWindow,
+    project_id: String,
+    subject: String,
+    template_filename: String,
+    reset: bool,
+    auto_split: bool,
+    source_zip: Option<String>,
+    extra_files: Option<Vec<String>>,
+    use_project_subdir: Option<bool>,
+) -> Result<String, String> {
+    let template_base = Path::new(&template_filename)
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or(&template_filename)
+        .to_string();
+
+    let dest = if let Some(zip_rel) = source_zip.filter(|z| !z.trim().is_empty()) {
+        let proj_dir = project_subdir_path(&project_id);
+        let target = proj_dir.join(&template_base);
+        if reset && proj_dir.exists() {
+            let _ = com_save_office_document(&subject, &target, true);
+            let _ = fs::remove_dir_all(&proj_dir);
+        }
+        if reset || !target.exists() {
+            let zip_src = resolve_resource_path(&app, &zip_rel)?;
+            fs::create_dir_all(&proj_dir).map_err(|e| e.to_string())?;
+            extract_zip_to_dir(&zip_src, &proj_dir)?;
+        }
+        if target.exists() {
+            target
+        } else {
+            fs::read_dir(&proj_dir)
+                .ok()
+                .and_then(|rd| {
+                    rd.flatten()
+                        .map(|e| e.path())
+                        .find(|p| {
+                            p.is_file()
+                                && p.file_name()
+                                    .and_then(|n| n.to_str())
+                                    .map(|n| n.eq_ignore_ascii_case(&template_base))
+                                    .unwrap_or(false)
+                        })
+                })
+                .unwrap_or(target)
+        }
+    } else if use_project_subdir.unwrap_or(false) {
+        let proj_dir = project_subdir_path(&project_id);
+        let target = proj_dir.join(&template_base);
+        if reset && target.exists() {
+            let _ = com_save_office_document(&subject, &target, true);
+        }
+        fs::create_dir_all(&proj_dir).map_err(|e| e.to_string())?;
+        if reset || !target.exists() {
+            let source = resolve_template_source(&app, &template_filename)?;
+            fs::copy(&source, &target).map_err(|e| {
+                format!(
+                    "Không thể tạo lại file gốc ({}). Hãy đóng file này trong Office rồi bấm Reset lại.",
+                    e
+                )
+            })?;
+        }
+        for ef in extra_files.unwrap_or_default() {
+            let ef_base = Path::new(&ef)
+                .file_name()
+                .and_then(|s| s.to_str())
+                .unwrap_or(&ef);
+            let ef_dest = proj_dir.join(ef_base);
+            if reset || !ef_dest.exists() {
+                if let Ok(ef_src) = resolve_resource_path(&app, &ef) {
+                    let _ = fs::copy(&ef_src, &ef_dest);
+                }
+            }
+        }
+        target
+    } else {
+        let source = resolve_template_source(&app, &template_filename)?;
+        let target = working_file_path(&project_id, &template_filename);
+        if reset && target.exists() {
+            let _ = com_save_office_document(&subject, &target, true);
+        }
+        if reset || !target.exists() {
+            fs::copy(&source, &target).map_err(|e| {
+                format!(
+                    "Không thể tạo lại file gốc ({}). Hãy đóng file này trong Office rồi bấm Reset lại.",
+                    e
+                )
+            })?;
+        }
+        target
+    };
+
+    launch_office_file(&subject, &dest)?;
+
+    if auto_split {
+        let stem = dest
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or(&project_id);
+        let _ = apply_split_screen(&window, true, Some(&subject), Some(stem), 8000);
+    }
+
+    Ok(dest.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+fn save_office_via_com(
+    subject: String,
+    file_path: String,
+    close_after: bool,
+) -> ComSaveResult {
+    com_save_office_document(&subject, Path::new(&file_path), close_after)
+}
+
+#[tauri::command]
+fn close_office_session(subject: String, filenames: Vec<String>) -> ComSaveResult {
+    com_close_office_session(&subject, &filenames)
+}
+
+#[tauri::command]
+fn focus_excel_sheet(file_path: String, sheet_name: String) -> ComFocusResult {
+    com_focus_excel_sheet(Path::new(&file_path), &sheet_name)
+}
+
+#[tauri::command]
+fn get_project_working_path(
+    project_id: String,
+    template_filename: String,
+    use_project_subdir: Option<bool>,
+) -> String {
+    if use_project_subdir.unwrap_or(false) {
+        let base = Path::new(&template_filename)
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or(&template_filename);
+        return project_subdir_path(&project_id)
+            .join(base)
+            .to_string_lossy()
+            .to_string();
+    }
+    working_file_path(&project_id, &template_filename)
+        .to_string_lossy()
+        .to_string()
+}
+
+#[tauri::command]
+fn open_project_folder(project_id: String) -> Result<(), String> {
+    let sub = project_subdir_path(&project_id);
+    if sub.is_dir() {
+        launch_path_safely(&sub)
+    } else {
+        launch_path_safely(&workspace_root())
+    }
+}
+
+/// Auto-saves the active Office document via COM first (forcing Excel recalculation),
+/// then grades a single task immediately for Training Mode instant feedback!
+#[tauri::command]
+fn grade_single_task_file(
+    project_id: String,
+    task_id: String,
+    subject: String,
+    file_path: String,
+) -> Result<TaskGradeResult, String> {
+    let path = Path::new(&file_path);
+    let _ = com_save_office_document(&subject, path, false);
+    grade_single_task(&project_id, &task_id, path)
+}
+
+/// Auto-saves the active Office document via COM first, then grades its OpenXML deterministically in Rust!
+#[tauri::command]
+fn grade_project_file(
+    project_id: String,
+    subject: String,
+    file_path: String,
+) -> Result<ProjectGradeReport, String> {
+    let path = Path::new(&file_path);
+    let _ = com_save_office_document(&subject, path, false);
+    grade_project(&project_id, path)
+}
+
+/// Auto-saves and closes all open Office projects for this Full Mock Exam via COM,
+/// then computes the complete Certiport 1000-point report + Official Objective Domain breakdown!
+#[tauri::command]
+fn grade_full_mock_exam(
+    subject: String,
+    items: Vec<ExamGradeItemInput>,
+    close_after: bool,
+) -> Result<FullExamGradeReport, String> {
+    for item in &items {
+        let p = Path::new(&item.file_path);
+        if p.exists() {
+            let _ = com_save_office_document(&subject, p, close_after);
+        }
+    }
+    if close_after {
+        let _ = com_close_office_session(&subject, &[]);
+    }
+    grade_full_exam(&subject, &items)
+}
+
+#[tauri::command]
+fn open_workspace_folder() -> Result<(), String> {
+    launch_path_safely(&workspace_root())
+}
+
+fn collect_vault_recursive(root: &Path, dir: &Path, out: &mut Vec<VaultItem>) {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            let name = entry.file_name().to_string_lossy().to_lowercase();
+            if name == "mos-studio"
+                || name == "node_modules"
+                || name == "target"
+                || name == ".git"
+                || name == "english"
+            {
+                continue;
+            }
+            collect_vault_recursive(root, &path, out);
+        } else if path.is_file() {
+            let ext = path
+                .extension()
+                .and_then(|e| e.to_str())
+                .unwrap_or("")
+                .to_lowercase();
+            if !matches!(ext.as_str(), "pdf" | "rar" | "docx" | "xlsx" | "pptx") {
+                continue;
+            }
+            let rel = path
+                .strip_prefix(root)
+                .unwrap_or(&path)
+                .to_string_lossy()
+                .replace('\\', "/");
+            let rel_lower = rel.to_lowercase();
+
+            if ext == "pdf" && rel_lower.contains("english") {
+                continue;
+            }
+
+            let subject = if rel_lower.contains("word") {
+                "word"
+            } else if rel_lower.contains("excel") {
+                "excel"
+            } else if rel_lower.contains("powerpoint") || rel_lower.contains("pow") {
+                "powerpoint"
+            } else {
+                continue;
+            };
+
+            let category = if ext == "pdf" {
+                "theory_vi"
+            } else if rel_lower.contains("/clc/") {
+                "practice_clc"
+            } else if rel_lower.contains("nang cao") {
+                "practice_advanced"
+            } else {
+                "practice_standard"
+            };
+
+            let size_kb = fs::metadata(&path).map(|m| m.len() / 1024).unwrap_or(0);
+            let name = path
+                .file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or("file")
+                .to_string();
+
+            out.push(VaultItem {
+                id: rel,
+                subject: subject.to_string(),
+                category: category.to_string(),
+                name,
+                path: path.to_string_lossy().to_string(),
+                ext,
+                size_kb,
+            });
+        }
+    }
+}
+
+#[tauri::command]
+fn scan_local_vault(app: AppHandle, custom_root: Option<String>) -> VaultScanResult {
+    let root = custom_root
+        .and_then(|s| {
+            let trimmed = s.trim().to_string();
+            if trimmed.is_empty() {
+                None
+            } else {
+                let p = PathBuf::from(trimmed);
+                if p.is_dir() { Some(p) } else { None }
+            }
+        })
+        .or_else(|| detect_default_vault_dir(Some(&app)));
+
+    let Some(root_path) = root else {
+        return VaultScanResult {
+            root_dir: None,
+            items: Vec::new(),
+        };
+    };
+
+    let mut items = Vec::new();
+    collect_vault_recursive(&root_path, &root_path, &mut items);
+    items.sort_by(|a, b| a.subject.cmp(&b.subject).then(a.category.cmp(&b.category)).then(a.name.cmp(&b.name)));
+
+    VaultScanResult {
+        root_dir: Some(root_path.to_string_lossy().to_string()),
+        items,
+    }
+}
+
+#[tauri::command]
+fn open_local_file(file_path: String) -> Result<(), String> {
+    let path = PathBuf::from(&file_path);
+    let ext = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("")
+        .to_lowercase();
+    if !matches!(
+        ext.as_str(),
+        "pdf" | "docx" | "xlsx" | "pptx" | "doc" | "xls" | "ppt" | "thmx" | "jpg" | "png"
+    ) {
+        return Err("Định dạng tập tin không được phép mở trực tiếp.".to_string());
+    }
+    launch_path_safely(&path)
+}
+
+#[tauri::command]
+fn open_external_url(url: String) -> Result<(), String> {
+    let trimmed = url.trim();
+    if !(trimmed.starts_with("https://") || trimmed.starts_with("mailto:"))
+        || trimmed.contains('\0')
+        || trimmed.contains('\r')
+        || trimmed.contains('\n')
+    {
+        return Err("Đường dẫn không hợp lệ hoặc không được phép mở.".to_string());
+    }
+    #[cfg(target_os = "windows")]
+    {
+        use std::ffi::OsStr;
+        use windows_sys::Win32::UI::Shell::ShellExecuteW;
+        use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+
+        let op = to_wide_null(OsStr::new("open"));
+        let target = to_wide_null(OsStr::new(trimmed));
+        let res = unsafe {
+            ShellExecuteW(
+                std::ptr::null_mut(),
+                op.as_ptr(),
+                target.as_ptr(),
+                std::ptr::null(),
+                std::ptr::null(),
+                SW_SHOWNORMAL,
+            )
+        };
+        if (res as isize) <= 32 {
+            return Err(format!("Không thể mở liên kết (mã lỗi: {}).", res as isize));
+        }
+        Ok(())
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = trimmed;
+        Ok(())
+    }
+}
+
+fn extract_rar_pure_rust(src: &Path, dest_dir: &Path) -> Result<(), String> {
+    let file = fs::File::open(src).map_err(|e| format!("Không thể mở file .rar: {}", e))?;
+    let mut archive = unrar_rs::RarArchive::open(file)
+        .map_err(|e| format!("Không thể đọc cấu trúc file .rar: {}", e))?;
+    let total = archive.len();
+    for idx in 0..total {
+        let entry = archive
+            .by_index(idx)
+            .map_err(|e| format!("Lỗi đọc mục #{}: {}", idx, e))?;
+        entry
+            .unpack_in(dest_dir)
+            .map_err(|e| format!("Lỗi giải nén mục #{}: {}", idx, e))?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn extract_and_list_rar(rar_path: String) -> Result<Vec<ExtractedFile>, String> {
+    let src = PathBuf::from(&rar_path);
+    if !src.is_file() {
+        return Err("Không tìm thấy tập tin nén .rar.".to_string());
+    }
+    let stem = src
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or("archive")
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() || c == '_' || c == '-' { c } else { '_' })
+        .collect::<String>();
+
+    let dest_dir = app_data_root().join("vault_extracted").join(&stem);
+    fs::create_dir_all(&dest_dir).map_err(|e| e.to_string())?;
+
+    if let Err(rust_err) = extract_rar_pure_rust(&src, &dest_dir) {
+        // Silent fallback to WinRAR's UnRAR.exe only if pure-Rust decoder hits an unsupported edge case
+        if let Some(unrar) = find_unrar_binary() {
+            let mut cmd = Command::new(unrar);
+            cmd.args(["x", "-o+", "-y"])
+                .arg(&src)
+                .arg(format!("{}\\", dest_dir.display()));
+            #[cfg(target_os = "windows")]
+            cmd.creation_flags(CREATE_NO_WINDOW);
+
+            let output = cmd
+                .output()
+                .map_err(|e| format!("Giải nén .rar thất bại ({}; fallback UnRAR: {}).", rust_err, e))?;
+            if !output.status.success() {
+                return Err(format!("Giải nén .rar thất bại ({}). Kiểm tra lại file nén.", rust_err));
+            }
+        } else {
+            return Err(format!("Giải nén .rar thất bại ({}). Kiểm tra lại file nén.", rust_err));
+        }
+    }
+
+    let mut extracted = Vec::new();
+    fn walk_extracted(dir: &Path, out: &mut Vec<ExtractedFile>) {
+        if let Ok(entries) = fs::read_dir(dir) {
+            for e in entries.flatten() {
+                let p = e.path();
+                if p.is_dir() {
+                    walk_extracted(&p, out);
+                } else if p.is_file() {
+                    let ext = p
+                        .extension()
+                        .and_then(|x| x.to_str())
+                        .unwrap_or("")
+                        .to_lowercase();
+                    if matches!(ext.as_str(), "pdf" | "docx" | "xlsx" | "pptx" | "doc" | "xls" | "ppt") {
+                        out.push(ExtractedFile {
+                            name: p.file_name().and_then(|n| n.to_str()).unwrap_or("").to_string(),
+                            path: p.to_string_lossy().to_string(),
+                            ext,
+                        });
+                    }
+                }
+            }
+        }
+    }
+    walk_extracted(&dest_dir, &mut extracted);
+    extracted.sort_by(|a, b| a.name.cmp(&b.name));
+    Ok(extracted)
+}
+
+#[tauri::command]
+fn load_user_state() -> Result<Option<String>, String> {
+    let path = app_data_root().join("progress.json");
+    if !path.exists() {
+        return Ok(None);
+    }
+    let content = fs::read_to_string(&path).map_err(|e| e.to_string())?;
+    Ok(Some(content))
+}
+
+#[tauri::command]
+fn save_user_state(state_json: String) -> Result<(), String> {
+    let path = app_data_root().join("progress.json");
+    fs::write(&path, state_json).map_err(|e| e.to_string())
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .invoke_handler(tauri::generate_handler![
+            get_environment_info,
+            check_office_health,
+            set_exam_dock_mode,
+            snap_office_split,
+            prepare_and_open_project,
+            save_office_via_com,
+            close_office_session,
+            focus_excel_sheet,
+            get_project_working_path,
+            grade_single_task_file,
+            grade_project_file,
+            grade_full_mock_exam,
+            open_workspace_folder,
+            open_project_folder,
+            scan_local_vault,
+            open_local_file,
+            open_external_url,
+            extract_and_list_rar,
+            load_user_state,
+            save_user_state
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running MOS Studio");
+}
+
+#[cfg(test)]
+mod lib_tests {
+    use super::*;
+
+    #[test]
+    fn pure_rust_rar_extracts_real_tdtu_archive_if_present() {
+        let sample = PathBuf::from(r"D:\01_STUDY_TDTU\KHÁC\MOS\MOS\GIAO TRINH MOS 2016\MOS 3 POWERPOINT\BT_Powerpoint1.rar");
+        if !sample.is_file() {
+            return;
+        }
+        let tmp = std::env::temp_dir().join("mos_studio_rar_test_verify");
+        let _ = fs::remove_dir_all(&tmp);
+        fs::create_dir_all(&tmp).unwrap();
+        let res = extract_rar_pure_rust(&sample, &tmp);
+        assert!(res.is_ok(), "Pure-Rust RAR extraction failed: {:?}", res);
+        let count = fs::read_dir(&tmp).map(|it| it.count()).unwrap_or(0);
+        let _ = fs::remove_dir_all(&tmp);
+        assert!(count > 0, "Expected at least 1 extracted entry from TDTU .rar");
+    }
+
+    #[test]
+    fn windows_list_separator_is_non_empty() {
+        let sep = detect_windows_list_separator();
+        assert!(!sep.is_empty(), "List separator must not be empty");
+    }
+}

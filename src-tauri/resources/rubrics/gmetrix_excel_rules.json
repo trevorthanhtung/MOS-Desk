@@ -1,0 +1,1634 @@
+{
+  "excel_gm_01": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "excel_gm_01_t1",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "data_import",
+            "sheet": "Sheet1",
+            "min_rows": 18,
+            "min_cols": 6,
+            "expected_tokens": ["Life Vest", "Liquid Force"],
+            "desc": "MoreToys.csv imported into Sheet1 starting at A16"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_01_t2",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "sheet_tab_color",
+            "sheet": "Sheet1",
+            "color_family": "blue",
+            "desc": "Sheet1 tab color changed to Blue, Accent 2, Darker 25%"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_01_t3",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "cells_exact",
+            "sheet": "Boats",
+            "expected": {
+              "A6": 10,
+              "B6": "Centurion Elite V",
+              "C6": 695,
+              "D6": 3465,
+              "B13": "Yamaha Super Charged PWC"
+            },
+            "desc": "New Inventory data copied into Boats table starting at A6"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_01_t4",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "sheet_index",
+            "sheet": "Boats",
+            "index": 0,
+            "desc": "Boats worksheet moved to first position"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_01_t5",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "sheet_state",
+            "sheet": "New Inventory",
+            "state": "hidden",
+            "desc": "New Inventory worksheet is hidden"
+          }
+        ]
+      }
+    ]
+  },
+  "excel_gm_02": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "excel_gm_02_t1",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "excel_merged_range",
+            "sheet": "Tackle",
+            "exact_ref": "A1:E1",
+            "desc": "Cells A1:E1 merged on Tackle worksheet"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_02_t2",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "hyperlink",
+            "sheet": "Carriers and Coolers",
+            "cell": "C10",
+            "target_contains": "Tackle!A4",
+            "desc": "Hyperlink in C10 links to Tackle!A4"
+          },
+          {
+            "type": "hyperlink",
+            "sheet": "Carriers and Coolers",
+            "cell": "C11",
+            "target_contains": "Tackle!A4",
+            "desc": "Hyperlink in C11 links to Tackle!A4"
+          },
+          {
+            "type": "hyperlink",
+            "sheet": "Carriers and Coolers",
+            "cell": "C12",
+            "target_contains": "Tackle!A4",
+            "desc": "Hyperlink in C12 links to Tackle!A4"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_02_t3",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "conditional_formatting",
+            "sheet": "Carriers and Coolers",
+            "range": "D4:D19",
+            "rule_type": "iconSet",
+            "desc": "Icon Set conditional formatting applied to Inventory (D4:D19)"
+          },
+          {
+            "type": "zip_part_check",
+            "part": "xl/worksheets/sheet1.xml",
+            "contains_all": ["3Flags"],
+            "desc": "3 Flags icon set style applied"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_02_t4",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "chart",
+            "sheet": "Carriers and Coolers",
+            "cat_ref_contains": "C4:C19",
+            "series_ref_contains": "D4:D19",
+            "desc": "Chart data range expanded to include rows 4 through 19"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_02_t5",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "sibling_file_exists",
+            "rel_path": "Inventory Report.xlsx",
+            "desc": "Inventory Report.xlsx saved in GMetrixTemplates folder"
+          }
+        ]
+      }
+    ]
+  },
+  "excel_gm_03": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "excel_gm_03_t1",
+        "domainId": "E_D2",
+        "checks": [
+          {
+            "type": "excel_cell_contains",
+            "sheet": "Costs",
+            "cell": "A4",
+            "contains": "Blueberry Chocolate",
+            "desc": "Choco replaced with Chocolate in Costs!A4"
+          },
+          {
+            "type": "excel_cell_contains",
+            "sheet": "Costs",
+            "cell": "A29",
+            "contains": "Chocolate",
+            "desc": "Choco replaced with Chocolate in Costs!A29"
+          },
+          {
+            "type": "excel_cell_contains",
+            "sheet": "Profits",
+            "cell": "A11",
+            "contains": "Black Bean Chocolate",
+            "desc": "Choco replaced with Chocolate in Profits!A11"
+          },
+          {
+            "type": "excel_cell_contains",
+            "sheet": "Profits",
+            "cell": "A15",
+            "contains": "Chocolate Heaven Splurge",
+            "desc": "Choco replaced with Chocolate in Profits!A15"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_03_t2",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "excel_print_titles",
+            "sheet": "Costs",
+            "rows_contains": "1:3",
+            "desc": "Rows 1-3 set to repeat at top when printing Costs"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_03_t3",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "Profits",
+            "cell": "B28",
+            "must_contain": ["COUNTIF("],
+            "expected_value": 9,
+            "desc": "COUNTIF formula in Profits!B28 counts Sales > 250"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_03_t4",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "chart",
+            "sheet": "Profits",
+            "exact_series": 2,
+            "cat_ref_contains": "A4:A26",
+            "series_ref_contains": "E4:E26",
+            "desc": "Chart on Profits switched so Flavors are categories and Expense/Income are series"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_03_t5",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "chart",
+            "sheet": "Profits",
+            "legend_pos": "t",
+            "desc": "Chart legend positioned at Top on Profits"
+          }
+        ]
+      }
+    ]
+  },
+  "excel_gm_04": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "excel_gm_04_t1",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "sheet_exists",
+            "sheet": "Customers",
+            "desc": "Customers worksheet added to workbook"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_04_t2",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "excel_text_check",
+            "sheet": "Hardware",
+            "needle": "2356",
+            "exact_count": 1,
+            "desc": "Duplicate 2356 records removed from Wired Networks table"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_04_t3",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "excel_media_count",
+            "min_count": 1,
+            "desc": "NetworkTopology.png picture inserted into Hardware worksheet"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_04_t4",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "text_rotation",
+            "sheet": "Hardware",
+            "cells": ["C3"],
+            "rotation": 135,
+            "desc": "Wired Networks rotated to Angle Clockwise (135)"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_04_t5",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "sorted_check",
+            "sheet": "Hardware",
+            "start_row": 5,
+            "end_row": 13,
+            "keys": [["A", false]],
+            "desc": "Wired Networks table sorted by ProductID smallest to largest"
+          }
+        ]
+      }
+    ]
+  },
+  "excel_gm_05": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "excel_gm_05_t1",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "freeze_panes",
+            "sheet": "Q1 Sales",
+            "expected": "A4",
+            "desc": "Rows 1-3 frozen on Q1 Sales worksheet"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_05_t2",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "workbook_property",
+            "prop": "subject",
+            "expected": "Equipment Draft",
+            "desc": "Document Subject property set to Equipment Draft"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_05_t3",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "page_setup",
+            "sheet": "Q1 Sales",
+            "print_area": "A1:F17",
+            "desc": "Print area A1:F17 configured on Q1 Sales"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_05_t4",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "Q1 Sales",
+            "cell": "B19",
+            "must_contain": ["SUM("],
+            "expected_value": 247422,
+            "desc": "SUM formula in Q1 Sales!B19 totals Total column"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_05_t5",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "Q1 Sales",
+            "cell": "B4",
+            "must_contain_any": ["CONCAT", "D4"],
+            "expected_value": "Cross Country - Hardtail",
+            "desc": "Formula in Q1 Sales!B4 joins Description and Style with hyphen"
+          }
+        ]
+      }
+    ]
+  },
+  "excel_gm_06": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "excel_gm_06_t1",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "table_total_row",
+            "sheet": "Qtr 1",
+            "name": "Q1_Attendance",
+            "total_cell": "E15",
+            "subtotal_code": "109",
+            "expected_value": 8109,
+            "desc": "Total Row enabled on Q1_Attendance table on Qtr 1"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_06_t2",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "excel_sheet_formula_any",
+            "sheet": "Qtr 1",
+            "must_contain": ["MAX(", "B10"],
+            "min_count": 1,
+            "desc": "MAX formula inserted in Maximum row for January column"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_06_t3",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "chart",
+            "sheet": "Qtr 1",
+            "chart_type": "col",
+            "grouping": "clustered",
+            "is_3d": true,
+            "exact_series": 3,
+            "cat_ref_contains": "A10:A14",
+            "desc": "3-D Clustered Column chart created on Qtr 1 excluding Total"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_06_t4",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "xl/tables/",
+            "min_parts": 2,
+            "contains_all": ["A9:E14", "TableStyleMedium18"],
+            "min_occurrences": 2,
+            "desc": "Table A9:E14 created on Qtr 2 with Table Style Medium 18"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_06_t5",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "chart",
+            "sheet": "Qtr 2",
+            "chart_style_changed": true,
+            "desc": "Pie chart style changed on Qtr 2"
+          },
+          {
+            "type": "excel_chart_xml",
+            "sheet": "Qtr 2",
+            "contains_any": ["<c:style val=\"3\"", "<style val=\"3\""],
+            "desc": "Style 3 applied to pie chart on Qtr 2"
+          }
+        ]
+      }
+    ]
+  },
+  "excel_gm_07": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "excel_gm_07_t1",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "range_formula",
+            "sheet": "Employee Bonuses",
+            "cells": ["H5", "H6", "H7", "H8", "H9", "H10", "H11"],
+            "must_contain": ["SUM("],
+            "desc": "Total Compensation SUM formula copied to H5:H11"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_07_t2",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "Employee Bonuses",
+            "cell": "G4",
+            "must_contain_any": ["SUMIF(", "IF("],
+            "expected_value": 2886.6,
+            "tol": 0.1,
+            "desc": "Quarter Bonus formula in Employee Bonuses!G4"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_07_t3",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "excel_text_check",
+            "sheet": "Parts",
+            "not_contains": ["Allen"],
+            "desc": "Allen row removed from Parts worksheet"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_07_t4",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "xl/tables/table2.xml",
+            "contains_all": ["headerRowCount=\"0\""],
+            "desc": "Header Row disabled on Rates table"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_07_t5",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "sparkline",
+            "sheet": "Parts",
+            "spark_type": "line",
+            "location": "F4",
+            "desc": "Line sparkline inserted in Parts!F4 for Jan-Mar sales"
+          }
+        ]
+      }
+    ]
+  },
+  "excel_gm_08": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "excel_gm_08_t1",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "cells_exact",
+            "sheet": "New Releases",
+            "expected": {
+              "A17": null,
+              "C17": null,
+              "A18": null,
+              "C18": null,
+              "A19": null,
+              "C19": null
+            },
+            "desc": "Contents of NewestTitles range (A17:E19) deleted on New Releases"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_08_t2",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "excel_row_height",
+            "sheet": "New Releases",
+            "row": 2,
+            "height": 34.5,
+            "tol": 0.5,
+            "desc": "Row 2 height set to 34.5 on New Releases"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_08_t3",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "New Releases",
+            "cell": "I7",
+            "must_contain_any": ["AVERAGEIF(", "AVERAGEIFS("],
+            "expected_value": 6.5,
+            "desc": "AVERAGEIF formula in New Releases!I7 for YCube 720"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_08_t4",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "table_absent",
+            "sheet": "Pre-Orders",
+            "keep_cell": "A5",
+            "desc": "PreOrders table converted to normal range keeping formatting"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_08_t5",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "sheet_exists",
+            "sheet": "Specials",
+            "desc": "Specials worksheet added"
+          },
+          {
+            "type": "sheet_tab_color",
+            "sheet": "Specials",
+            "color_family": "blue",
+            "desc": "Specials tab color set to Blue"
+          }
+        ]
+      }
+    ]
+  },
+  "excel_gm_09": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "excel_gm_09_t1",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "data_import",
+            "sheet": "Home-Made Pet Food",
+            "min_rows": 10,
+            "min_cols": 5,
+            "expected_tokens": ["Vegetarian Dog Food", "Vegetarian Rabbit Food", "Dog Food w/ Pork"],
+            "desc": "New Flavors.txt imported at A9 on Home-Made Pet Food"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_09_t2",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "no_hyperlink",
+            "sheet": "Feed Inventory",
+            "cell": "C33",
+            "keep_text": true,
+            "desc": "Hyperlink removed from Feed Inventory!C33 keeping text"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_09_t3",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "sheet_state",
+            "sheet": "Fencing",
+            "state": "visible",
+            "desc": "Fencing worksheet unhidden"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_09_t4",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "prefix": "xl/tables/",
+            "min_parts": 1,
+            "contains_all": ["A3:E11"],
+            "desc": "Table created from A3:E11 on Home-Made Pet Food"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_09_t5",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "xl/drawings/drawing1.xml",
+            "not_contains": ["<xdr:col>13</xdr:col>"],
+            "contains_any": ["<xdr:col>14</xdr:col>", "<xdr:col>15</xdr:col>"],
+            "desc": "Total Inventory chart resized to cover H3:O19"
+          }
+        ]
+      }
+    ]
+  },
+  "excel_gm_10": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "excel_gm_10_t1",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "sheet_view",
+            "sheet": "Costs",
+            "view": "pageLayout",
+            "desc": "Costs worksheet displayed in Page Layout view"
+          },
+          {
+            "type": "excel_row_breaks",
+            "sheet": "Costs",
+            "min_count": 1,
+            "at_id": 20,
+            "desc": "Horizontal page break inserted between row 20 and row 21 on Costs"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_10_t2",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "excel_cell_contains",
+            "sheet": "Costs",
+            "cell": "A4",
+            "contains": "Chocolate Splurge",
+            "desc": "Purge replaced with Splurge in Costs!A4"
+          },
+          {
+            "type": "excel_cell_contains",
+            "sheet": "Costs",
+            "cell": "A5",
+            "contains": "Nutty Splurge",
+            "desc": "Purge replaced with Splurge in Costs!A5"
+          },
+          {
+            "type": "excel_cell_contains",
+            "sheet": "Costs",
+            "cell": "A15",
+            "contains": "Chocolate Heaven Splurge",
+            "desc": "Purge replaced with Splurge in Costs!A15"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_10_t3",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "Profits",
+            "cell": "A29",
+            "must_contain": ["AVERAGE("],
+            "expected_value": 1.73,
+            "tol": 0.05,
+            "desc": "AVERAGE formula in Profits!A29 for Cost column"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_10_t4",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "chart",
+            "sheet": "Profits",
+            "min_series": 3,
+            "series_ref_contains": "G4:G26",
+            "desc": "Total Profit data included in chart on Profits"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_10_t5",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "table",
+            "sheet": "Costs",
+            "name": "Costs",
+            "ref_start": "A3",
+            "desc": "Table1 renamed to Costs"
+          }
+        ]
+      }
+    ]
+  },
+  "excel_gm_11": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "excel_gm_11_t1",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "sheet_exists",
+            "sheet": "Customers",
+            "desc": "Worksheet renamed to Customers"
+          },
+          {
+            "type": "sheet_absent",
+            "sheet": "Renters",
+            "desc": "Old Renters sheet name removed"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_11_t2",
+        "domainId": "E_D2",
+        "checks": [
+          {
+            "type": "workbook_property",
+            "prop": "title",
+            "expected": "New Rates",
+            "desc": "Document Title property set to New Rates"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_11_t3",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "page_setup",
+            "sheet": "Computer Rooms",
+            "print_area": "A1:F10",
+            "desc": "Print area A1:F10 set on Computer Rooms"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_11_t4",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "sibling_file_exists",
+            "rel_path": "Rent Prices.htm",
+            "desc": "Computer Rooms saved as Rent Prices.htm in GMetrixTemplates"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_11_t5",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "cell_wrap_and_style",
+            "sheet": "Computer Rooms",
+            "cells": ["A4", "B4", "C4", "D4", "E4", "F4"],
+            "wrap_text": true,
+            "desc": "Wrap Text enabled on table header row 4 of Computer Rooms"
+          }
+        ]
+      }
+    ]
+  },
+  "excel_gm_12": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "excel_gm_12_t1",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "excel_row_col_count",
+            "sheet": "Sold",
+            "col_a_empty": true,
+            "desc": "New blank column inserted before column A on Sold"
+          },
+          {
+            "type": "excel_cell_contains",
+            "sheet": "Sold",
+            "cell": "B3",
+            "contains": "Item Type",
+            "desc": "Item Type shifted to B3 on Sold"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_12_t2",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "hidden_rows_cols",
+            "sheet": "Sold",
+            "hidden_rows": [14, 15, 16, 17],
+            "desc": "Rows 14 through 17 hidden on Sold worksheet"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_12_t3",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "excel_sheet_formula_any",
+            "sheet": "Vehicles",
+            "must_contain": ["SUBTOTAL("],
+            "min_count": 3,
+            "desc": "Subtotals added to Price column for each Type on Vehicles"
+          },
+          {
+            "type": "excel_row_breaks",
+            "sheet": "Vehicles",
+            "min_count": 2,
+            "desc": "Page breaks inserted between vehicle type groups"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_12_t4",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "table_style",
+            "sheet": "Sold",
+            "name": "Table1",
+            "banded_rows": true,
+            "desc": "Banded Rows enabled on Sold Table1"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_12_t5",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "Vehicles",
+            "cell": "B4",
+            "must_contain": ["LEFT("],
+            "expected_value": "Se",
+            "desc": "LEFT formula in Vehicles!B4 extracts first 2 letters of Style"
+          }
+        ]
+      }
+    ]
+  },
+  "excel_gm_13": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "excel_gm_13_t1",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "sheet_exists",
+            "sheet": "Qtr 2 (2)",
+            "desc": "Copy of Qtr 2 worksheet created"
+          },
+          {
+            "type": "sheet_index",
+            "sheet": "Qtr 2 (2)",
+            "index": -1,
+            "desc": "Qtr 2 (2) placed to the right of Qtr 2"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_13_t2",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "sheet_view",
+            "sheet": "Qtr 2",
+            "show_formulas": true,
+            "desc": "Formulas displayed on Qtr 2 worksheet"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_13_t3",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "number_format",
+            "sheet": "Qtr 1",
+            "cells": ["B10", "C10", "D10", "E10"],
+            "kind": "accounting_2",
+            "desc": "US Dollar Accounting format (2 decimals) applied to B:E on Qtr 1"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_13_t4",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "chart",
+            "sheet": "Qtr 1",
+            "min_series": 5,
+            "cat_ref_contains": "B9:E9",
+            "desc": "Q1 Taco Revenue chart switched so months are on x-axis"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_13_t5",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "chartsheet_exists",
+            "name": "Qtr 2 Chart",
+            "desc": "Pie chart moved to chart sheet named Qtr 2 Chart"
+          },
+          {
+            "type": "no_charts",
+            "sheet": "Qtr 2",
+            "desc": "No embedded chart remains on Qtr 2 worksheet"
+          }
+        ]
+      }
+    ]
+  },
+  "excel_gm_14": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "excel_gm_14_t1",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "sparkline",
+            "sheet": "Average Call Time",
+            "spark_type": "line",
+            "location": "G4:G16",
+            "desc": "Sparkline copied into Trend column G4:G16 on Average Call Time"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_14_t2",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "table_total_row",
+            "sheet": "Employee Hours",
+            "name": "Table1",
+            "total_cell": "J17",
+            "subtotal_code": "109",
+            "expected_value": 474.5,
+            "desc": "Total Row enabled on Employee Hours Table1"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_14_t3",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "Employee Hours",
+            "cell": "H4",
+            "must_contain": ["IF("],
+            "expected_value": "No",
+            "desc": "IF formula in Employee Hours!H4 displays Yes if J4>40 else No"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_14_t4",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "Employee Hours",
+            "cell": "I4",
+            "must_contain": ["PROPER("],
+            "expected_value": "Emilio",
+            "desc": "PROPER formula in Employee Hours!I4 capitalizes name from A4"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_14_t5",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "chart",
+            "sheet": "Average Call Time",
+            "chart_type": "col",
+            "grouping": "clustered",
+            "is_3d": true,
+            "exact_series": 1,
+            "series_ref_contains": "F4:F16",
+            "desc": "3-D Clustered Column chart created for Friday call times"
+          }
+        ]
+      }
+    ]
+  },
+  "excel_gm_15": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "excel_gm_15_t1",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "chart",
+            "sheet": "Registration Revenues",
+            "chart_type": "area",
+            "grouping": "stacked",
+            "exact_series": 3,
+            "cat_ref_contains": "A3:A14",
+            "desc": "Stacked Area chart created for Football, Baseball, Basketball"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_15_t2",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "chart_anywhere",
+            "preferred_sheets": ["Charts", "Registration Revenues"],
+            "chart_type": "pie",
+            "title": "New Sports",
+            "desc": "Pie chart titled New Sports"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_15_t3",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "chart",
+            "sheet": "Charts",
+            "chart_type": "pie",
+            "series_ref_contains": "E15:G15",
+            "desc": "New Sports pie chart moved to Charts worksheet"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_15_t4",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "chart_anywhere",
+            "preferred_sheets": ["Charts", "Registration Revenues"],
+            "chart_type": "pie",
+            "series_ref_contains": "E15:G15",
+            "alt_text": "New Sports",
+            "desc": "Alt Text New Sports added to Soccer/Tennis/Volleyball pie chart"
+          }
+        ]
+      }
+    ]
+  },
+  "excel_gm_16": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "excel_gm_16_t1",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "row_count_nonempty",
+            "sheet": "Food Inventory",
+            "col": "A",
+            "start_row": 2,
+            "expected_count": 52,
+            "desc": "4 duplicate records removed from Food Inventory (52 remain)"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_16_t2",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "Food Inventory",
+            "cell": "G1",
+            "must_contain_any": ["COUNTA(", "COUNT("],
+            "expected_value": 52,
+            "desc": "COUNTA formula in Food Inventory!G1 counts Food Items"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_16_t3",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "Revenue",
+            "cell": "J10",
+            "must_contain": ["AVERAGE("],
+            "expected_value": 2806.4,
+            "tol": 0.1,
+            "desc": "AVERAGE formula in Revenue!J10 calculates average January revenue"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_16_t4",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "excel_media_count",
+            "min_count": 1,
+            "desc": "food_truck.png image inserted into Revenue worksheet"
+          }
+        ]
+      }
+    ]
+  },
+  "excel_gm_17": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "excel_gm_17_t1",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "properties_cleared",
+            "props": ["creator"],
+            "desc": "Hidden properties and personal information removed"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_17_t2",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "cell_wrap_and_style",
+            "sheet": "Grain Production",
+            "cells": ["A1"],
+            "style_contains": "Title",
+            "desc": "Title cell style applied to Grain Production!A1"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_17_t3",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "table_style",
+            "sheet": "Grain Production",
+            "name": "Table2",
+            "banded_rows": false,
+            "desc": "Banded Rows disabled on Grain Production Table2"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_17_t4",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "sorted_check",
+            "sheet": "Grain Production",
+            "start_row": 4,
+            "end_row": 31,
+            "keys": [["A", false]],
+            "desc": "Countries sorted alphabetically A to Z on Grain Production"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_17_t5",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "Grain Production",
+            "cell": "E4",
+            "must_contain_any": ["SUMIF(", "SUMIFS("],
+            "expected_value": 30270882,
+            "desc": "SUMIF formula in E4 calculates total Barley production"
+          }
+        ]
+      }
+    ]
+  },
+  "excel_gm_18": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "excel_gm_18_t1",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "hidden_rows_cols",
+            "sheet": "Sales Commissions",
+            "hidden_cols": ["B"],
+            "desc": "Target Sales column B hidden on Sales Commissions"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_18_t2",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "page_setup",
+            "sheet": "Sales Commissions",
+            "fit_to_page": true,
+            "fit_width": 1,
+            "fit_height": 1,
+            "desc": "Sales Commissions configured to Fit Sheet on One Page"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_18_t3",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "excel_cell_contains",
+            "sheet": "Sales Commissions",
+            "cell": "A13",
+            "is_empty": true,
+            "desc": "Cell A13 (Projected Sales) deleted"
+          },
+          {
+            "type": "excel_text_check",
+            "sheet": "Sales Commissions",
+            "not_contains": ["Projected Sales"],
+            "desc": "Projected Sales text removed from Sales Commissions"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_18_t4",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "conditional_formatting",
+            "sheet": "Sales Commissions",
+            "range": "F4:F10",
+            "rule_type": "dataBar",
+            "desc": "Data Bars conditional formatting applied to Total Sales (F4:F10)"
+          },
+          {
+            "type": "zip_part_check",
+            "part": "xl/worksheets/sheet1.xml",
+            "not_contains": ["gradient=\"0\""],
+            "desc": "Gradient Fill Data Bars used (not Solid Fill)"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_18_t5",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "range_formula",
+            "sheet": "Sales Commissions",
+            "cells": ["G4", "G5", "G6", "G7", "G8", "G9", "G10"],
+            "must_contain": ["J"],
+            "expected_values": [4599.0, 5248.8, 8100.0, 9239.1, 9626.4, 10128.0, 9201.3],
+            "desc": "Commission formulas in G4:G10 reference Total Sales and J3 rate"
+          }
+        ]
+      }
+    ]
+  },
+  "excel_gm_19": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "excel_gm_19_t1",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "page_setup",
+            "sheet": "Summary",
+            "margin_top": 0.75,
+            "margin_bottom": 0.75,
+            "margin_left": 0.75,
+            "margin_right": 0.75,
+            "margin_tol": 0.03,
+            "center_horizontal": true,
+            "desc": "Summary margins set to 0.75 in and centered horizontally"
+          },
+          {
+            "type": "zip_part_check",
+            "part": "xl/worksheets/sheet1.xml",
+            "contains_all": ["header=\"0.5\"", "footer=\"0.5\""],
+            "desc": "Summary header and footer margins set to 0.5 in"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_19_t2",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "sheet_state",
+            "sheet": "Rental Revenue",
+            "state": "hidden",
+            "desc": "Rental Revenue worksheet is hidden"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_19_t3",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "sibling_file_exists",
+            "rel_path": "Summary.pdf",
+            "desc": "Summary worksheet exported as Summary.pdf in GMetrixTemplates"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_19_t4",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "xl/worksheets/sheet1.xml",
+            "contains_all": ["outlineLevel=\"1\""],
+            "desc": "Rows and columns outlined on Summary worksheet"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_19_t5",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "sorted_check",
+            "sheet": "Farmers Market",
+            "start_row": 3,
+            "end_row": 86,
+            "keys": [["B", false], ["C", false]],
+            "desc": "Farmers Market sorted A-Z by Location then Product"
+          },
+          {
+            "type": "cells_exact",
+            "sheet": "Farmers Market",
+            "expected": {
+              "B3": "Downtown",
+              "C3": "Breads & Pasteries",
+              "D3": "Spring",
+              "D4": "Summer",
+              "D5": "Fall",
+              "B86": "Westlake",
+              "C86": "Vegetables",
+              "D86": "Fall"
+            },
+            "desc": "Farmers Market Season sorted Spring, Summer, Fall"
+          }
+        ]
+      }
+    ]
+  },
+  "excel_gm_20": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "excel_gm_20_t1",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "cells_exact",
+            "sheet": "Fundraiser",
+            "expected": {
+              "A4": "Alan",
+              "B4": "Buresh",
+              "L4": "Ridge Riders"
+            },
+            "desc": "Row 4 deleted from first table only on Fundraiser"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_20_t2",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "sheet_view",
+            "sheet": "Cookie Sales",
+            "show_formulas": true,
+            "desc": "Formulas displayed on Cookie Sales worksheet"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_20_t3",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "excel_print_titles",
+            "sheet": "Fundraiser",
+            "rows_contains": "1:3",
+            "desc": "Rows 1-3 set to repeat on every printed page of Fundraiser"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_20_t4",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "cell_format_match",
+            "sheet": "Cookie Sales",
+            "source_cell": "A1",
+            "target_cells": ["A2", "B2"],
+            "desc": "Cookie Sales!A2:B2 formatted with Orange Accent 2 fill, White font, and Bold"
+          },
+          {
+            "type": "zip_part_check",
+            "part": "xl/worksheets/sheet2.xml",
+            "not_contains": ["s=\"23\"", "s=\"24\""],
+            "desc": "Starter 20% Accent 2 style replaced on Cookie Sales!A2:B2"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_20_t5",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "xl/tables/table1.xml",
+            "contains_all": ["colorFilter"],
+            "desc": "Table filtered by color for Blazing Broncs club members"
+          }
+        ]
+      }
+    ]
+  },
+  "excel_gm_21": {
+    "subject": "excel",
+    "tasks": [
+      {
+        "taskId": "excel_gm_21_t1",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "sheet_tab_color",
+            "sheet": "Q1 Sales",
+            "color_family": "green",
+            "desc": "Q1 Sales worksheet tab color set to Green"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_21_t2",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "sheet_exists",
+            "sheet": "Suppliers",
+            "desc": "Sheet2 renamed to Suppliers"
+          },
+          {
+            "type": "sheet_absent",
+            "sheet": "Sheet2",
+            "desc": "Old Sheet2 name removed"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_21_t3",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "zip_part_check",
+            "part": "xl/worksheets/sheet1.xml",
+            "contains_all": ["oddHeader", "&amp;P", "&amp;N"],
+            "desc": "Page 1 of ? header inserted on Q1 Sales worksheet"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_21_t4",
+        "domainId": "E_D1",
+        "checks": [
+          {
+            "type": "cells_exact",
+            "sheet": "Seedling Sales",
+            "expected": {
+              "A8": "Tree Description",
+              "B8": "Douglas Fir",
+              "F8": "White Fir",
+              "A10": "January",
+              "B10": 5000,
+              "A12": "March",
+              "F12": 1200
+            },
+            "desc": "Q1 Sales!A8:E13 transposed into Seedling Sales starting at A8"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_21_t5",
+        "domainId": "E_D3",
+        "checks": [
+          {
+            "type": "table_absent",
+            "sheet": "Small Tree Sales",
+            "keep_cell": "A8",
+            "desc": "Table converted to range on Small Tree Sales keeping formatting"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_21_t6",
+        "domainId": "E_D4",
+        "checks": [
+          {
+            "type": "cell_formula",
+            "sheet": "Small Tree Sales",
+            "cell": "F20",
+            "must_contain": ["MIN("],
+            "expected_value": 550,
+            "desc": "MIN formula in Small Tree Sales!F20 returns smallest Total"
+          }
+        ]
+      },
+      {
+        "taskId": "excel_gm_21_t7",
+        "domainId": "E_D5",
+        "checks": [
+          {
+            "type": "chart",
+            "sheet": "Seedling Sales Chart",
+            "chart_type": "col",
+            "grouping": "clustered",
+            "is_3d": false,
+            "exact_series": 3,
+            "cat_ref_contains": "C8:E8",
+            "desc": "Clustered Column chart for seedling sales placed on Seedling Sales Chart"
+          }
+        ]
+      }
+    ]
+  }
+}

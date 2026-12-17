@@ -1,0 +1,867 @@
+{
+  "word_gm_01": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_01_t1",
+        "domainId": "W_D4",
+        "checks": [
+          {
+            "type": "word_hyperlink",
+            "anchor_contains": "oud",
+            "desc": "Hyperlink text 'oud' to Bookmark 'Oud'"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_01_t2",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_table_count",
+            "exact": 0,
+            "desc": "Convert table on page 2 to text separated by tabs"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_01_t3",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "word_section_break",
+            "break_type": "continuous",
+            "min_count": 5,
+            "desc": "Insert Continuous Section Break at bottom of page 1"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_01_t4",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_picture_bullet",
+            "desc": "Replace list bullets with picture bullet (Guitar.png)"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_01_t5",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_picture_style",
+            "border_min_w": 12700,
+            "desc": "Apply Simple Frame, Black style to Solid Body Electric Guitar graphic"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_02": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_02_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_textbox_contains",
+            "needle": "Note: All 50 U.S. states",
+            "desc": "Move 'Note: All 50 U.S. states' paragraph into the bottom text box"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_02_t2",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "word_margins",
+            "top": 1440,
+            "bottom": 1440,
+            "left": 1728,
+            "right": 1728,
+            "tol": 40,
+            "desc": "Set margins: Top/Bottom 1.0 in (1440 twips), Left/Right 1.2 in (1728 twips)"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_02_t3",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_style_set",
+            "theme_font_or_style_contains": "Basic",
+            "desc": "Apply Basic (Elegant) Style Set to the document"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_02_t4",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_page_border",
+            "val": "single",
+            "sz": 12,
+            "desc": "Apply 1 1/2 pt solid Box page border"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_02_t5",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_media_count",
+            "min_count": 1,
+            "desc": "Insert Smartphone.jpg between heading and first paragraph"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_03": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_03_t1",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_table_sorted",
+            "table_index": 0,
+            "col_index": 0,
+            "start_row": 1,
+            "descending": false,
+            "desc": "Sort Specialty Cakes table alphabetically A-Z"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_03_t2",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_list_present",
+            "min_count": 1,
+            "desc": "Convert Key Clients paragraphs into a bulleted list"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_03_t3",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_textbox_contains",
+            "needle": "Medford, Oregon",
+            "desc": "Insert Austin Quote textbox and move quote inside"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_03_t4",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_xml_contains",
+            "part": "word/document.xml",
+            "needles": ["artisticPaintBrush", "artisticEffect"],
+            "any_match": true,
+            "desc": "Apply Paint Brush Artistic Effect to bakery graphic"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_03_t5",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_media_count",
+            "min_count": 2,
+            "desc": "Insert Cupcake icon inside text box on last page"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_04": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_04_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_text_italic",
+            "needle": "Tabernacle Choir",
+            "desc": "Apply italics to 'Tabernacle Choir'"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_04_t2",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_toc_present",
+            "desc": "Insert custom Formal Table of Contents below TABLE OF CONTENTS"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_04_t3",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_table_count",
+            "min_count": 1,
+            "style_contains": "GridTable5Dark",
+            "desc": "Convert text to 5-column table with Grid Table 5 Dark - Accent 1 style"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_04_t4",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_square_bullet",
+            "desc": "Change last sidebar list bullets to solid square"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_04_t5",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_comment_resolved",
+            "desc": "Resolve the comment on page 3"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_05": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_05_t1",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_diagram_contains",
+            "needles": ["Attach Shoes"],
+            "desc": "Add text 'Attach Shoes' to third SmartArt shape"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_05_t2",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_columns_for_text",
+            "min_cols": 2,
+            "text_near": "Step 1",
+            "desc": "Format Step 1..4 paragraphs into two columns"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_05_t3",
+        "domainId": "W_D4",
+        "checks": [
+          {
+            "type": "word_endnote",
+            "contains_text": "https://en.wikipedia.org/wiki/Hoof_boot",
+            "num_fmt": "chicago",
+            "desc": "Configure Chicago endnote format starting at 2 and insert Hoof_boot endnote"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_05_t4",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_diagram_style",
+            "contains": "SubtleEffect",
+            "desc": "Apply Subtle Effect SmartArt style on page 2"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_05_t5",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_diagram_contains",
+            "needles": ["Finish Edges"],
+            "desc": "Add fourth diagram shape and enter 'Finish Edges'"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_06": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_06_t1",
+        "domainId": "W_D3",
+        "checks": [
+          {
+            "type": "word_table_autofit_contents",
+            "desc": "Set table size to AutoFit Contents"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_06_t2",
+        "domainId": "W_D1",
+        "checks": [
+          {
+            "type": "word_no_headers_footers",
+            "desc": "Remove Headers, Footers, and Watermarks using Document Inspector"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_06_t3",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_comment_contains",
+            "min_comments": 2,
+            "needle": "yes",
+            "desc": "Reply 'Yes' to the existing comment"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_06_t4",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_para_style",
+            "text_contains": "Fishing All Year",
+            "style_id": "Heading1",
+            "desc": "Apply Heading 1 style to 'Fishing All Year'"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_06_t5",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_show_marks",
+            "desc": "Enable display of paragraph marks / formatting symbols"
+          }
+        ]
+      }
+    ]
+  },
+  "word_gm_07": {
+    "subject": "word",
+    "tasks": [
+      {
+        "taskId": "word_gm_07_t1",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_core_prop",
+            "prop": "contentStatus",
+            "expected": "Draft",
+            "desc": "Set document Status property to 'Draft'"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_07_t2",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_text_contains",
+            "needle": "HyOctane™",
+            "alt_needle": "HyOctane\u2122",
+            "desc": "Insert Trademark (™) symbol after 'HyOctane'"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_07_t3",
+        "domainId": "W_D2",
+        "checks": [
+          {
+            "type": "word_small_caps",
+            "needles": ["Triticale", "Planting Dates", "Harvesting for Feed", "Grazing Tips"],
+            "desc": "Apply Small Caps effect to the four headings"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_07_t4",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_track_changes_locked",
+            "desc": "Enable Track Changes and lock tracking with password"
+          }
+        ]
+      },
+      {
+        "taskId": "word_gm_07_t5",
+        "domainId": "W_D5",
+        "checks": [
+          {
+            "type": "word_comment_contains",
+            "min_comments": 1,
+            "needle": "Should we explain awns?",
+            "desc": "Add comment 'Should we explain awns?' to '...Awn less'"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_01": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_01_t1",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "ppt_theme_color",
+            "name": "Blue",
+            "desc": "Set Slide Master theme colors to Blue"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_01_t2",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "ppt_picture_bullet",
+            "slide": 2,
+            "desc": "Apply TomoLogo.png picture bullets to slide 2 list"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_01_t3",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_slide_count",
+            "min_count": 6,
+            "slide": 3,
+            "contains": "Board of Directors",
+            "desc": "Reuse 'Board of Directors' slide as Slide 3"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_01_t4",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_has_video",
+            "desc": "Insert FusionTomo.mp4 video on FusionTomo slide"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_01_t5",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "ppt_properties_cleared",
+            "props": ["creator"],
+            "desc": "Remove Document Properties and Personal Information only"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_02": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_02_t1",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "ppt_rehearse_timings",
+            "min_slides_with_adv": 5,
+            "desc": "Save rehearsed slide timings (>= 1 sec per slide)"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_02_t2",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_video_auto_rewind",
+            "slide": 3,
+            "desc": "Configure slide 3 video to Start Automatically and Rewind after Playing"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_02_t3",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_chart_style_changed",
+            "initial_ids": [233, 215],
+            "expected_id": 9,
+            "desc": "Apply Style 9 to IEEE Wireless Network Standards chart"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_02_t4",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_table_style_changed",
+            "slide": 5,
+            "forbidden_guid": "{BDBED569-4797-4DF1-A0F4-6AAB3CD982D8}",
+            "desc": "Apply Medium Style 4 - Accent 6 to table on slide 5"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_02_t5",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_smartart_color",
+            "slide": 6,
+            "contains": "accent6_1",
+            "desc": "Change slide 6 SmartArt colors to Colored Fill - Accent 6"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_03": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_03_t1",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_slide_title_count",
+            "title_contains": "Most Popular",
+            "min_matches": 2,
+            "desc": "Duplicate 'Most Popular' slide"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_03_t2",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_no_hidden_slides",
+            "desc": "Unhide 'Other Activities' slide"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_03_t3",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "ppt_handout_date",
+            "desc": "Enable Date in upper-right corner of Handout Master"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_03_t4",
+        "domainId": "P_D2",
+        "checks": [
+          {
+            "type": "ppt_slide_contains_at",
+            "slide": 3,
+            "needle": "Adventurous Trails",
+            "desc": "Move 'Adventurous Trails!' slide to Slide 3"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_03_t5",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "ppt_print_handouts_3",
+            "desc": "Set print layout to 3 slides per page handouts"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_04": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_04_t1",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "ppt_oval_shape",
+            "slide": 1,
+            "min_count": 1,
+            "desc": "Insert Oval on Slide 1 (2\" x 3.5\", Purple Accent 6) behind biker"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_04_t2",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_3d_rotation_changed",
+            "slide": 4,
+            "forbidden_ax": "103931",
+            "desc": "Set 3D model view on Slide 4 to Above Front Left"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_04_t3",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_table_dims",
+            "slide": 3,
+            "cols": 3,
+            "rows": 6,
+            "desc": "Create 3 columns x 6 rows table on Slide 3"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_04_t4",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "ppt_custom_show",
+            "name": "Discounted Bikes",
+            "min_slides": 4,
+            "desc": "Create Custom Slide Show 'Discounted Bikes' with slides 1, 2, 4, 6"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_04_t5",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "ppt_show_flags_disabled",
+            "desc": "Disable narrations, timings, and media controls in Slide Show setup"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_05": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_05_t1",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "ppt_core_prop",
+            "prop": "subject",
+            "expected": "Summer Success",
+            "desc": "Set Subject property to 'Summer Success'"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_05_t2",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "ppt_equalize_char_height",
+            "slide": 2,
+            "needles": ["10%", "12%", "60%"],
+            "desc": "Format 10%, 12%, 60% on Slide 2 with Yellow color and Equalize Character Height"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_05_t3",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "ppt_xml_contains",
+            "slide": 2,
+            "needle": "innerShdw",
+            "desc": "Apply Inside: Bottom Right shadow effect to sun shape on Slide 2"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_05_t4",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "ppt_xml_contains",
+            "slide": 5,
+            "needle": "prstGeom prst=\"ellipse\"",
+            "alt_needle": "prst=\"ellipse\"",
+            "desc": "Crop picture on Slide 5 to an Oval shape"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_05_t5",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_has_smartart",
+            "min_diagrams": 1,
+            "desc": "Convert last slide list to Basic Process SmartArt"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_06": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_06_t1",
+        "domainId": "P_D3",
+        "checks": [
+          {
+            "type": "ppt_guides_visible",
+            "desc": "Display alignment guides in presentation view"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_06_t2",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_chart_bar_dir",
+            "bar_dir": "bar",
+            "grouping": "clustered",
+            "desc": "Change Slide 3 chart to Clustered Bar"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_06_t3",
+        "domainId": "P_D4",
+        "checks": [
+          {
+            "type": "ppt_smartart_order",
+            "ordered": ["Quality Ingredients", "Exciting Flavors", "Amazing Ice Cream"],
+            "desc": "Reorder SmartArt shapes: Quality Ingredients -> Exciting Flavors -> Amazing Ice Cream"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_06_t4",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "ppt_all_transition_dur",
+            "dur": "1500",
+            "desc": "Set transition duration to 1.50 seconds for all slides"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_06_t5",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "ppt_embed_fonts",
+            "desc": "Enable Embed fonts in the file (used characters)"
+          }
+        ]
+      }
+    ]
+  },
+  "ppt_gm_07": {
+    "subject": "powerpoint",
+    "tasks": [
+      {
+        "taskId": "ppt_gm_07_t1",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "ppt_transition_all",
+            "transition_needle": "ripple",
+            "desc": "Apply Ripple transition to all slides"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_07_t2",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "ppt_anim_direction",
+            "slide": 2,
+            "filter": "right",
+            "desc": "Configure Slide 2 list animations to enter From Bottom-Right"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_07_t3",
+        "domainId": "P_D1",
+        "checks": [
+          {
+            "type": "ppt_comment_contains",
+            "needle": "Update the fee to $90",
+            "desc": "Add comment 'Update the fee to $90' on Slide 3"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_07_t4",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "ppt_anim_after_prev_and_order",
+            "slide": 5,
+            "check_kind": "order_check",
+            "desc": "Reorder Slide 5 animations to Theory, Skills, Ocean Dive"
+          }
+        ]
+      },
+      {
+        "taskId": "ppt_gm_07_t5",
+        "domainId": "P_D5",
+        "checks": [
+          {
+            "type": "ppt_anim_after_prev_and_order",
+            "slide": 5,
+            "check_kind": "turntable_after_prev",
+            "desc": "Add Turntable 3D animation on Slide 5 starting After Previous"
+          }
+        ]
+      }
+    ]
+  }
+}
