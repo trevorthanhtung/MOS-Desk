@@ -7,9 +7,12 @@ export interface RibbonQuestion {
   promptVi: string;
   promptEn: string;
   options: string[];
+  optionsByVersion?: Partial<Record<MosVersion, string[]>>;
   correctIndex: number;
   explanationVi: string;
   explanationEn: string;
+  explanationViByVersion?: Partial<Record<MosVersion, string>>;
+  explanationEnByVersion?: Partial<Record<MosVersion, string>>;
 }
 
 export interface FormulaCard {
@@ -28,12 +31,34 @@ export interface FormulaCard {
 export interface FlashcardItem {
   id: string;
   subject: MosSubject;
+  versions?: MosVersion[];
   termEn: string;
   meaningVi: string;
   meaningEn: string;
   ribbonHint: string;
+  ribbonHintByVersion?: Partial<Record<MosVersion, string>>;
   examTipVi: string;
   examTipEn: string;
+}
+
+export function getRibbonQuestionForVersion(q: RibbonQuestion, version: MosVersion) {
+  return {
+    options: q.optionsByVersion?.[version] ?? q.options,
+    explanationVi: q.explanationViByVersion?.[version] ?? q.explanationVi,
+    explanationEn: q.explanationEnByVersion?.[version] ?? q.explanationEn,
+  };
+}
+
+export function getFlashcardRibbonHint(card: FlashcardItem, version: MosVersion): string {
+  return card.ribbonHintByVersion?.[version] ?? card.ribbonHint;
+}
+
+export function matchesMosVersion(
+  versions: MosVersion[] | undefined,
+  active: MosVersion
+): boolean {
+  if (!versions || versions.length === 0) return true;
+  return versions.includes(active);
 }
 
 export const RIBBON_QUESTIONS: RibbonQuestion[] = [
@@ -97,9 +122,31 @@ export const RIBBON_QUESTIONS: RibbonQuestion[] = [
       'Insert -> Header & Footer -> Repeat Header',
       'Layout -> Page Setup -> Print Titles',
     ],
+    optionsByVersion: {
+      '2016': [
+        'Table Tools -> Design -> Table Style Options -> Header Row',
+        'Table Tools -> Layout -> Data -> Repeat Header Rows',
+        'Insert -> Header & Footer -> Repeat Header',
+        'Layout -> Page Setup -> Print Titles',
+      ],
+      '2019': [
+        'Table Tools -> Design -> Table Style Options -> Header Row',
+        'Table Tools -> Layout -> Data -> Repeat Header Rows',
+        'Insert -> Header & Footer -> Repeat Header',
+        'Layout -> Page Setup -> Print Titles',
+      ],
+    },
     correctIndex: 1,
     explanationVi: 'Đừng nhầm với "Header Row" (chỉ tô màu đậm dòng đầu)! Phải vào Table Layout -> nhóm Data -> Repeat Header Rows.',
+    explanationViByVersion: {
+      '2016': 'Đừng nhầm với "Header Row" (chỉ tô màu đậm dòng đầu)! Phải vào Table Tools -> Layout -> Data -> Repeat Header Rows.',
+      '2019': 'Đừng nhầm với "Header Row" (chỉ tô màu đậm dòng đầu)! Phải vào Table Tools -> Layout -> Data -> Repeat Header Rows.',
+    },
     explanationEn: 'Do not confuse with "Header Row" styling! Click inside row 1 -> Table Layout -> Data -> Repeat Header Rows.',
+    explanationEnByVersion: {
+      '2016': 'Do not confuse with "Header Row" styling! Click inside row 1 -> Table Tools -> Layout -> Data -> Repeat Header Rows.',
+      '2019': 'Do not confuse with "Header Row" styling! Click inside row 1 -> Table Tools -> Layout -> Data -> Repeat Header Rows.',
+    },
   },
   {
     id: 'rq5',
@@ -161,9 +208,31 @@ export const RIBBON_QUESTIONS: RibbonQuestion[] = [
       'Data -> Outline -> Ungroup Table',
       'Insert -> Tables -> Remove Table',
     ],
+    optionsByVersion: {
+      '2016': [
+        'Home -> Editing -> Clear -> Clear Formats',
+        'Table Tools -> Design -> Tools -> Convert to Range',
+        'Data -> Outline -> Ungroup Table',
+        'Insert -> Tables -> Remove Table',
+      ],
+      '2019': [
+        'Home -> Editing -> Clear -> Clear Formats',
+        'Table Tools -> Design -> Tools -> Convert to Range',
+        'Data -> Outline -> Ungroup Table',
+        'Insert -> Tables -> Remove Table',
+      ],
+    },
     correctIndex: 1,
     explanationVi: 'Click vào trong bảng -> tab Table Design -> nhóm Tools -> Convert to Range -> Yes.',
+    explanationViByVersion: {
+      '2016': 'Click vào trong bảng -> Table Tools -> Design -> Tools -> Convert to Range -> Yes.',
+      '2019': 'Click vào trong bảng -> Table Tools -> Design -> Tools -> Convert to Range -> Yes.',
+    },
     explanationEn: 'Click inside the table -> Table Design -> Tools -> Convert to Range.',
+    explanationEnByVersion: {
+      '2016': 'Click inside the table -> Table Tools -> Design -> Tools -> Convert to Range.',
+      '2019': 'Click inside the table -> Table Tools -> Design -> Tools -> Convert to Range.',
+    },
   },
   {
     id: 'rq9',
@@ -193,9 +262,31 @@ export const RIBBON_QUESTIONS: RibbonQuestion[] = [
       'Insert -> Charts -> Export to Sheet',
       'Page Layout -> Sheet Options -> Move Chart',
     ],
+    optionsByVersion: {
+      '2016': [
+        'Right-click Chart -> Cut -> New Sheet -> Paste',
+        'Chart Tools -> Design -> Location -> Move Chart -> New sheet',
+        'Insert -> Charts -> Export to Sheet',
+        'Page Layout -> Sheet Options -> Move Chart',
+      ],
+      '2019': [
+        'Right-click Chart -> Cut -> New Sheet -> Paste',
+        'Chart Tools -> Design -> Location -> Move Chart -> New sheet',
+        'Insert -> Charts -> Export to Sheet',
+        'Page Layout -> Sheet Options -> Move Chart',
+      ],
+    },
     correctIndex: 1,
     explanationVi: 'Không cắt dán thủ công! Dùng Chart Design -> Location -> Move Chart -> chọn New sheet và gõ tên "SalesChart".',
+    explanationViByVersion: {
+      '2016': 'Không cắt dán thủ công! Dùng Chart Tools -> Design -> Location -> Move Chart -> chọn New sheet và gõ tên "SalesChart".',
+      '2019': 'Không cắt dán thủ công! Dùng Chart Tools -> Design -> Location -> Move Chart -> chọn New sheet và gõ tên "SalesChart".',
+    },
     explanationEn: 'Never cut-and-paste! Use Chart Design -> Location -> Move Chart -> New sheet.',
+    explanationEnByVersion: {
+      '2016': 'Never cut-and-paste! Use Chart Tools -> Design -> Location -> Move Chart -> New sheet.',
+      '2019': 'Never cut-and-paste! Use Chart Tools -> Design -> Location -> Move Chart -> New sheet.',
+    },
   },
   {
     id: 'rq11',
@@ -521,6 +612,18 @@ export const FORMULA_CARDS: FormulaCard[] = [
     noteEn: 'Superior to legacy CONCATENATE because ignore_empty=TRUE prevents double spaces.',
   },
   {
+    id: 'fc_concatenate',
+    name: 'CONCATENATE',
+    versions: ['2016'],
+    category: 'Text',
+    scenarioVi: 'Ghép Họ (A2), dấu cách và Tên (B2) thành họ tên đầy đủ trên Excel 2016.',
+    scenarioEn: 'Join First Name (A2), a space, and Last Name (B2) into a full name in Excel 2016.',
+    syntax: '=CONCATENATE(text1, [text2], ...)',
+    example: '=CONCATENATE(A2, " ", B2)',
+    noteVi: 'Trên Excel 2016 chưa có CONCAT/TEXTJOIN; cần liệt kê từng ô đơn lẻ (A2, " ", B2) chứ không chọn cả vùng A2:B2.',
+    noteEn: 'Excel 2016 lacks CONCAT/TEXTJOIN; pass each cell individually rather than a multi-cell range.',
+  },
+  {
     id: 'fc_text_split',
     name: 'LEFT / MID / RIGHT + UPPER/PROPER',
     versions: ['2016', '2019', '365'],
@@ -678,6 +781,10 @@ export const FLASHCARDS: FlashcardItem[] = [
     meaningVi: 'Văn bản thay thế mô tả hình ảnh/bảng cho trình đọc màn hình (Trợ năng)',
     meaningEn: 'Descriptive text attached to images, charts, or tables for screen readers (Accessibility)',
     ribbonHint: 'Picture Format -> Accessibility -> Alt Text',
+    ribbonHintByVersion: {
+      '2016': 'Format Picture -> Layout & Properties -> Alt Text',
+      '2019': 'Picture Tools -> Format -> Alt Text',
+    },
     examTipVi: 'Gõ ĐÚNG từng ký tự đề bài yêu cầu (chú ý chữ hoa/thường và dấu chấm câu nếu có).',
     examTipEn: 'Match the exact wording specified by the exam task; watch capitalization.',
   },
@@ -778,6 +885,10 @@ export const FLASHCARDS: FlashcardItem[] = [
     meaningVi: 'Đảo trục dữ liệu chuỗi (Series) và nhãn trục hoành (Categories) trên Biểu đồ',
     meaningEn: 'Swaps the chart data series (legend) and horizontal category axis labels',
     ribbonHint: 'Chart Design -> Data -> Switch Row/Column',
+    ribbonHintByVersion: {
+      '2016': 'Chart Tools -> Design -> Data -> Switch Row/Column',
+      '2019': 'Chart Tools -> Design -> Data -> Switch Row/Column',
+    },
     examTipVi: 'Câu hỏi siêu dễ ăn điểm nhưng thí sinh thường tìm nhầm trong Format Chart Area.',
     examTipEn: 'One-click task located on Chart Design -> Data group.',
   },
@@ -794,6 +905,7 @@ export const FLASHCARDS: FlashcardItem[] = [
   {
     id: 'fl17',
     subject: 'powerpoint',
+    versions: ['2019', '365'],
     termEn: 'Morph Transition',
     meaningVi: 'Hiệu ứng chuyển động biến hình mượt mà giữa 2 slide liên tiếp (MOS 2019 / 365)',
     meaningEn: 'Smoothly animates matching objects, words, or characters across consecutive slides (MOS 2019 / 365)',
@@ -804,6 +916,7 @@ export const FLASHCARDS: FlashcardItem[] = [
   {
     id: 'fl18',
     subject: 'powerpoint',
+    versions: ['2019', '365'],
     termEn: 'Summary Zoom / Section Zoom',
     meaningVi: 'Slide mục lục phóng to tương tác tới từng phần bài thuyết trình (MOS 2019 / 365)',
     meaningEn: 'Interactive landing slide that zooms into selected sections or slides during presentation (MOS 2019 / 365)',
@@ -918,6 +1031,10 @@ export const FLASHCARDS: FlashcardItem[] = [
     meaningVi: 'Chuyển Excel Table về vùng ô bình thường nhưng vẫn giữ nguyên màu sắc và định dạng',
     meaningEn: 'Converts an Excel Table back into a regular cell range while keeping its styling and formatting',
     ribbonHint: 'Table Design -> Tools -> Convert to Range',
+    ribbonHintByVersion: {
+      '2016': 'Table Tools -> Design -> Tools -> Convert to Range',
+      '2019': 'Table Tools -> Design -> Tools -> Convert to Range',
+    },
     examTipVi: 'Sau khi Convert to Range, nút lọc bảng và tham chiếu cấu trúc sẽ biến mất, nhưng dữ liệu và màu tô vẫn giữ nguyên.',
     examTipEn: 'Removes table behavior and filters while keeping all cell values, formulas, and visual formatting.',
   },
@@ -928,6 +1045,10 @@ export const FLASHCARDS: FlashcardItem[] = [
     meaningVi: 'Dòng tổng hợp tự động ở cuối Excel Table cho phép chọn hàm Sum, Average, Count, Max, Min từng cột',
     meaningEn: 'Automatic summary row at the bottom of an Excel Table offering Sum, Average, Count, Max, and Min per column',
     ribbonHint: 'Table Design -> Table Style Options -> Total Row',
+    ribbonHintByVersion: {
+      '2016': 'Table Tools -> Design -> Table Style Options -> Total Row',
+      '2019': 'Table Tools -> Design -> Table Style Options -> Total Row',
+    },
     examTipVi: 'Total Row dùng hàm SUBTOTAL nên chỉ tính trên các dòng đang hiển thị sau khi lọc (Filter).',
     examTipEn: 'Uses SUBTOTAL under the hood, automatically recalculating across visible rows when filtered.',
   },
@@ -1024,6 +1145,7 @@ export const FLASHCARDS: FlashcardItem[] = [
   {
     id: 'fl40',
     subject: 'powerpoint',
+    versions: ['365'],
     termEn: 'Reading Order Pane & Alt Text',
     meaningVi: 'Sắp xếp thứ tự trình đọc màn hình (Screen Reader) cho người khiếm thị và gắn mô tả văn bản Alt Text cho hình ảnh',
     meaningEn: 'Defines screen-reader playback order for accessibility and attaches Alt Text descriptions to slide visuals',

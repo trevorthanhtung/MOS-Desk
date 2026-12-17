@@ -20,6 +20,7 @@ interface TopBarProps {
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   focusMode?: boolean;
+  hideContextFilters?: boolean;
   onOpenMobileMenu?: () => void;
 }
 
@@ -33,6 +34,7 @@ export function TopBar({
   theme,
   onToggleTheme,
   focusMode = false,
+  hideContextFilters = false,
   onOpenMobileMenu,
 }: TopBarProps) {
   const { lang, setLang, t } = useTranslation();
@@ -96,61 +98,64 @@ export function TopBar({
             </button>
           )}
 
-          {/* MOS Version Switcher — clean recessed segmented control (no glowing underline) */}
-          <div
-            role="group"
-            aria-label={t.topbar.versionLabel}
-            className="inline-flex shrink-0 items-center gap-0.5 rounded-[10px] border border-[var(--border-hairline)] bg-black/[0.035] p-[3px] dark:bg-white/[0.04]"
-          >
-            {VERSIONS.map((v) => {
-              const active = version === v;
-              return (
-                <button
-                  key={v}
-                  type="button"
-                  onClick={() => onChangeVersion(v)}
-                  aria-pressed={active}
-                  className={`h-7 whitespace-nowrap rounded-[7px] px-2.5 text-[12.5px] font-medium tabular-nums transition-colors duration-150 sm:px-3 ${
-                    active
-                      ? 'surface-raised-active text-[var(--text-primary)]'
-                      : 'border border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  <span className="hidden sm:inline">MOS </span>
-                  {v}
-                </button>
-              );
-            })}
-          </div>
+          {/* MOS Version Switcher & Subject Filter */}
+          {!hideContextFilters && (
+            <>
+              <div
+                role="group"
+                aria-label={t.topbar.versionLabel}
+                className="inline-flex shrink-0 items-center gap-0.5 rounded-[10px] border border-[var(--border-hairline)] bg-black/[0.035] p-[3px] dark:bg-white/[0.04]"
+              >
+                {VERSIONS.map((v) => {
+                  const active = version === v;
+                  return (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => onChangeVersion(v)}
+                      aria-pressed={active}
+                      className={`h-7 whitespace-nowrap rounded-[7px] px-2.5 text-[12.5px] font-medium tabular-nums transition-colors duration-150 sm:px-3 ${
+                        active
+                          ? 'surface-raised-active text-[var(--text-primary)]'
+                          : 'border border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      <span className="hidden sm:inline">MOS </span>
+                      {v}
+                    </button>
+                  );
+                })}
+              </div>
 
-          {/* Subject Filter — real Office app marks in quiet desktop toolbar toggles */}
-          <div
-            className="hidden items-center gap-1 md:flex"
-            role="group"
-            aria-label={t.topbar.subjectAll}
-          >
-            <span aria-hidden="true" className="mr-1.5 h-3.5 w-px bg-[var(--border-hairline)]" />
-            {subjects.map((s) => {
-              const active = subjectFilter === s.id;
-              const dimmed = subjectFilter !== 'all' && !active;
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => onChangeSubject(active ? 'all' : s.id)}
-                  aria-pressed={active}
-                  className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] font-medium transition-[background-color,color,opacity,border-color] duration-150 ${
-                    active
-                      ? 'surface-raised-active text-[var(--text-primary)]'
-                      : 'border border-transparent text-[var(--text-secondary)] hover:bg-black/[0.045] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.06]'
-                  } ${dimmed ? 'opacity-55 hover:opacity-100' : ''}`}
-                >
-                  <OfficeAppLogo subject={s.id} className="h-[15px] w-[15px]" />
-                  <span>{s.label}</span>
-                </button>
-              );
-            })}
-          </div>
+              <div
+                className="hidden items-center gap-1 md:flex"
+                role="group"
+                aria-label={t.topbar.subjectAll}
+              >
+                <span aria-hidden="true" className="mr-1.5 h-3.5 w-px bg-[var(--border-hairline)]" />
+                {subjects.map((s) => {
+                  const active = subjectFilter === s.id;
+                  const dimmed = subjectFilter !== 'all' && !active;
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => onChangeSubject(active ? 'all' : s.id)}
+                      aria-pressed={active}
+                      className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] font-medium transition-[background-color,color,opacity,border-color] duration-150 ${
+                        active
+                          ? 'surface-raised-active text-[var(--text-primary)]'
+                          : 'border border-transparent text-[var(--text-secondary)] hover:bg-black/[0.045] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.06]'
+                      } ${dimmed ? 'opacity-55 hover:opacity-100' : ''}`}
+                    >
+                      <OfficeAppLogo subject={s.id} className="h-[15px] w-[15px]" />
+                      <span>{s.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
         </div>
       )}
 

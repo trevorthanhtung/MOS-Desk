@@ -2,10 +2,9 @@
 ========================================================================
 
 1. NỘI DUNG TÍCH HỢP SẴN TRONG BỘ CÀI (100% NGOẠI TUYẾN)
-- 29 bộ đề thực hành chấm tự động OpenXML (190 Project - 959 tác vụ):
+- 24 bộ đề thực hành chấm tự động OpenXML (165 Project - 827 tác vụ):
   + 13 đề GMetrix thực chiến (Word, Excel, PowerPoint).
   + 11 đề Excel 365 SheetDrill (MO-210).
-  + 5 đề chọn lọc chuẩn TDTU (Word, Excel, PowerPoint).
 - 21 Slide PDF lý thuyết tiếng Việt gắn trực tiếp trong Lộ trình học.
 - Mô phỏng thanh công cụ Ribbon, tra cứu hàm Excel & Flashcard FSRS.
 - Chia đôi màn hình chuẩn phòng thi (Office phía trên, thanh đề phía dưới) và tự động lưu bài qua Microsoft Office COM.

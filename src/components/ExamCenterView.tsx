@@ -17,7 +17,13 @@ import {
   X,
 } from './AppIcons';
 import { useTranslation } from '../locales';
-import { EXAM_PROJECTS, FULL_MOCK_EXAMS, type ExamProject, type FullMockExamPack } from '../data/exams';
+import {
+  EXAM_PROJECTS,
+  FULL_MOCK_EXAMS,
+  isPackAvailableForVersion,
+  type ExamProject,
+  type FullMockExamPack,
+} from '../data/exams';
 import {
   isTauriDesktop,
   type FullExamGradeReport,
@@ -65,7 +71,7 @@ interface ExamCenterViewProps {
   savedDraft?: SavedExamDraft | null;
   missedTasks?: Record<string, MissedTaskRecord>;
   domainStats?: Record<string, DomainStatRecord>;
-  initialBankTab?: 'all' | 'gmetrix' | 'tdtu' | 'sheetdrill' | 'mistakes' | null;
+  initialBankTab?: 'all' | 'gmetrix' | 'sheetdrill' | 'mistakes' | null;
   onConsumeInitialBankTab?: () => void;
   officeReady?: { hasWord: boolean; hasExcel: boolean; hasPowerpoint: boolean };
   projectReports: Record<string, ProjectGradeReport>;
@@ -178,9 +184,6 @@ function formatPackListTitle(pack: FullMockExamPack, lang: 'vi' | 'en'): string 
   if (pack.sourcePack === 'gmetrix' && m) {
     return lang === 'vi' ? `Đề GMetrix ${m[1]}` : `GMetrix Exam ${m[1]}`;
   }
-  if (pack.sourcePack === 'tdtu' && m) {
-    return lang === 'vi' ? `Đề TDTU ${m[1]}` : `TDTU Exam ${m[1]}`;
-  }
   return lang === 'vi' ? pack.titleVi : pack.titleEn;
 }
 
@@ -192,7 +195,6 @@ function formatPackDetailTitle(pack: FullMockExamPack, lang: 'vi' | 'en'): strin
 const SOURCE_ORDER: Record<string, number> = {
   gmetrix: 0,
   sheetdrill: 1,
-  tdtu: 2,
 };
 
 function sortExamPacks(packs: FullMockExamPack[]): FullMockExamPack[] {
@@ -307,7 +309,7 @@ export function ExamCenterView({
   const { lang, t } = useTranslation();
   const isDesktop = isTauriDesktop();
   const [pendingAction, setPendingAction] = useState<'reset' | 'finish' | 'exit' | null>(null);
-  const [examBankTab, setExamBankTab] = useState<'all' | 'gmetrix' | 'tdtu' | 'sheetdrill' | 'mistakes'>('all');
+  const [examBankTab, setExamBankTab] = useState<'all' | 'gmetrix' | 'sheetdrill' | 'mistakes'>('all');
   const [selectedPackId, setSelectedPackId] = useState<string>('');
   const [showVisual, setShowVisual] = useState(false);
   const [customModalOpen, setCustomModalOpen] = useState(false);
@@ -455,16 +457,19 @@ export function ExamCenterView({
   // Lobby View (no active exam session)
   if (sessionProjects.length === 0) {
     const subjectPacks = FULL_MOCK_EXAMS.filter(
-      (p) => subjectFilter === 'all' || p.subject === subjectFilter
+      (p) =>
+        isPackAvailableForVersion(p, version) &&
+        (subjectFilter === 'all' || p.subject === subjectFilter)
     );
     const hasSheetDrill = subjectPacks.some((p) => p.sourcePack === 'sheetdrill');
     const effectiveBankTab =
-      !hasSheetDrill && examBankTab === 'sheetdrill' ? 'all' : examBankTab;
+      !hasSheetDrill && (examBankTab === 'sheetdrill' || examBankTab === 'gmetrix')
+        ? 'all'
+        : examBankTab;
 
     const visiblePacks = sortExamPacks(
       subjectPacks.filter((p) => {
         if (effectiveBankTab === 'gmetrix') return p.sourcePack === 'gmetrix';
-        if (effectiveBankTab === 'tdtu') return p.sourcePack === 'tdtu';
         if (effectiveBankTab === 'sheetdrill') return p.sourcePack === 'sheetdrill';
         return true;
       })
@@ -518,7 +523,7 @@ export function ExamCenterView({
       envNotes.push(t.exam.lobbyMetricNote);
     }
 
-    const mistakeEntries = buildMistakeProjects(missedTasks, subjectFilter);
+    const mistakeEntries = buildMistakeProjects(missedTasks, subjectFilter, version);
     const totalMissedCount = mistakeEntries.reduce((sum, item) => sum + item.missedCount, 0);
 
     return (
@@ -631,7 +636,6 @@ export function ExamCenterView({
                 ? ([
                     { id: 'all', label: t.exam.tabAutoGraded },
                     { id: 'gmetrix', label: t.exam.tabGmetrixPacks },
-                    { id: 'tdtu', label: t.exam.tabTdtuPacks },
                     { id: 'sheetdrill', label: t.exam.tabSheetDrillPacks },
                     {
                       id: 'mistakes',
@@ -640,8 +644,6 @@ export function ExamCenterView({
                   ] as const)
                 : ([
                     { id: 'all', label: t.exam.tabAutoGraded },
-                    { id: 'gmetrix', label: t.exam.tabGmetrixPacks },
-                    { id: 'tdtu', label: t.exam.tabTdtuPacks },
                     {
                       id: 'mistakes',
                       label: t.exam.tabMistakes,
@@ -1056,16 +1058,16 @@ export function ExamCenterView({
 
         {/* Custom / Weak-Domain Mock Builder Modal */}
         {customModalOpen && onStartCustomSession && (() => {
-          const domainMatchCount = EXAM_PROJECTS.filter(
-            (p) => p.subject === customSubject && p.tasks.some((tk) => tk.domainId === customDomainId)
+          const versionSubjectProjects = EXAM_PROJECTS.filter(
+            (p) => p.subject === customSubject && p.versions.includes(version)
+          );
+          const domainMatchCount = versionSubjectProjects.filter((p) =>
+            p.tasks.some((tk) => tk.domainId === customDomainId)
           ).length;
           const targetProjectCount =
             customStrategy === 'domain'
               ? Math.min(customCount, domainMatchCount)
-              : Math.min(
-                  customCount,
-                  EXAM_PROJECTS.filter((p) => p.subject === customSubject).length
-                );
+              : Math.min(customCount, versionSubjectProjects.length);
 
           return (
             <div

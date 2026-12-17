@@ -14,7 +14,7 @@ INSTALLER_EXE = CARGO_RELEASE / "mos-installer.exe"
 APP_EXE = CARGO_RELEASE / "mos-studio.exe"
 WEBVIEW_DLL = ROOT / "src-tauri" / "WebView2Loader.dll"
 RESOURCES_DIR = ROOT / "src-tauri" / "resources"
-RESOURCE_FOLDERS = ("sheetdrill", "gmetrix_packs", "tdtu_packs", "vault")
+RESOURCE_FOLDERS = ("sheetdrill", "gmetrix_packs", "vault")
 OUTPUT_EXE = ROOT / "release" / "MOS-Desk-Setup-x64.exe"
 
 ALREADY_COMPRESSED = {".zip", ".pdf", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".7z", ".rar"}

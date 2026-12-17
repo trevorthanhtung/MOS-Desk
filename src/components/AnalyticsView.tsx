@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { ArrowLeft } from './AppIcons';
 import { useTranslation } from '../locales';
 import {
   computeSubjectDomainBreakdown,
@@ -286,20 +287,24 @@ export function AnalyticsView({
 
   return (
     <div className="mx-auto max-w-[1160px] space-y-5 px-6 py-6 sm:px-8">
-      {/* Clean Header */}
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="h-6 w-1 rounded-full bg-[#2563eb]" />
-        <OfficeAppLogo subject={activeSubject} className="h-5 w-5 shrink-0" />
-        <h1 className="text-[22px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
-          {t.analytics.title} - {subjectLabel}
-        </h1>
+      {/* Clean Header with explicit Back action */}
+      <div className="space-y-2">
         <button
           type="button"
           onClick={() => onSelectSubject('all')}
-          className="rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] px-2.5 py-1 text-[12px] font-medium text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+          className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
         >
-          {t.analytics.changeSubject}
+          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
+          <span>{lang === 'vi' ? 'Quay lại Phân tích' : 'Back to Analytics'}</span>
         </button>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="h-6 w-1 rounded-full bg-[#2563eb]" />
+          <OfficeAppLogo subject={activeSubject} className="h-5 w-5 shrink-0" />
+          <h1 className="text-[22px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+            {t.analytics.title} - {subjectLabel}
+          </h1>
+        </div>
       </div>
 
       {/* Unified 4-Column Stat Strip */}

@@ -23,6 +23,83 @@ export interface RibbonChallenge {
   tipEn: string;
 }
 
+export function getOfficeRibbonTabs(
+  subject: MosSubject,
+  version: MosVersion = '365'
+): RibbonTabDef[] {
+  return OFFICE_RIBBONS[subject]
+    .map((tab) => {
+      let groups = tab.groups.map((grp) => ({ ...grp, commands: [...grp.commands] }));
+
+      if (subject === 'word') {
+        if (tab.name === 'File' && version === '2016') {
+          groups = groups.map((g) =>
+            g.name === 'Info' ? { ...g, commands: [...g.commands, 'Check Accessibility'] } : g
+          );
+        } else if (tab.name === 'Insert' && version === '2016') {
+          groups = groups.map((g) =>
+            g.name === 'Illustrations'
+              ? { ...g, commands: g.commands.filter((c) => c !== 'Icons') }
+              : g
+          );
+        } else if (tab.name === 'References' && version === '365') {
+          groups = groups.filter((g) => g.name !== 'Citations');
+        } else if (tab.name === 'Review') {
+          groups = groups
+            .filter((g) => !(version === '2016' && g.name === 'Accessibility'))
+            .map((g) =>
+              g.name === 'Proofing'
+                ? {
+                    ...g,
+                    commands: g.commands.map((c) =>
+                      c === 'Editor' && version !== '365' ? 'Spelling & Grammar' : c
+                    ),
+                  }
+                : g
+            );
+        }
+      } else if (subject === 'excel') {
+        if (tab.name === 'Data' && version === '2016') {
+          groups = groups.map((g) =>
+            g.name === 'Get & Transform'
+              ? { name: 'Get External Data', commands: ['From Text'] }
+              : g
+          );
+        }
+      } else if (subject === 'powerpoint') {
+        if (tab.name === 'File' && version === '2016') {
+          groups = groups.map((g) =>
+            g.name === 'Info' ? { ...g, commands: [...g.commands, 'Check Accessibility'] } : g
+          );
+        } else if (tab.name === 'Insert' && version === '2016') {
+          groups = groups.map((g) => {
+            if (g.name === 'Illustrations') {
+              return {
+                ...g,
+                commands: g.commands.filter((c) => c !== 'Icons' && c !== '3D Models'),
+              };
+            }
+            if (g.name === 'Links') {
+              return { ...g, commands: g.commands.filter((c) => c !== 'Zoom') };
+            }
+            return g;
+          });
+        } else if (tab.name === 'Transitions' && version === '2016') {
+          groups = groups.map((g) =>
+            g.name === 'Transition to This Slide'
+              ? { ...g, commands: g.commands.filter((c) => c !== 'Morph') }
+              : g
+          );
+        } else if (tab.name === 'Review' && version === '2016') {
+          groups = groups.filter((g) => g.name !== 'Accessibility');
+        }
+      }
+
+      return { name: tab.name, groups };
+    })
+    .filter((tab) => tab.groups.length > 0);
+}
+
 export const OFFICE_RIBBONS: Record<MosSubject, RibbonTabDef[]> = {
   word: [
     {
@@ -466,6 +543,7 @@ export const RIBBON_CHALLENGES: RibbonChallenge[] = [
   {
     id: 'rc_e6',
     subject: 'excel',
+    versions: ['2019', '365'],
     promptVi: 'Bấm đúng nút lệnh để nhập dữ liệu ngoài từ file văn bản .txt hoặc .csv vào trang tính.',
     promptEn: 'Click the command to import external data from a .txt or .csv file.',
     targetTab: 'Data',
@@ -473,6 +551,18 @@ export const RIBBON_CHALLENGES: RibbonChallenge[] = [
     targetCommand: 'From Text/CSV',
     tipVi: 'Data -> nhóm Get & Transform -> From Text/CSV.',
     tipEn: 'Data -> Get & Transform -> From Text/CSV.',
+  },
+  {
+    id: 'rc_e6_2016',
+    subject: 'excel',
+    versions: ['2016'],
+    promptVi: 'Bấm đúng nút lệnh để nhập dữ liệu ngoài từ file văn bản .txt hoặc .csv bằng Text Import Wizard.',
+    promptEn: 'Click the command to import external data from a .txt or .csv file using the Text Import Wizard.',
+    targetTab: 'Data',
+    targetGroup: 'Get External Data',
+    targetCommand: 'From Text',
+    tipVi: 'Trên Excel 2016: Data -> nhóm Get External Data -> From Text.',
+    tipEn: 'In Excel 2016: Data -> Get External Data -> From Text.',
   },
   {
     id: 'rc_e7',

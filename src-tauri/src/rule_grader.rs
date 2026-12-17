@@ -15,7 +15,6 @@ const GMETRIX_RULES_JSON: &str = include_str!("../resources/rubrics/gmetrix_rule
 const GMETRIX_EXCEL_RULES_JSON: &str = include_str!("../resources/rubrics/gmetrix_excel_rules.json");
 const GMETRIX_WORD_RULES_JSON: &str = include_str!("../resources/rubrics/gmetrix_word_rules.json");
 const GMETRIX_PPT_RULES_JSON: &str = include_str!("../resources/rubrics/gmetrix_ppt_rules.json");
-const TDTU_RULES_JSON: &str = include_str!("../resources/rubrics/tdtu_rules.json");
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -43,7 +42,6 @@ fn rule_bank() -> &'static RuleBank {
             GMETRIX_EXCEL_RULES_JSON,
             GMETRIX_WORD_RULES_JSON,
             GMETRIX_PPT_RULES_JSON,
-            TDTU_RULES_JSON,
         ] {
             if let Ok(gm) = serde_json::from_str::<RuleBank>(json_str) {
                 for (k, v) in gm {
@@ -5848,7 +5846,7 @@ mod tests {
     #[test]
     fn rubric_json_parses_all_projects() {
         let bank = rule_bank();
-        assert_eq!(bank.len(), 190, "Expected 74 SheetDrill + 91 GMetrix + 25 TDTU projects, got {}", bank.len());
+        assert_eq!(bank.len(), 165, "Expected 74 SheetDrill + 91 GMetrix projects, got {}", bank.len());
     }
 
     #[test]
@@ -5923,50 +5921,6 @@ mod tests {
         assert!(
             failures.is_empty(),
             "Some GMetrix starters pre-passed:\n{}",
-            failures.join("\n")
-        );
-    }
-
-    #[test]
-    fn all_25_tdtu_starters_grade_to_zero() {
-        let td_json_text = include_str!("../../src/data/tdtuExams.json");
-        let td_val: Value = serde_json::from_str(td_json_text).unwrap();
-        let projects = td_val["projects"].as_array().unwrap();
-        assert_eq!(projects.len(), 25);
-
-        let bank = rule_bank();
-        let mut failures = Vec::new();
-
-        for pr in projects {
-            let pid = pr["id"].as_str().unwrap();
-            assert!(bank.contains_key(pid), "Missing TDTU rubric for {}", pid);
-            let zrel = pr["sourceZip"].as_str().unwrap();
-            let doc_name = pr["templateFilename"].as_str().unwrap();
-            let expected_ids: Vec<String> = pr["tasks"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|t| t["id"].as_str().unwrap().to_string())
-                .collect();
-
-            let pkg = open_openxml_from_pack_zip(zrel, doc_name);
-            let report = grade_project_by_rules(pid, &pkg, Path::new(doc_name)).expect("grade ok");
-            let actual_ids: Vec<String> = report.tasks.iter().map(|t| t.task_id.clone()).collect();
-            assert_eq!(actual_ids, expected_ids, "Task IDs mismatch for {}", pid);
-
-            if report.score != 0 {
-                let passed: Vec<String> = report
-                    .tasks
-                    .iter()
-                    .filter(|t| t.passed)
-                    .map(|t| format!("{}:{}", t.task_id, t.detail_en))
-                    .collect();
-                failures.push(format!("{} scored {} -> {:?}", pid, report.score, passed));
-            }
-        }
-        assert!(
-            failures.is_empty(),
-            "Some TDTU starters pre-passed:\n{}",
             failures.join("\n")
         );
     }
@@ -6076,10 +6030,6 @@ mod tests {
             .expect("GMetrix PPT spec missing");
         assert!(!ppt.checks.is_empty());
         assert_eq!(ppt.checks[0].legend_pos.as_deref(), Some("t"));
-
-        let tdtu = get_task_expected_spec_from_rules("tdtu_word_02", "tdtu_word_02_t1")
-            .expect("TDTU Word spec missing");
-        assert!(!tdtu.checks.is_empty());
     }
 
     #[test]

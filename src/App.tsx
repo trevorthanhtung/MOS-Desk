@@ -36,7 +36,13 @@ import {
   type UserProgressState,
 } from './lib/storage';
 import { buildCustomMockProjects, OFFICIAL_DOMAINS } from './lib/examAnalytics';
-import { EXAM_PROJECTS, FULL_MOCK_EXAMS, type ExamProject, type FullMockExamPack } from './data/exams';
+import {
+  EXAM_PROJECTS,
+  FULL_MOCK_EXAMS,
+  isPackAvailableForVersion,
+  type ExamProject,
+  type FullMockExamPack,
+} from './data/exams';
 import { Sidebar, type NavTab } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
 import { DashboardView } from './components/DashboardView';
@@ -211,7 +217,7 @@ export default function App() {
     titleEn: string;
   } | null>(null);
   const [examBankInitialTab, setExamBankInitialTab] = useState<
-    'all' | 'gmetrix' | 'tdtu' | 'sheetdrill' | 'mistakes' | null
+    'all' | 'gmetrix' | 'sheetdrill' | 'mistakes' | null
   >(null);
   const [officeActivity, setOfficeActivity] = useState<OfficeActivity | null>(null);
 
@@ -563,8 +569,15 @@ export default function App() {
 
   const handleQuickStartMock = async (subject: MosSubject) => {
     const pack =
-      FULL_MOCK_EXAMS.find((p) => p.subject === subject && p.gradingMode !== 'guided') ??
-      FULL_MOCK_EXAMS.find((p) => p.subject === subject);
+      FULL_MOCK_EXAMS.find(
+        (p) =>
+          p.subject === subject &&
+          isPackAvailableForVersion(p, version) &&
+          p.gradingMode !== 'guided'
+      ) ??
+      FULL_MOCK_EXAMS.find(
+        (p) => p.subject === subject && isPackAvailableForVersion(p, version)
+      );
     if (!pack) {
       setActiveTab('exam');
       return;
@@ -1124,6 +1137,12 @@ export default function App() {
               theme={theme}
               onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
               focusMode={isExamFocusMode}
+              hideContextFilters={
+                activeTab === 'analytics' ||
+                activeTab === 'donate' ||
+                activeTab === 'feedback' ||
+                activeTab === 'privacy'
+              }
               onOpenMobileMenu={isExamFocusMode ? undefined : () => setMobileNavOpen(true)}
             />
           </div>

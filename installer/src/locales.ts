@@ -92,8 +92,8 @@ export const LOCALES: Record<Lang, LocaleStrings> = {
     modeInstallTab: 'Cài đặt',
     modeUninstallTab: 'Gỡ cài đặt',
     highlights: {
-      examsTitle: '29 bộ đề - 190 Projects',
-      examsDesc: '959 tác vụ GMetrix, SheetDrill & TDTU',
+      examsTitle: '24 bộ đề - 165 Projects',
+      examsDesc: '827 tác vụ GMetrix & SheetDrill',
       graderTitle: 'Chấm điểm OpenXML tức thì',
       graderDesc: 'Hỗ trợ Word, Excel & PowerPoint 2016 - 365',
       slidesTitle: '21 Slide PDF lý thuyết',
@@ -131,7 +131,7 @@ export const LOCALES: Record<Lang, LocaleStrings> = {
       realHint: 'Đang giải nén bộ đề, tài liệu PDF và đăng ký lối tắt Windows...',
       stages: [
         'Lõi ứng dụng MOS Desk',
-        '29 bộ đề thực hành (190 Projects)',
+        '24 bộ đề thực hành (165 Projects)',
         '21 Slide PDF lý thuyết',
         'Lối tắt & Windows Registry',
       ],
@@ -184,8 +184,8 @@ export const LOCALES: Record<Lang, LocaleStrings> = {
     modeInstallTab: 'Install',
     modeUninstallTab: 'Uninstall',
     highlights: {
-      examsTitle: '29 Exam Packs - 190 Projects',
-      examsDesc: '959 GMetrix, SheetDrill & TDTU tasks',
+      examsTitle: '24 Exam Packs - 165 Projects',
+      examsDesc: '827 GMetrix & SheetDrill tasks',
       graderTitle: 'Instant OpenXML Auto-Grader',
       graderDesc: 'Supports Word, Excel & PowerPoint 2016 - 365',
       slidesTitle: '21 Study Guide PDFs',
@@ -223,7 +223,7 @@ export const LOCALES: Record<Lang, LocaleStrings> = {
       realHint: 'Extracting exam packs, PDF slides and registering Windows shortcuts...',
       stages: [
         'MOS Desk core runtime',
-        '29 exam packs (190 Projects)',
+        '24 exam packs (165 Projects)',
         '21 theory PDF slides',
         'Shortcuts & Windows Registry',
       ],

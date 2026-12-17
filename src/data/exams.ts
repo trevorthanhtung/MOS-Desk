@@ -1,7 +1,6 @@
 import type { MosSubject, MosVersion } from '../lib/tauri';
 import sheetdrillData from './sheetdrillExams.json';
 import gmetrixData from './gmetrixExams.json';
-import tdtuData from './tdtuExams.json';
 
 export interface RibbonTarget {
   tab: string;
@@ -49,7 +48,7 @@ export interface ExamProject {
   scenarioEn: string;
   scenario2016Vi?: string;
   scenario2016En?: string;
-  sourcePack?: 'sheetdrill' | 'gmetrix' | 'tdtu';
+  sourcePack?: 'sheetdrill' | 'gmetrix';
   gradingMode?: 'auto' | 'guided';
   sourceZip?: string;
   extraFiles?: string[];
@@ -60,7 +59,7 @@ export interface ExamProject {
 export interface FullMockExamPack {
   id: string;
   subject: MosSubject;
-  sourcePack?: 'sheetdrill' | 'gmetrix' | 'tdtu';
+  sourcePack?: 'sheetdrill' | 'gmetrix';
   gradingMode?: 'auto' | 'guided';
   titleVi: string;
   titleEn: string;
@@ -76,9 +75,8 @@ export interface FullMockExamPack {
 
 const SHEETDRILL_PACKS = sheetdrillData.packs as FullMockExamPack[];
 const GMETRIX_PACKS = gmetrixData.packs as FullMockExamPack[];
-const TDTU_PACKS = tdtuData.packs as FullMockExamPack[];
 const FEATURED_AUTO_IDS = ['gm_word_e1', 'sd_practice_exam_1', 'gm_powerpoint_e1'];
-const ALL_IMPORTED_PACKS: FullMockExamPack[] = [...SHEETDRILL_PACKS, ...GMETRIX_PACKS, ...TDTU_PACKS];
+const ALL_IMPORTED_PACKS: FullMockExamPack[] = [...SHEETDRILL_PACKS, ...GMETRIX_PACKS];
 
 export const FULL_MOCK_EXAMS: FullMockExamPack[] = [
   ...FEATURED_AUTO_IDS.map((id) => ALL_IMPORTED_PACKS.find((p) => p.id === id)).filter(
@@ -90,5 +88,24 @@ export const FULL_MOCK_EXAMS: FullMockExamPack[] = [
 export const EXAM_PROJECTS: ExamProject[] = [
   ...(sheetdrillData.projects as ExamProject[]),
   ...(gmetrixData.projects as ExamProject[]),
-  ...(tdtuData.projects as ExamProject[]),
 ];
+
+const PROJECT_BY_ID = new Map(EXAM_PROJECTS.map((p) => [p.id, p]));
+
+export function getPackProjectsForVersion(
+  pack: FullMockExamPack,
+  version: MosVersion
+): ExamProject[] {
+  return pack.projectIds
+    .map((pid) => PROJECT_BY_ID.get(pid))
+    .filter((p): p is ExamProject => Boolean(p))
+    .filter((p) => p.versions.includes(version));
+}
+
+export function isPackAvailableForVersion(
+  pack: FullMockExamPack,
+  version: MosVersion
+): boolean {
+  const matched = getPackProjectsForVersion(pack, version);
+  return matched.length > 0 && matched.length === pack.projectIds.length;
+}

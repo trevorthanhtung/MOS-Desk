@@ -7,7 +7,14 @@ import {
   XCircle,
 } from './AppIcons';
 import { useTranslation } from '../locales';
-import { FLASHCARDS, FORMULA_CARDS, RIBBON_QUESTIONS } from '../data/drills';
+import {
+  FLASHCARDS,
+  FORMULA_CARDS,
+  RIBBON_QUESTIONS,
+  getFlashcardRibbonHint,
+  getRibbonQuestionForVersion,
+  matchesMosVersion,
+} from '../data/drills';
 import { RIBBON_CHALLENGES } from '../data/ribbon';
 import {
   isCardDue,
@@ -69,13 +76,6 @@ function renderFlashcardRibbon(path: string) {
       ))}
     </div>
   );
-}
-
-function matchesMosVersion(versions: MosVersion[] | undefined, active: MosVersion): boolean {
-  if (!versions || versions.length === 0) return true;
-  if (active === '2016') return versions.includes('2016');
-  if (active === '2019') return versions.includes('2016') || versions.includes('2019');
-  return true;
 }
 
 export function QuickDrillView({
@@ -193,6 +193,7 @@ export function QuickDrillView({
 
   const safeQIndex = qIndex < ribbonList.length ? qIndex : 0;
   const currentQ = ribbonList[safeQIndex];
+  const resolvedQ = currentQ ? getRibbonQuestionForVersion(currentQ, version) : null;
 
   // Formula Lab state (Master-Detail)
   const [selectedFormulaIdx, setSelectedFormulaIdx] = useState(0);
@@ -209,9 +210,18 @@ export function QuickDrillView({
   const [flipped, setFlipped] = useState(false);
   const [fsrsPreviews, setFsrsPreviews] = useState<FsrsPreviewOption[]>([]);
 
+  const versionFlashcards = useMemo(() => {
+    return FLASHCARDS.filter((c) => matchesMosVersion(c.versions, version));
+  }, [version]);
+
+  const versionMasteredCount = useMemo(() => {
+    const valid = new Set(versionFlashcards.map((c) => c.id));
+    return masteredFlashcards.filter((id) => valid.has(id)).length;
+  }, [versionFlashcards, masteredFlashcards]);
+
   const subjectFlashcards = useMemo(() => {
-    return FLASHCARDS.filter((c) => subjectFilter === 'all' || c.subject === subjectFilter);
-  }, [subjectFilter]);
+    return versionFlashcards.filter((c) => subjectFilter === 'all' || c.subject === subjectFilter);
+  }, [versionFlashcards, subjectFilter]);
 
   const dueCount = useMemo(() => {
     const now = new Date();
@@ -393,7 +403,7 @@ export function QuickDrillView({
             {activeSubTab === 'ribbon' && `${t.drill.scoreLabel}: ${quizScore}/${ribbonList.length}`}
             {activeSubTab === 'formula' && `${formulas.length} - MOS ${version}`}
             {activeSubTab === 'flashcard' &&
-              `${dueCount} ${t.drill.fsrsDueCount} - ${masteredFlashcards.length}/${FLASHCARDS.length} ${t.drill.flashcardMastered.toLowerCase()}`}
+              `${dueCount} ${t.drill.fsrsDueCount} - ${versionMasteredCount}/${versionFlashcards.length} ${t.drill.flashcardMastered.toLowerCase()}`}
           </span>
         </div>
 
@@ -448,6 +458,7 @@ export function QuickDrillView({
 
             <RibbonSimulator
               subject={currentSim.subject}
+              version={version}
               spotlight={
                 simReveal
                   ? {
@@ -547,7 +558,7 @@ export function QuickDrillView({
             </h2>
 
             <div className="grid gap-2.5">
-              {currentQ.options.map((opt, idx) => {
+              {(resolvedQ?.options ?? currentQ.options).map((opt, idx) => {
                 const isChosen = selectedOpt === idx;
                 const isCorrect = idx === currentQ.correctIndex;
                 let cls =
@@ -608,7 +619,9 @@ export function QuickDrillView({
                     {selectedOpt === currentQ.correctIndex ? t.drill.correctMsg : t.drill.wrongMsg}{' '}
                   </span>
                   <span className="text-[var(--text-secondary)]">
-                    {lang === 'vi' ? currentQ.explanationVi : currentQ.explanationEn}
+                    {lang === 'vi'
+                      ? (resolvedQ?.explanationVi ?? currentQ.explanationVi)
+                      : (resolvedQ?.explanationEn ?? currentQ.explanationEn)}
                   </span>
                 </div>
                 {safeQIndex < ribbonList.length - 1 && (
@@ -833,7 +846,7 @@ export function QuickDrillView({
                   <p className="text-sm font-medium text-[var(--text-primary)]">
                     {deckMode === 'due'
                       ? t.drill.fsrsAllDone
-                      : `${t.drill.flashcardMastered} (${masteredFlashcards.length}/${FLASHCARDS.length})`}
+                      : `${t.drill.flashcardMastered} (${versionMasteredCount}/${versionFlashcards.length})`}
                   </p>
                   <button
                     type="button"
@@ -908,7 +921,7 @@ export function QuickDrillView({
 
                         <div className="space-y-2.5 border-t border-[var(--border-hairline)] pt-3.5">
                           <div className="border-l-2 border-[#3b82f6] pl-3">
-                            {renderFlashcardRibbon(currentCard.ribbonHint)}
+                            {renderFlashcardRibbon(getFlashcardRibbonHint(currentCard, version))}
                           </div>
                           <p className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
                             {lang === 'vi' ? currentCard.examTipVi : currentCard.examTipEn}

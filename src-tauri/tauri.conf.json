@@ -39,7 +39,6 @@
     "resources": {
       "resources/sheetdrill": "resources/sheetdrill",
       "resources/gmetrix_packs": "resources/gmetrix_packs",
-      "resources/tdtu_packs": "resources/tdtu_packs",
       "resources/vault": "resources/vault",
       "WebView2Loader.dll": "WebView2Loader.dll"
     },

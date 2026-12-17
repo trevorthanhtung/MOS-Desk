@@ -1,5 +1,13 @@
 import type { MosSubject, MosVersion } from '../lib/tauri';
 
+export type VersionedTextItem =
+  | string
+  | {
+      versions?: MosVersion[];
+      text?: string;
+      byVersion?: Partial<Record<MosVersion, string>>;
+    };
+
 export interface CurriculumModule {
   id: string;
   subject: MosSubject;
@@ -8,19 +16,57 @@ export interface CurriculumModule {
   chapterCode: string;
   titleVi: string;
   titleEn: string;
+  titleViByVersion?: Partial<Record<MosVersion, string>>;
+  titleEnByVersion?: Partial<Record<MosVersion, string>>;
   versions: MosVersion[];
-  skillsVi: string[];
-  skillsEn: string[];
-  ribbonPaths: string[];
+  skillsVi: VersionedTextItem[];
+  skillsEn: VersionedTextItem[];
+  ribbonPaths: VersionedTextItem[];
   examTipVi: string;
   examTipEn: string;
+  examTipViByVersion?: Partial<Record<MosVersion, string>>;
+  examTipEnByVersion?: Partial<Record<MosVersion, string>>;
   versionUpgradeVi: Record<MosVersion, string>;
   versionUpgradeEn: Record<MosVersion, string>;
   sourcePdfHint?: string;
-  /** Additional PDF filenames (e.g. English slides or Part 2 slides) in the TDTU local vault */
+  /** Additional PDF filenames (e.g. English slides or Part 2 slides) in the local vault */
   extraPdfHints?: string[];
-  /** Linked GMetrix practice project IDs in src/data/exams.ts */
+  /** Linked exam practice project IDs in src/data/exams.ts */
   relatedProjectIds: string[];
+}
+
+function resolveVersionedItems(items: VersionedTextItem[], version: MosVersion): string[] {
+  const out: string[] = [];
+  for (const item of items) {
+    if (typeof item === 'string') {
+      out.push(item);
+      continue;
+    }
+    if (item.versions && !item.versions.includes(version)) continue;
+    const text = item.byVersion?.[version] ?? item.text;
+    if (text) out.push(text);
+  }
+  return out;
+}
+
+export function resolveModuleContent(
+  mod: CurriculumModule,
+  version: MosVersion,
+  lang: 'vi' | 'en'
+) {
+  return {
+    title:
+      lang === 'vi'
+        ? (mod.titleViByVersion?.[version] ?? mod.titleVi)
+        : (mod.titleEnByVersion?.[version] ?? mod.titleEn),
+    skills: resolveVersionedItems(lang === 'vi' ? mod.skillsVi : mod.skillsEn, version),
+    ribbonPaths: resolveVersionedItems(mod.ribbonPaths, version),
+    examTip:
+      lang === 'vi'
+        ? (mod.examTipViByVersion?.[version] ?? mod.examTipVi)
+        : (mod.examTipEnByVersion?.[version] ?? mod.examTipEn),
+    versionNote: lang === 'vi' ? mod.versionUpgradeVi[version] : mod.versionUpgradeEn[version],
+  };
 }
 
 export interface VersionDiffRow {
@@ -55,7 +101,13 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
       'Chèn ký tự đặc biệt (Symbol: ©, ®, ™, — em dash) và khoảng trắng không ngắt (Ctrl+Shift+Space / Nonbreaking space)',
       'Chỉnh sửa Properties (Title, Subject, Tags/Keywords, Status, Comments) trong File -> Info -> Show All Properties',
       'Lưu định dạng PDF / Plain Text / Word Template (.dotx), bật/tắt Maintain compatibility và chỉnh thời gian AutoRecover trong File -> Options -> Save',
-      'Chạy Document Inspector (File -> Info -> Check for Issues -> Inspect Document) để xóa thông tin ẩn, Compatibility Checker và Check Accessibility (sửa lỗi thiếu Alt Text / Header Row)',
+      {
+        byVersion: {
+          '2016': 'Chạy Document Inspector (File -> Info -> Check for Issues -> Inspect Document) để xóa thông tin ẩn, Compatibility Checker và Check Accessibility',
+          '2019': 'Chạy Document Inspector, Compatibility Checker và Check Accessibility (trên tab Review, hỗ trợ sửa lỗi Alt Text / Header Row)',
+          '365': 'Chạy Document Inspector, Check Accessibility (Review -> Accessibility pane: sửa Alt Text, độ tương phản, bảng) và Export PDF hiện đại',
+        },
+      },
     ],
     skillsEn: [
       'Create documents from templates and import external files (.docx/.txt) via Insert -> Object -> Text from File',
@@ -63,16 +115,31 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
       'Insert special symbols (©, ®, ™, em dash) and nonbreaking spaces (Ctrl+Shift+Space)',
       'Update built-in Properties (Title, Subject, Tags/Keywords, Status) in File -> Info -> Show All Properties',
       'Save as PDF / Plain Text / Template (.dotx), manage Compatibility Mode, and configure AutoRecover intervals in File -> Options',
-      'Run Document Inspector (Check for Issues), Compatibility Checker, and Check Accessibility (fix missing Alt Text / Table Header Row)',
+      {
+        byVersion: {
+          '2016': 'Run Document Inspector (Check for Issues), Compatibility Checker, and Check Accessibility',
+          '2019': 'Run Document Inspector, Compatibility Checker, and Review -> Check Accessibility with guided issue remediation',
+          '365': 'Run Document Inspector, Accessibility remediation (Alt Text, contrast, tables in Review -> Accessibility), and modern PDF export',
+        },
+      },
     ],
     ribbonPaths: [
       'Insert -> Text -> Object (Text from File)',
       'File -> Info -> Inspect Document',
       'File -> Info -> Properties',
-      'Review -> Accessibility -> Check Accessibility',
+      {
+        byVersion: {
+          '2016': 'File -> Info -> Check Accessibility',
+          '2019': 'Review -> Accessibility -> Check Accessibility',
+          '365': 'Review -> Accessibility -> Check Accessibility',
+        },
+      },
       'Home -> Paragraph -> Show/Hide',
     ],
     examTipVi: 'Khi dùng Document Inspector để xóa Headers/Footers hoặc Hidden Text, chỉ bấm Remove All đúng mục đề yêu cầu, tránh xóa nhầm Document Properties. Trên 2019/365, Check Accessibility nằm ngay tab Review.',
+    examTipViByVersion: {
+      '2016': 'Khi dùng Document Inspector để xóa Headers/Footers hoặc Hidden Text, chỉ bấm Remove All đúng mục đề yêu cầu, tránh xóa nhầm Document Properties.',
+    },
     examTipEn: 'In Document Inspector, ONLY click Remove All for the exact categories requested by the prompt — never remove Document Properties unless explicitly instructed.',
     versionUpgradeVi: {
       '2016': 'Tập trung Inspect Document, Compatibility Checker, Text from File, Save as PDF và Properties.',
@@ -202,33 +269,66 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
     chapterCode: 'W-04',
     titleVi: 'Bảng biểu, đồ họa, SmartArt, 3D Models, Links & Header/Footer',
     titleEn: 'Tables, Graphics, SmartArt, 3D Models, Links & Headers/Footers',
+    titleViByVersion: {
+      '2016': 'Bảng biểu, đồ họa, SmartArt, Links & Header/Footer',
+    },
+    titleEnByVersion: {
+      '2016': 'Tables, Graphics, SmartArt, Links & Headers/Footers',
+    },
     versions: ['2016', '2019', '365'],
     skillsVi: [
       'Tạo & chuyển đổi bảng hai chiều: Convert Text to Table (chọn đúng Separate text at: Tabs/Commas) VÀ Convert Table to Text',
       'Chỉnh sửa bảng chuyên sâu: Insert/Delete Rows & Columns, Merge Cells, Split Cells, Split Table, AutoFit (Contents/Window/Fixed Width), Cell Margins & Cell Spacing, Sort tối đa 3 cột và hàm Formula (=SUM(ABOVE)/LEFT)',
-      'Định dạng Table Style (Banded Rows, First Column, Header Row) và bật Repeat Header Rows (Table Layout -> Data) khi bảng qua trang mới',
+      {
+        byVersion: {
+          '2016': 'Định dạng Table Style (Banded Rows, First Column, Header Row) và bật Repeat Header Rows (Table Tools -> Layout -> Data) khi bảng qua trang mới',
+          '2019': 'Định dạng Table Style (Banded Rows, First Column, Header Row) và bật Repeat Header Rows (Table Tools -> Layout -> Data) khi bảng qua trang mới',
+          '365': 'Định dạng Table Style (Table Design: Banded Rows, First Column, Header Row) và bật Repeat Header Rows (Table Layout -> Data) khi bảng qua trang mới',
+        },
+      },
       'Chèn & định dạng Pictures/Shapes/Text Box: Crop, Remove Background, Artistic Effects, Picture Styles, Wrap Text (Square/Tight/Top and Bottom), Position, Align/Group, liên kết 2 Text Box (Create Link) và Alt Text',
-      'Chèn SmartArt (chọn đúng layout tên tiếng Anh, thêm/xóa khối, Promote/Demote, Right to Left, Change Colors), SVG Icons & 3D Models (2019/365)',
+      {
+        byVersion: {
+          '2016': 'Chèn SmartArt (chọn đúng layout tên tiếng Anh, thêm/xóa khối, Promote/Demote, Right to Left, Change Colors)',
+          '2019': 'Chèn SmartArt (chọn đúng layout tên tiếng Anh, thêm/xóa khối, Promote/Demote, Right to Left, Change Colors), SVG Icons & 3D Models',
+          '365': 'Chèn SmartArt (Add Shape, Promote/Demote, Right to Left, Change Colors), SVG Icons, 3D Models & Stock Images',
+        },
+      },
       'Tạo Bookmark (không dấu cách), Hyperlink (Web, Email mailto:, Place in This Document -> Bookmark/Heading), Cover Page, Header/Footer (Different First Page, bỏ Link to Previous giữa các Section) và Page Numbers',
     ],
     skillsEn: [
       'Convert Text to Table (with exact delimiter: Tabs/Commas) AND Convert Table to Text',
       'Modify tables: Insert/Delete rows & cols, Merge/Split Cells, Split Table, AutoFit, Cell Margins & Cell Spacing, multi-column Sort, and Table Formulas',
-      'Apply Table Styles (Header Row, Banded Rows) and enable Table Layout -> Repeat Header Rows across page breaks',
+      'Apply Table Styles (Header Row, Banded Rows) and enable Repeat Header Rows across page breaks',
       'Format Pictures, Shapes, and linked Text Boxes (Create Link): Crop, Remove Background, Artistic Effects, Wrap Text, Position, Align/Group, and Alt Text',
-      'Build & edit SmartArt (Add Shape, Promote/Demote, Change Colors, SmartArt Styles), SVG Icons, and 3D Models (2019/365)',
+      {
+        byVersion: {
+          '2016': 'Build & edit SmartArt (Add Shape, Promote/Demote, Change Colors, SmartArt Styles)',
+          '2019': 'Build & edit SmartArt (Add Shape, Promote/Demote, Change Colors, SmartArt Styles), SVG Icons, and 3D Models',
+          '365': 'Build & edit SmartArt (Add Shape, Promote/Demote, Change Colors, SmartArt Styles), SVG Icons, 3D Models, and Stock Images',
+        },
+      },
       'Insert Bookmarks (no spaces), Hyperlinks (web/email/in-document), Cover Pages, Section-independent Headers/Footers (Different First Page, Link to Previous), and Page Numbers',
     ],
     ribbonPaths: [
       'Insert -> Tables -> Table',
       'Insert -> Illustrations -> Pictures',
       'Insert -> Illustrations -> SmartArt',
+      { versions: ['2019', '365'], text: 'Insert -> Illustrations -> Icons' },
       'Insert -> Links -> Bookmark',
       'Insert -> Links -> Link',
       'Insert -> Header & Footer -> Page Number',
     ],
-    examTipVi: 'Ba lỗi hay gặp ở W-04: (1) Tên Bookmark không chứa khoảng trắng và không bắt đầu bằng số; (2) Muốn Header trang 2 khác trang 1 phải bật Different First Page (hoặc tắt Link to Previous giữa hai Section); (3) Alt Text trên 2016 có cả Title + Description, còn 2019/365 chỉ có 1 ô Description ngay trên Ribbon.',
-    examTipEn: 'Top 3 traps: (1) Bookmark names cannot have spaces; (2) Disable "Link to Previous" before editing a section-specific Header/Footer; (3) Alt Text moved to a dedicated single-box Ribbon button in 2019/365.',
+    examTipVi: 'Ba lỗi hay gặp ở W-04: (1) Tên Bookmark không chứa khoảng trắng và không bắt đầu bằng số; (2) Muốn Header trang 2 khác trang 1 phải bật Different First Page (hoặc tắt Link to Previous giữa hai Section); (3) Alt Text dùng nút riêng trên Ribbon (1 ô Description) và tab ngữ cảnh mang tên Picture Format / Shape Format.',
+    examTipViByVersion: {
+      '2016': 'Ba lỗi hay gặp ở W-04: (1) Tên Bookmark không chứa khoảng trắng và không bắt đầu bằng số; (2) Muốn Header trang 2 khác trang 1 phải bật Different First Page (hoặc tắt Link to Previous giữa hai Section); (3) Alt Text trên Word 2016 nằm trong Format Picture -> Layout & Properties -> Alt Text (gồm cả Title + Description).',
+      '2019': 'Ba lỗi hay gặp ở W-04: (1) Tên Bookmark không chứa khoảng trắng và không bắt đầu bằng số; (2) Muốn Header trang 2 khác trang 1 phải bật Different First Page (hoặc tắt Link to Previous giữa hai Section); (3) Alt Text đã đưa ra nút riêng trên Ribbon (1 ô Description), còn tab ngữ cảnh trên bản 2019 gốc vẫn dùng nhóm Picture Tools.',
+    },
+    examTipEn: 'Top 3 traps: (1) Bookmark names cannot have spaces; (2) Disable "Link to Previous" before editing a section-specific Header/Footer; (3) Alt Text uses the standalone Ribbon button (single Description box) under Picture Format / Shape Format.',
+    examTipEnByVersion: {
+      '2016': 'Top 3 traps: (1) Bookmark names cannot have spaces; (2) Disable "Link to Previous" before editing a section-specific Header/Footer; (3) In Word 2016, Alt Text (Title + Description) lives inside Format Picture -> Layout & Properties.',
+      '2019': 'Top 3 traps: (1) Bookmark names cannot have spaces; (2) Disable "Link to Previous" before editing a section-specific Header/Footer; (3) Alt Text has a dedicated Ribbon button (1 Description box), while original 2019 retains Picture Tools tabs.',
+    },
     versionUpgradeVi: {
       '2016': 'Alt Text nằm trong Format Picture -> Layout & Properties -> Alt Text (Title + Description); tab tên Picture Tools / Table Tools.',
       '2019': 'Thêm SVG Icons, 3D Models và nút Alt Text tách riêng trên Ribbon (vẫn giữ nhóm tab Picture Tools / Table Tools ở bản 2019 gốc).',
@@ -256,34 +356,84 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
     chapterCode: 'W-05',
     titleVi: 'Tham chiếu (TOC, Footnote, Citation), cộng tác & in ấn',
     titleEn: 'References (TOC, Footnotes, Citations), Collaboration & Print',
+    titleViByVersion: {
+      '365': 'Tham chiếu (TOC, Footnote, Caption), cộng tác & in ấn',
+    },
+    titleEnByVersion: {
+      '365': 'References (TOC, Footnotes, Captions), Collaboration & Print',
+    },
     versions: ['2016', '2019', '365'],
     skillsVi: [
       'Chèn Footnote (cuối trang) & Endnote (cuối tài liệu), chuyển đổi qua lại (Convert all footnotes to endnotes) và đổi kiểu số (1,2,3 -> i,ii,iii hoặc Start at)',
       'Tạo Mục lục tự động (Automatic Table 1/2 hoặc Custom TOC chọn Show levels) và cập nhật sau khi sửa bài (Update Table -> Update entire table)',
-      'Quản lý nguồn trích dẫn (Manage Sources), chọn Style (APA/MLA), chèn Citation / Add New Placeholder, Bibliography và Table of Figures',
+      {
+        versions: ['2016', '2019'],
+        text: 'Quản lý nguồn trích dẫn (Manage Sources), chọn Style (APA/MLA), chèn Citation / Add New Placeholder, Bibliography và Table of Figures',
+      },
+      {
+        versions: ['365'],
+        text: 'Tạo Danh mục hình ảnh / bảng biểu (Table of Figures) và cập nhật tham chiếu chéo trong tài liệu dài',
+      },
       'Chèn Caption cho bảng/ảnh (Insert Caption -> chọn Label Table/Figure và đúng Position: Above/Below selected item) và chèn Cross-reference (Tham chiếu chéo tới Heading/Bookmark/Figure)',
-      'Cộng tác: bật Track Changes (Ctrl+Shift+E), đổi Display for Review (Simple/All Markup), Accept/Reject từng thay đổi, thêm/trả lời/xóa Comments (nhớ bấm Post trên Word 365)',
-      'Thiết lập in ấn & hiệu đính: File -> Print (Custom Print trang cụ thể, Print One Sided/Both Sides, Collate, Pages Per Sheet), AutoCorrect và Check Spelling/Editor',
+      {
+        byVersion: {
+          '2016': 'Cộng tác: bật Track Changes (Ctrl+Shift+E), đổi Display for Review (Simple/All Markup), Accept/Reject từng thay đổi và thêm/xóa Comments',
+          '2019': 'Cộng tác: bật Track Changes (Ctrl+Shift+E), đổi Display for Review (Simple/All Markup), Accept/Reject từng thay đổi, thêm/trả lời/xóa Comments và Mark as Final',
+          '365': 'Cộng tác: bật Track Changes (Ctrl+Shift+E), đổi Display for Review (Simple/All Markup), Accept/Reject thay đổi, dùng Modern Comments (nhớ bấm Post / Ctrl+Enter, Resolve/Delete)',
+        },
+      },
+      {
+        byVersion: {
+          '2016': 'Thiết lập in ấn & hiệu đính: File -> Print (Custom Print trang cụ thể, Print One Sided/Both Sides, Collate, Pages Per Sheet), AutoCorrect và Spelling & Grammar',
+          '2019': 'Thiết lập in ấn & hiệu đính: File -> Print (Custom Print trang cụ thể, Print One Sided/Both Sides, Collate, Pages Per Sheet), AutoCorrect và Spelling & Grammar',
+          '365': 'Thiết lập in ấn & hiệu đính: File -> Print (Custom Print trang cụ thể, Print One Sided/Both Sides, Collate, Pages Per Sheet), AutoCorrect và Microsoft Editor',
+        },
+      },
     ],
     skillsEn: [
       'Insert and convert Footnotes/Endnotes, and modify Number Format (1,2,3 vs i,ii,iii) and Start At settings',
       'Insert Automatic or Custom Table of Contents (Show levels) and run Update Table -> Update entire table',
-      'Manage Citation Sources, select style (APA/MLA), insert Citations/Placeholders, Bibliographies, and Table of Figures',
+      {
+        versions: ['2016', '2019'],
+        text: 'Manage Citation Sources, select style (APA/MLA), insert Citations/Placeholders, Bibliographies, and Table of Figures',
+      },
+      {
+        versions: ['365'],
+        text: 'Insert and update Table of Figures and multi-part document cross-references',
+      },
       'Insert Captions with exact Label & Position (Above vs Below selected item) and insert Cross-references to Headings/Figures',
-      'Collaborate via Track Changes (Ctrl+Shift+E), Accept/Reject changes, and Comments (Add/Reply/Resolve/Delete — click Post in 365)',
-      'Configure Print settings (specific page ranges, duplex, Pages Per Sheet), AutoCorrect, and Spelling/Editor',
+      {
+        byVersion: {
+          '2016': 'Collaborate via Track Changes (Ctrl+Shift+E), Accept/Reject changes, and legacy Comments (Add/Reply/Delete)',
+          '2019': 'Collaborate via Track Changes (Ctrl+Shift+E), Accept/Reject changes, Comments, and Mark as Final',
+          '365': 'Collaborate via Track Changes (Ctrl+Shift+E), Accept/Reject changes, and Modern Comments (click Post / Ctrl+Enter to save, Resolve/Delete)',
+        },
+      },
+      {
+        byVersion: {
+          '2016': 'Configure Print settings (specific page ranges, duplex, Pages Per Sheet), AutoCorrect, and Spelling & Grammar',
+          '2019': 'Configure Print settings (specific page ranges, duplex, Pages Per Sheet), AutoCorrect, and Spelling & Grammar',
+          '365': 'Configure Print settings (specific page ranges, duplex, Pages Per Sheet), AutoCorrect, and Microsoft Editor',
+        },
+      },
     ],
     ribbonPaths: [
       'References -> Table of Contents -> Table of Contents',
       'References -> Footnotes -> Insert Footnote',
-      'References -> Citations -> Insert Citation',
+      { versions: ['2016', '2019'], text: 'References -> Citations -> Insert Citation' },
       'References -> Captions -> Insert Caption',
       'Insert -> Links -> Cross-reference',
       'Review -> Tracking -> Track Changes',
       'Review -> Comments -> New Comment',
     ],
-    examTipVi: 'Lưu ý 2 lỗi phổ biến: (1) Caption cho bảng thường đặt "Above selected item", còn cho ảnh thường đặt "Below selected item" — luôn kiểm tra ô Position; (2) Trên Word 365, viết Comment xong cần bấm nút Post (Ctrl+Enter) để lưu lại.',
-    examTipEn: 'Watch two traps: (1) Always verify Caption Position (Above vs Below selected item); (2) In Word 365 Modern Comments, you MUST click Post (Ctrl+Enter) or the comment will not save.',
+    examTipVi: 'Lưu ý: Caption cho bảng thường đặt "Above selected item", còn cho ảnh thường đặt "Below selected item" — luôn kiểm tra kỹ ô Position trước khi bấm OK.',
+    examTipViByVersion: {
+      '365': 'Lưu ý 2 lỗi phổ biến trên Word 365: (1) Caption cho bảng thường đặt "Above selected item", còn cho ảnh thường đặt "Below selected item" — luôn kiểm tra ô Position; (2) Viết Modern Comment xong BẮT BUỘC bấm nút Post (Ctrl+Enter) mới lưu.',
+    },
+    examTipEn: 'Watch this trap: Always verify Caption Position (Above selected item for tables vs Below selected item for figures) before clicking OK.',
+    examTipEnByVersion: {
+      '365': 'Watch two traps in Word 365: (1) Always verify Caption Position (Above vs Below selected item); (2) In Modern Comments, you MUST click Post (Ctrl+Enter) or the comment will not save.',
+    },
     versionUpgradeVi: {
       '2016': 'Thi sâu Footnote/Endnote, Citation Placeholder, Update TOC, Caption và Track Changes.',
       '2019': 'Tăng trọng số Comments, Track Changes (Accept/Reject) và Mark as Final.',
@@ -317,21 +467,51 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
     titleEn: 'Workbooks, Worksheets, CSV/TXT Import & Views',
     versions: ['2016', '2019', '365'],
     skillsVi: [
-      'Nhập dữ liệu từ file ngoài (.csv / .txt phân tách bởi Tab, Comma hoặc Semicolon) vào đúng ô bắt đầu (VD: A4) qua Data -> From Text/CSV (chọn Load To -> Existing worksheet)',
+      {
+        byVersion: {
+          '2016': 'Nhập dữ liệu từ file ngoài (.csv / .txt phân tách bởi Tab, Comma hoặc Semicolon) vào đúng ô đích qua Data -> Get External Data -> From Text (Text Import Wizard 3 bước)',
+          '2019': 'Nhập dữ liệu từ file ngoài (.csv / .txt phân tách bởi Tab, Comma hoặc Semicolon) vào đúng ô bắt đầu (VD: A4) qua Data -> From Text/CSV (chọn Load To -> Existing worksheet)',
+          '365': 'Nhập dữ liệu từ file ngoài (.csv / .txt phân tách bởi Tab, Comma hoặc Semicolon) vào đúng ô bắt đầu hoặc ô lệch (offset cell) qua Data -> From Text/CSV -> Load To -> Existing worksheet',
+        },
+      },
       'Quản lý Worksheet: Insert, Delete, Rename, Move/Copy (tích Create a copy), đổi Tab Color, Hide/Unhide worksheet và chọn Nhóm nhiều sheet (Grouped Worksheets: giữ Shift/Ctrl) để định dạng/Page Setup đồng loạt',
       'Điều hướng & Liên kết: Go To / Name Box, tìm kiếm toàn Workbook, chèn & xóa Hyperlink (tới Web, Email mailto:, hoặc ô/sheet khác trong cùng file)',
-      'Chế độ xem & Cố định khung: Freeze Panes (Freeze Top Row, Freeze First Column, Freeze tại ô bất kỳ VD C3), Split window, Page Layout View, Page Break Preview, Zoom % (VD 85%) và Show Formulas (Ctrl + `)',
+      {
+        byVersion: {
+          '2016': 'Chế độ xem & Cố định khung: Freeze Panes (Freeze Top Row, Freeze First Column, Freeze tại ô bất kỳ VD C3), Split window, Page Layout View, Page Break Preview, Zoom % (VD 85%) và Show Formulas (Ctrl + `)',
+          '2019': 'Chế độ xem & Cố định khung: Freeze Panes (Freeze Top Row, Freeze First Column, Freeze tại ô bất kỳ VD C3), Split window, Page Layout View, Page Break Preview, Zoom % (VD 85%) và Show Formulas (Ctrl + `)',
+          '365': 'Chế độ xem & Cố định khung: Freeze Panes (Top Row, First Column, ô C3), Split, Sheet Views (lọc riêng không ảnh hưởng người khác), Page Layout View, Page Break Preview, Zoom % và Show Formulas (Ctrl + `)',
+        },
+      },
       'Tùy biến Quick Access Toolbar (QAT) và cấu hình Workbook Views / Document Properties (Title, Subject, Tags, Author) trong File -> Info',
     ],
     skillsEn: [
-      'Import delimited .csv / .txt files (Tab, Comma, or Semicolon) into an exact target cell (e.g. A4) via Data -> From Text/CSV -> Load To',
+      {
+        byVersion: {
+          '2016': 'Import delimited .csv / .txt files (Tab, Comma, or Semicolon) using the 3-step Text Import Wizard (Data -> Get External Data -> From Text)',
+          '2019': 'Import delimited .csv / .txt files (Tab, Comma, or Semicolon) into an exact target cell (e.g. A4) via Data -> From Text/CSV -> Load To -> Existing worksheet',
+          '365': 'Import delimited .csv / .txt files into exact or offset target cells via Power Query (Data -> From Text/CSV -> Load To -> Existing worksheet)',
+        },
+      },
       'Manage worksheets: Insert, Delete, Rename, Move/Copy (Create a copy), Tab Color, Hide/Unhide, and Grouped Worksheets (Shift/Ctrl) for batch formatting',
       'Navigate via Name Box / Go To, search across Workbook, and insert or remove Hyperlinks (web, mailto:, internal cell/sheet)',
-      'Configure Freeze Panes (Top Row, First Column, or custom cell like C3), Split, Page Layout View, Page Break Preview, Zoom %, and Show Formulas (Ctrl + `)',
+      {
+        byVersion: {
+          '2016': 'Configure Freeze Panes (Top Row, First Column, or custom cell like C3), Split, Page Layout View, Page Break Preview, Zoom %, and Show Formulas (Ctrl + `)',
+          '2019': 'Configure Freeze Panes (Top Row, First Column, or custom cell like C3), Split, Page Layout View, Page Break Preview, Zoom %, and Show Formulas (Ctrl + `)',
+          '365': 'Configure Freeze Panes, Split, Sheet Views, Page Layout View, Page Break Preview, Zoom %, and Show Formulas (Ctrl + `)',
+        },
+      },
       'Customize the Quick Access Toolbar (QAT) and edit Document Properties (Title, Subject, Tags) under File -> Info',
     ],
     ribbonPaths: [
-      'Data -> Get & Transform -> From Text/CSV',
+      {
+        byVersion: {
+          '2016': 'Data -> Get External Data -> From Text',
+          '2019': 'Data -> Get & Transform -> From Text/CSV',
+          '365': 'Data -> Get & Transform -> From Text/CSV',
+        },
+      },
       'View -> Window -> Freeze Panes',
       'View -> Workbook Views -> Page Break Preview',
       'Formulas -> Formula Auditing -> Show Formulas',
@@ -414,24 +594,76 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
     weekLabel: 'Tuần 7-9 - Ch 5',
     weekLabelEn: 'Week 7-9 - Ch 5',
     chapterCode: 'E-03',
-    titleVi: 'Công thức, tham chiếu (3-D, Table) & các hàm MOS (2016 - 365)',
-    titleEn: 'Formulas, References (3-D, Table) & MOS Functions (2016 - 365)',
+    titleVi: 'Công thức, tham chiếu (3-D, Table) & các hàm trọng tâm',
+    titleEn: 'Formulas, References (3-D, Table) & Core MOS Functions',
+    titleViByVersion: {
+      '2016': 'Công thức, tham chiếu (3-D, Table) & các hàm MOS 2016',
+      '2019': 'Công thức, tham chiếu (3-D, Table) & các hàm MOS 2019',
+      '365': 'Công thức, tham chiếu (3-D, Table) & hàm mảng động MOS 365',
+    },
+    titleEnByVersion: {
+      '2016': 'Formulas, References (3-D, Table) & MOS 2016 Functions',
+      '2019': 'Formulas, References (3-D, Table) & MOS 2019 Functions',
+      '365': 'Formulas, References (3-D, Table) & MOS 365 Dynamic Array Functions',
+    },
     versions: ['2016', '2019', '365'],
     skillsVi: [
       'Thành thạo 5 loại tham chiếu: Tương đối (A1), Tuyệt đối ($A$1), Hỗn hợp ($A1 / A$1), Tham chiếu 3-D xuyên nhiều sheet (=SUM(Q1:Q4!B2)) và Tham chiếu cấu trúc trong Excel Table (=[@Qty]*[@UnitPrice] hoặc OrdersTable[Amount])',
       'Nhóm hàm cơ bản & đếm (100% có trong đề): SUM, AVERAGE, MIN, MAX, COUNT (chỉ đếm số), COUNTA (đếm ô không rỗng), COUNTBLANK và SUBTOTAL',
-      'Nhóm hàm văn bản: LEFT, RIGHT, MID, LEN, TRIM, UPPER, LOWER, PROPER, CONCATENATE (2016), CONCAT & TEXTJOIN (2019/365)',
-      'Nhóm hàm Logic & Thống kê có điều kiện (ăn điểm cao nhất): IF, AND, OR, NOT, SUMIF/SUMIFS, COUNTIF/COUNTIFS, AVERAGEIF/AVERAGEIFS, cộng thêm IFS, SWITCH, MAXIFS, MINIFS (2019/365)',
-      'Nhóm hàm mảng động MOS 365: UNIQUE, SORT, SORTBY, SEQUENCE và RANDBETWEEN (kết hợp Paste Values)',
-      'Nhóm hàm Tra cứu mở rộng (hữu ích thực tế & thi Expert): VLOOKUP, HLOOKUP, INDEX/MATCH, XLOOKUP (365) và FILTER',
+      {
+        byVersion: {
+          '2016': 'Nhóm hàm văn bản: LEFT, RIGHT, MID, LEN, TRIM, UPPER, LOWER, PROPER và CONCATENATE',
+          '2019': 'Nhóm hàm văn bản: LEFT, RIGHT, MID, LEN, TRIM, UPPER, LOWER, PROPER, CONCAT và TEXTJOIN',
+          '365': 'Nhóm hàm văn bản: LEFT, RIGHT, MID, LEN, TRIM, UPPER, LOWER, PROPER, CONCAT và TEXTJOIN',
+        },
+      },
+      {
+        byVersion: {
+          '2016': 'Nhóm hàm Logic & Thống kê có điều kiện (ăn điểm cao nhất): IF, IF lồng nhau, AND, OR, NOT, SUMIF/SUMIFS, COUNTIF/COUNTIFS và AVERAGEIF/AVERAGEIFS',
+          '2019': 'Nhóm hàm Logic & Thống kê có điều kiện (ăn điểm cao nhất): IF, AND, OR, NOT, SUMIF/SUMIFS, COUNTIF/COUNTIFS, AVERAGEIF/AVERAGEIFS, cộng thêm IFS, SWITCH, MAXIFS và MINIFS',
+          '365': 'Nhóm hàm Logic & Thống kê có điều kiện (ăn điểm cao nhất): IF, AND, OR, NOT, SUMIF/SUMIFS, COUNTIF/COUNTIFS, AVERAGEIF/AVERAGEIFS, IFS, SWITCH, MAXIFS và MINIFS',
+        },
+      },
+      {
+        versions: ['365'],
+        text: 'Nhóm hàm mảng động MOS 365: UNIQUE, SORT, SORTBY, SEQUENCE và RANDBETWEEN (kết hợp Paste Values)',
+      },
+      {
+        byVersion: {
+          '2016': 'Nhóm hàm Tra cứu mở rộng (hữu ích thực tế & thi Expert): VLOOKUP, HLOOKUP và INDEX/MATCH',
+          '2019': 'Nhóm hàm Tra cứu mở rộng (hữu ích thực tế & thi Expert): VLOOKUP, HLOOKUP và INDEX/MATCH',
+          '365': 'Nhóm hàm Tra cứu mở rộng (hữu ích thực tế & thi Expert): VLOOKUP, HLOOKUP, INDEX/MATCH, XLOOKUP, XMATCH và FILTER',
+        },
+      },
     ],
     skillsEn: [
       'Master all 5 reference types: Relative (A1), Absolute ($A$1), Mixed ($A1/A$1), 3-D Sheet References (=SUM(Q1:Q4!B2)), and Table Structured References (=[@Qty]*[@Price])',
       'Core aggregation & counting: SUM, AVERAGE, MIN, MAX, COUNT (numbers only), COUNTA (non-blank), COUNTBLANK, and SUBTOTAL',
-      'Text functions: LEFT, RIGHT, MID, LEN, TRIM, UPPER, LOWER, PROPER, CONCATENATE (2016), CONCAT & TEXTJOIN (2019/365)',
-      'Conditional logic & stats: IF, AND, OR, NOT, SUMIF/SUMIFS, COUNTIF/COUNTIFS, AVERAGEIF/AVERAGEIFS, plus IFS, SWITCH, MAXIFS, MINIFS (2019/365)',
-      'MOS 365 dynamic array functions: UNIQUE, SORT, SORTBY, SEQUENCE, and RANDBETWEEN',
-      'Extended Lookup functions (real-world & Expert prep): VLOOKUP, HLOOKUP, INDEX/MATCH, XLOOKUP (365), and FILTER',
+      {
+        byVersion: {
+          '2016': 'Text functions: LEFT, RIGHT, MID, LEN, TRIM, UPPER, LOWER, PROPER, and CONCATENATE',
+          '2019': 'Text functions: LEFT, RIGHT, MID, LEN, TRIM, UPPER, LOWER, PROPER, CONCAT, and TEXTJOIN',
+          '365': 'Text functions: LEFT, RIGHT, MID, LEN, TRIM, UPPER, LOWER, PROPER, CONCAT, and TEXTJOIN',
+        },
+      },
+      {
+        byVersion: {
+          '2016': 'Conditional logic & stats: IF, nested IF, AND, OR, NOT, SUMIF/SUMIFS, COUNTIF/COUNTIFS, and AVERAGEIF/AVERAGEIFS',
+          '2019': 'Conditional logic & stats: IF, AND, OR, NOT, SUMIF/SUMIFS, COUNTIF/COUNTIFS, AVERAGEIF/AVERAGEIFS, plus IFS, SWITCH, MAXIFS, and MINIFS',
+          '365': 'Conditional logic & stats: IF, AND, OR, NOT, SUMIF/SUMIFS, COUNTIF/COUNTIFS, AVERAGEIF/AVERAGEIFS, IFS, SWITCH, MAXIFS, and MINIFS',
+        },
+      },
+      {
+        versions: ['365'],
+        text: 'MOS 365 dynamic array functions: UNIQUE, SORT, SORTBY, SEQUENCE, and RANDBETWEEN',
+      },
+      {
+        byVersion: {
+          '2016': 'Extended Lookup functions (real-world & Expert prep): VLOOKUP, HLOOKUP, and INDEX/MATCH',
+          '2019': 'Extended Lookup functions (real-world & Expert prep): VLOOKUP, HLOOKUP, and INDEX/MATCH',
+          '365': 'Extended Lookup functions (real-world & Expert prep): VLOOKUP, HLOOKUP, INDEX/MATCH, XLOOKUP, XMATCH, and FILTER',
+        },
+      },
     ],
     ribbonPaths: [
       'Formulas -> Function Library -> AutoSum',
@@ -471,17 +703,47 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
     titleEn: 'Charts, Chart Sheets & Graphic Objects',
     versions: ['2016', '2019', '365'],
     skillsVi: [
-      'Tạo đúng loại biểu đồ từ vùng chọn (lưu ý KHÔNG quét nhầm dòng Total!): Clustered/Stacked Column, Clustered/Stacked Bar, Line with Markers, 2-D/3-D Pie, Combo, Area, XY Scatter',
+      {
+        byVersion: {
+          '2016': 'Tạo đúng loại biểu đồ từ vùng chọn (lưu ý KHÔNG quét nhầm dòng Total!): Clustered/Stacked Column, Clustered/Stacked Bar, Line with Markers, 2-D/3-D Pie, Combo, Area, XY Scatter',
+          '2019': 'Tạo đúng loại biểu đồ từ vùng chọn (KHÔNG quét dòng Total!): Clustered/Stacked Column & Bar, Line with Markers, 2-D/3-D Pie, Funnel, Map Chart, Combo, Area, XY Scatter',
+          '365': 'Tạo đúng loại biểu đồ từ vùng chọn (KHÔNG quét dòng Total!): Clustered/Stacked Column & Bar, Line with Markers, 2-D/3-D Pie, Funnel, Map Chart, Combo, Area, XY Scatter',
+        },
+      },
       'Tinh chỉnh dữ liệu biểu đồ: Switch Row/Column, Select Data để thêm chuỗi dữ liệu mới (Add Series) hoặc đổi nhãn trục ngang (Horizontal Axis Labels)',
       'Định dạng thành phần biểu đồ (Chart Elements): Chart Title, Axis Titles, Legend (Top/Bottom/Right/None), Data Labels (Category Name / Percentage cho Pie), Data Table và Quick Layout / Chart Style / Change Colors',
-      'Di chuyển biểu đồ sang trang tính khác hoặc tạo Chart Sheet độc lập (Chart Design -> Move Chart -> New sheet đặt tên chính xác)',
-      'Chèn & định dạng Shapes/Pictures trên bảng tính và thêm Alt Text cho Biểu đồ, Bảng và Hình ảnh (Format Chart Area -> Alt Text hoặc chuột phải -> Edit Alt Text)',
+      {
+        byVersion: {
+          '2016': 'Di chuyển biểu đồ sang trang tính khác hoặc tạo Chart Sheet độc lập (Chart Tools -> Design -> Move Chart -> New sheet)',
+          '2019': 'Di chuyển biểu đồ sang trang tính khác hoặc tạo Chart Sheet độc lập (Chart Tools -> Design -> Move Chart -> New sheet)',
+          '365': 'Di chuyển biểu đồ sang trang tính khác hoặc tạo Chart Sheet độc lập (Chart Design -> Move Chart -> New sheet đặt tên chính xác)',
+        },
+      },
+      {
+        byVersion: {
+          '2016': 'Chèn & định dạng Shapes/Pictures trên bảng tính và thêm Alt Text cho Biểu đồ, Hình ảnh (Format Chart Area -> Size & Properties -> Alt Text)',
+          '2019': 'Chèn & định dạng Shapes/Pictures trên bảng tính và thêm Alt Text cho Biểu đồ, Bảng và Hình ảnh (chuột phải -> Edit Alt Text)',
+          '365': 'Chèn & định dạng Shapes/Pictures trên bảng tính và thêm Alt Text cho Biểu đồ, Bảng và Hình ảnh (Format -> Alt Text hoặc chuột phải -> Edit Alt Text)',
+        },
+      },
     ],
     skillsEn: [
-      'Create exact chart types while EXCLUDING Total rows: Clustered/Stacked Column & Bar, Line with Markers, 2-D/3-D Pie, Combo, Area, and XY Scatter',
+      {
+        byVersion: {
+          '2016': 'Create exact chart types while EXCLUDING Total rows: Clustered/Stacked Column & Bar, Line with Markers, 2-D/3-D Pie, Combo, Area, and XY Scatter',
+          '2019': 'Create exact chart types while EXCLUDING Total rows: Column & Bar, Line with Markers, 2-D/3-D Pie, Funnel, Map Chart, Combo, Area, and XY Scatter',
+          '365': 'Create exact chart types while EXCLUDING Total rows: Column & Bar, Line with Markers, 2-D/3-D Pie, Funnel, Map Chart, Combo, Area, and XY Scatter',
+        },
+      },
       'Modify chart data: Switch Row/Column, Select Data to Add Series or edit Horizontal Category Axis labels',
       'Configure Chart Elements: Chart Title, Axis Titles, Legend position/removal, Data Labels (Category/Percentage), Data Tables, Quick Layouts, and Chart Styles',
-      'Move charts to another worksheet or a dedicated Chart Sheet (Chart Design -> Move Chart -> New sheet)',
+      {
+        byVersion: {
+          '2016': 'Move charts to another worksheet or a dedicated Chart Sheet (Chart Tools -> Design -> Move Chart -> New sheet)',
+          '2019': 'Move charts to another worksheet or a dedicated Chart Sheet (Chart Tools -> Design -> Move Chart -> New sheet)',
+          '365': 'Move charts to another worksheet or a dedicated Chart Sheet (Chart Design -> Move Chart -> New sheet)',
+        },
+      },
       'Insert/format Shapes & Pictures and add Alt Text descriptions to Charts, Tables, and Objects',
     ],
     ribbonPaths: [
@@ -514,20 +776,52 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
     chapterCode: 'E-05',
     titleVi: 'Excel Table, sắp xếp & lọc, in ấn, Comments/Notes & Inspect Workbook',
     titleEn: 'Excel Tables, Sort/Filter, Print Setup, Comments/Notes & Inspection',
+    titleViByVersion: {
+      '2016': 'Excel Table, sắp xếp & lọc, in ấn & Inspect Workbook',
+      '2019': 'Excel Table, sắp xếp & lọc, in ấn, Comment & Inspect Workbook',
+    },
+    titleEnByVersion: {
+      '2016': 'Excel Tables, Sort/Filter, Print Setup & Inspection',
+      '2019': 'Excel Tables, Sort/Filter, Print Setup, Comments & Inspection',
+    },
     versions: ['2016', '2019', '365'],
     skillsVi: [
-      'Tạo Excel Table (Ctrl+T, chọn đúng My table has headers), đổi Table Name tại Table Design -> Properties (KHÔNG đổi ở Name Box!), thêm/xóa dòng cột và chuyển ngược về vùng thường (Convert to Range)',
+      {
+        byVersion: {
+          '2016': 'Tạo Excel Table (Ctrl+T, chọn đúng My table has headers), đổi Table Name tại Table Tools -> Design -> Properties (KHÔNG đổi ở Name Box!), thêm/xóa dòng cột và Convert to Range',
+          '2019': 'Tạo Excel Table (Ctrl+T, chọn đúng My table has headers), đổi Table Name tại Table Tools -> Design -> Properties (KHÔNG đổi ở Name Box!), thêm/xóa dòng cột và Convert to Range',
+          '365': 'Tạo Excel Table (Ctrl+T, chọn đúng My table has headers), đổi Table Name tại Table Design -> Properties (KHÔNG đổi ở Name Box!), thêm/xóa dòng cột và Convert to Range',
+        },
+      },
       'Tùy chỉnh Table Style Options: Banded Rows, Banded Columns, First/Last Column, bật/tắt Filter Button và bật Total Row (chọn đúng hàm Sum/Average/Count/Max/Min ở mũi tên từng cột)',
       'Sắp xếp nhiều cấp (Data -> Sort: Add Level, sắp xếp theo Custom List như Low/Medium/High hoặc Thứ/Tháng), Lọc (AutoFilter: Text/Number Filters, Top 10 / Top 3) và Xóa trùng lặp (Remove Duplicates theo 1 hoặc nhiều cột)',
       'Thiết lập in ấn chuẩn MOS: Orientation (Landscape/Portrait), Margins, Center on page (Horizontally/Vertically), Print Area, Print Titles (Rows $1:$1 / Columns $A:$A), Scale to Fit (Fit All Columns on One Page / Fit Sheet 1x1), Print Gridlines & Headings, Page Order (Over, then down) và Custom Header/Footer (&P of &N, &A tên sheet, &F tên file)',
-      'Phân biệt Comments vs Notes (Microsoft 365 / 2021+), lưu PDF (Entire workbook vs Active sheets) và chạy Inspect Workbook (File -> Info -> Check for Issues) + Check Accessibility',
+      {
+        byVersion: {
+          '2016': 'Quản lý Comment hộp vàng cổ điển, lưu PDF (Entire workbook vs Active sheets) và chạy Inspect Workbook (File -> Info -> Check for Issues)',
+          '2019': 'Quản lý Comment hộp vàng cổ điển, lưu PDF (Entire workbook vs Active sheets) và chạy Inspect Workbook + Check Accessibility',
+          '365': 'Phân biệt Threaded Comments vs Notes, lưu PDF (Entire workbook vs Active sheets) và chạy Inspect Workbook (File -> Info -> Check for Issues) + Check Accessibility',
+        },
+      },
     ],
     skillsEn: [
-      'Create Excel Tables (Ctrl+T), set Table Name in Table Design -> Properties (never via Name Box), add/remove rows, and Convert to Range',
+      {
+        byVersion: {
+          '2016': 'Create Excel Tables (Ctrl+T), set Table Name in Table Tools -> Design -> Properties (never via Name Box), add/remove rows, and Convert to Range',
+          '2019': 'Create Excel Tables (Ctrl+T), set Table Name in Table Tools -> Design -> Properties (never via Name Box), add/remove rows, and Convert to Range',
+          '365': 'Create Excel Tables (Ctrl+T), set Table Name in Table Design -> Properties (never via Name Box), add/remove rows, and Convert to Range',
+        },
+      },
       'Toggle Table Style Options (Banded Rows/Columns, Last Column, Filter Button) and configure Total Row functions (Sum/Average/Count/Max)',
       'Run Multi-level Sort (including Custom Lists), AutoFilter (Number/Text/Top N filters), and multi-column Remove Duplicates',
       'Configure Print Setup: Margins, Center Horizontally/Vertically, Print Area, Print Titles ($1:$1 / $A:$A), Scale to Fit, Print Gridlines & Headings, Page Order (Over then down), and Header/Footer codes (&P, &N, &A, &F)',
-      'Distinguish Threaded Comments vs legacy Notes (Microsoft 365 / 2021+), export PDF (Active sheet vs Entire workbook), and run Inspect Workbook & Check Accessibility',
+      {
+        byVersion: {
+          '2016': 'Manage classic yellow Comments, export PDF (Active sheet vs Entire workbook), and run Inspect Workbook',
+          '2019': 'Manage classic yellow Comments, export PDF (Active sheet vs Entire workbook), and run Inspect Workbook & Check Accessibility',
+          '365': 'Distinguish Threaded Comments vs legacy Notes, export PDF (Active sheet vs Entire workbook), and run Inspect Workbook & Check Accessibility',
+        },
+      },
     ],
     ribbonPaths: [
       'Insert -> Tables -> Table',
@@ -540,7 +834,15 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
       'File -> Info -> Inspect Workbook',
     ],
     examTipVi: 'Ba lỗi thường gặp ở E-05: (1) Lặp dòng tiêu đề khi in dùng Page Layout -> Print Titles ($1:$1), không phải Freeze Panes; (2) Đổi tên Excel Table tại Table Design -> Table Name; (3) Trên Excel 365, phân biệt rõ đề yêu cầu "New Comment" (bình luận hội thoại) hay "New Note" (ghi chú hộp vàng).',
+    examTipViByVersion: {
+      '2016': 'Hai lỗi thường gặp ở E-05: (1) Lặp dòng tiêu đề khi in dùng Page Layout -> Print Titles ($1:$1), không phải Freeze Panes; (2) Đổi tên Excel Table tại Table Tools -> Design -> Table Name (KHÔNG nhập vào Name Box!).',
+      '2019': 'Hai lỗi thường gặp ở E-05: (1) Lặp dòng tiêu đề khi in dùng Page Layout -> Print Titles ($1:$1), không phải Freeze Panes; (2) Đổi tên Excel Table tại Table Tools -> Design -> Table Name (bản 2019 gốc vẫn dùng 1 loại Comment hộp vàng).',
+    },
     examTipEn: 'Top 3 pitfalls: (1) Repeating rows on PRINT uses Page Layout -> Print Titles ($1:$1), NOT Freeze Panes; (2) Rename Tables under Table Design -> Table Name; (3) In Excel 365, check whether the task asks for a Threaded Comment or a yellow Note.',
+    examTipEnByVersion: {
+      '2016': 'Top 2 pitfalls: (1) Repeating rows on PRINT uses Page Layout -> Print Titles ($1:$1), NOT Freeze Panes; (2) Rename Tables under Table Tools -> Design -> Table Name (never the Name Box).',
+      '2019': 'Top 2 pitfalls: (1) Repeating rows on PRINT uses Page Layout -> Print Titles ($1:$1), NOT Freeze Panes; (2) Rename Tables under Table Tools -> Design -> Table Name.',
+    },
     versionUpgradeVi: {
       '2016': 'Tab tên "Table Tools -> Design"; chỉ có 1 loại Comment hộp vàng cổ điển.',
       '2019': 'Vẫn dùng Comment hộp vàng cổ điển & nhóm tab "Table Tools -> Design" ở bản 2019 gốc; tăng câu Print Gridlines/Headings.',
@@ -663,13 +965,37 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
     chapterCode: 'P-03',
     titleVi: 'Hình ảnh, Shapes (Merge/Align), bảng, biểu đồ, SmartArt, 3D Models & Media',
     titleEn: 'Pictures, Shapes (Merge/Align), Tables, Charts, SmartArt, 3D Models & Media',
+    titleViByVersion: {
+      '2016': 'Hình ảnh, Shapes (Merge/Align), bảng, biểu đồ, SmartArt & Media',
+    },
+    titleEnByVersion: {
+      '2016': 'Pictures, Shapes (Merge/Align), Tables, Charts, SmartArt & Media',
+    },
     versions: ['2016', '2019', '365'],
     skillsVi: [
-      'Định dạng Ảnh (Picture Format): Crop to Shape, Crop theo tỷ lệ, Picture Styles, Artistic Effects, Remove Background, Reset Picture, Compress Pictures và Alt Text',
+      {
+        byVersion: {
+          '2016': 'Định dạng Ảnh (Picture Tools -> Format): Crop to Shape, Crop theo tỷ lệ, Picture Styles, Artistic Effects, Remove Background, Reset Picture, Compress Pictures và Alt Text',
+          '2019': 'Định dạng Ảnh (Picture Tools -> Format): Crop to Shape, Crop theo tỷ lệ, Picture Styles, Artistic Effects, Remove Background, Reset Picture, Compress Pictures và Alt Text',
+          '365': 'Định dạng Ảnh (Picture Format): Crop to Shape, Crop theo tỷ lệ, Picture Styles, Artistic Effects, Remove Background, Reset Picture, Compress Pictures và Alt Text',
+        },
+      },
       'Thao tác Shapes nâng cao: Merge Shapes (Union, Combine, Fragment, Intersect, Subtract), Align (Align to Slide vs Align Selected Objects), Distribute Horizontally/Vertically, Group/Ungroup, Rotate/Flip và sắp xếp lớp (Bring Forward/Send Backward/Selection Pane)',
-      'Chèn & định dạng Bảng (Table Design/Layout): thêm/xóa/gộp ô, Distribute Rows/Columns, Table Styles (Header Row, Banded Rows, First Column)',
+      {
+        byVersion: {
+          '2016': 'Chèn & định dạng Bảng (Table Tools -> Design/Layout): thêm/xóa/gộp ô, Distribute Rows/Columns, Table Styles (Header Row, Banded Rows, First Column)',
+          '2019': 'Chèn & định dạng Bảng (Table Tools -> Design/Layout): thêm/xóa/gộp ô, Distribute Rows/Columns, Table Styles (Header Row, Banded Rows, First Column)',
+          '365': 'Chèn & định dạng Bảng (Table Design/Layout): thêm/xóa/gộp ô, Distribute Rows/Columns, Table Styles (Header Row, Banded Rows, First Column)',
+        },
+      },
       'Chèn Biểu đồ trong PPT (Insert -> Chart), chỉnh sửa/nhập dữ liệu từ Excel (Edit Data in Excel), đổi loại Chart, bật Chart Elements và thêm SmartArt (Add Shape, Promote/Demote, Change Colors)',
-      'Chèn 3D Models (2019/365: đổi 3D Model Views, hiệu ứng Turntable/Swing) & SVG Icons',
+      {
+        versions: ['2019', '365'],
+        byVersion: {
+          '2019': 'Chèn 3D Models (đổi 3D Model Views, hiệu ứng Turntable/Swing) & SVG Icons',
+          '365': 'Chèn 3D Models (đổi 3D Model Views, hiệu ứng Turntable/Swing), SVG Icons, Stock Images & Cameo (camera trực tiếp)',
+        },
+      },
       'Chèn Audio/Video (Insert -> Media): Trim Video/Audio (Start/End Time), Fade In/Out, Start (Automatically/In Click Sequence), Play Across Slides, Loop until Stopped, Hide During Show và File -> Info -> Compress Media',
     ],
     skillsEn: [
@@ -677,13 +1003,19 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
       'Master Shapes: Merge Shapes (Union/Combine/Subtract/Intersect), Align (to Slide vs Selected Objects), Distribute, Group/Ungroup, Rotate/Flip, and Selection Pane layering',
       'Build & format Tables: Insert/Delete/Merge cells, Distribute Rows/Columns, and Table Style Options (Header Row, First Column)',
       'Insert Charts, Edit Data in Excel, change chart types/elements, and build/modify SmartArt (Add Shape, Promote/Demote)',
-      'Insert & orient 3D Models (2019/365: 3D Views, Turntable/Swing) and SVG Icons',
+      {
+        versions: ['2019', '365'],
+        byVersion: {
+          '2019': 'Insert & orient 3D Models (3D Views, Turntable/Swing) and SVG Icons',
+          '365': 'Insert & orient 3D Models (3D Views, Turntable/Swing), SVG Icons, Stock Images, and Cameo live camera',
+        },
+      },
       'Configure Audio/Video Playback: Trim Video/Audio, Fade In/Out, Start Automatically, Play Across Slides, Loop, Hide During Show, and Compress Media',
     ],
     ribbonPaths: [
       'Insert -> Illustrations -> Pictures',
       'Insert -> Illustrations -> Shapes',
-      'Insert -> Illustrations -> 3D Models',
+      { versions: ['2019', '365'], text: 'Insert -> Illustrations -> 3D Models' },
       'Insert -> Illustrations -> Chart',
       'Insert -> Tables -> Table',
       'Insert -> Media -> Video',
@@ -710,30 +1042,60 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
     weekLabel: 'Chuyên đề 6-7',
     weekLabelEn: 'Topic 6-7',
     chapterCode: 'P-04',
-    titleVi: 'Transitions (Morph), Animations, Hyperlink & Zoom (2019/365)',
-    titleEn: 'Transitions (Morph), Animations, Links & Zoom (2019/365)',
+    titleVi: 'Transitions (Morph), Animations, Hyperlink & Zoom',
+    titleEn: 'Transitions (Morph), Animations, Links & Zoom',
+    titleViByVersion: {
+      '2016': 'Transitions, Animations, Hyperlink & Action Buttons',
+    },
+    titleEnByVersion: {
+      '2016': 'Transitions, Animations, Hyperlinks & Action Buttons',
+    },
     versions: ['2016', '2019', '365'],
     skillsVi: [
-      'Áp dụng Transitions (Fade, Push, Wipe, Morph...), Effect Options (From Left/Right, Morph: Objects/Words/Characters), Sound, Duration, Advance Slide After và phân biệt Apply To All vs chỉ 1 slide',
+      {
+        byVersion: {
+          '2016': 'Áp dụng Transitions (Fade, Push, Wipe...), Effect Options (From Left/Right...), Sound, Duration, Advance Slide After và phân biệt Apply To All vs chỉ 1 slide',
+          '2019': 'Áp dụng Transitions (Fade, Push, Wipe, Morph...), Effect Options (From Left/Right, Morph: Objects/Words/Characters), Sound, Duration, Advance Slide After và phân biệt Apply To All vs chỉ 1 slide',
+          '365': 'Áp dụng Transitions (Fade, Push, Wipe, Morph...), Effect Options (Morph: Objects/Words/Characters), Sound, Duration, Advance Slide After và Apply To All vs 1 slide',
+        },
+      },
       'Áp dụng Animations: Entrance, Emphasis, Exit và Motion Paths (Lines/Arcs/Custom Path), Effect Options (By Paragraph / All at Once / Direction)',
       'Quản lý nhiều hoạt ảnh trên CÙNG 1 đối tượng bằng Add Animation (KHÔNG chọn ở gallery chính!), mở Animation Pane để đổi thứ tự (Reorder), chỉnh Start (On Click / With Previous / After Previous), Duration, Delay và sao chép hiệu ứng bằng Animation Painter',
       'Chèn Hyperlink (tới Slide khác trong bài, Web, File hoặc Email) và nút tương tác Action Buttons (Insert -> Shapes -> Action Buttons: Next, Home, Return)',
-      'Tạo điều hướng Zoom trên 2019/365 (Insert -> Links -> Zoom): Summary Zoom (tạo slide mục lục tự động), Section Zoom và Slide Zoom (lưu ý tùy chọn Return to Zoom)',
+      {
+        versions: ['2019', '365'],
+        text: 'Tạo điều hướng Zoom (Insert -> Links -> Zoom): Summary Zoom (tạo slide mục lục tự động), Section Zoom và Slide Zoom (lưu ý tùy chọn Return to Zoom)',
+      },
     ],
     skillsEn: [
-      'Apply Transitions (Fade, Wipe, Morph...), Effect Options (Objects/Words/Characters for Morph), Sound, Duration, Advance After, and Apply To All',
+      {
+        byVersion: {
+          '2016': 'Apply Transitions (Fade, Push, Wipe...), Effect Options, Sound, Duration, Advance After, and Apply To All',
+          '2019': 'Apply Transitions (Fade, Wipe, Morph...), Effect Options (Objects/Words/Characters for Morph), Sound, Duration, Advance After, and Apply To All',
+          '365': 'Apply Transitions (Fade, Wipe, Morph...), Effect Options (Objects/Words/Characters for Morph), Sound, Duration, Advance After, and Apply To All',
+        },
+      },
       'Apply Entrance, Emphasis, Exit, and Motion Path animations with Effect Options (By Paragraph / Direction)',
       'Stack multiple animations on one object using Add Animation (NOT the main gallery), reorder/time in Animation Pane (With/After Previous, Delay), and copy via Animation Painter',
       'Insert Hyperlinks (slide/web/email) and interactive Action Buttons (Insert -> Shapes -> Action Buttons)',
-      'Create Summary Zoom, Section Zoom, and Slide Zoom (with Return to Zoom) in PowerPoint 2019/365',
+      {
+        versions: ['2019', '365'],
+        text: 'Create Summary Zoom, Section Zoom, and Slide Zoom (with Return to Zoom) under Insert -> Links -> Zoom',
+      },
     ],
     ribbonPaths: [
-      'Transitions -> Transition to This Slide -> Morph',
+      {
+        byVersion: {
+          '2016': 'Transitions -> Transition to This Slide -> Fade',
+          '2019': 'Transitions -> Transition to This Slide -> Morph',
+          '365': 'Transitions -> Transition to This Slide -> Morph',
+        },
+      },
       'Transitions -> Timing -> Apply To All',
       'Animations -> Advanced Animation -> Add Animation',
       'Animations -> Advanced Animation -> Animation Pane',
       'Animations -> Advanced Animation -> Animation Painter',
-      'Insert -> Links -> Zoom',
+      { versions: ['2019', '365'], text: 'Insert -> Links -> Zoom' },
       'Insert -> Links -> Action',
     ],
     examTipVi: 'Lỗi dễ mất điểm ở PowerPoint: muốn thêm hiệu ứng thứ 2 (ví dụ vừa Fly In vừa Spin) cho cùng một đối tượng, cần bấm "Add Animation". Nếu chọn trực tiếp trong bảng Animation chính, hiệu ứng cũ sẽ bị thay thế.',
@@ -765,23 +1127,53 @@ export const CURRICULUM_MODULES: CurriculumModule[] = [
       'Sử dụng Rehearse Timings (ghi thời gian chuyển slide), Presenter View và ẩn/hiện slide (Hide Slide)',
       'Thiết lập in ấn chuẩn đề thi MOS (File -> Print): in Handouts (3 Slides có dòng ghi chú / 6 Slides Horizontal), in Notes Pages, in Outline, chế độ màu Grayscale / Pure Black and White, tích chọn Frame Slides / Print Comments / High Quality',
       'Nhúng phông chữ vào file để không lỗi font sang máy khác: File -> Options -> Save -> tích "Embed fonts in the file" (chọn đúng Embed only the characters used hay Embed all characters)',
-      'Kiểm tra trước khi nộp: Properties (Title/Subject/Comments), Inspect Presentation (xóa Comments/Presentation Notes/Off-Slide Content), Check Accessibility & chỉnh thứ tự đọc bằng Reading Order Pane (365)',
-      'Xuất bản bài thuyết trình (File -> Export): Create PDF/XPS, Create a Video (chọn độ phân giải HD/Full HD, Use Recorded Timings), Create Handouts (sang Word) và Create an Animated GIF (365)',
+      {
+        byVersion: {
+          '2016': 'Kiểm tra trước khi nộp: Properties (Title/Subject/Comments), Inspect Presentation (xóa Comments/Presentation Notes/Off-Slide Content) và Check Accessibility',
+          '2019': 'Kiểm tra trước khi nộp: Properties (Title/Subject/Comments), Inspect Presentation (xóa Comments/Presentation Notes/Off-Slide Content) và Review -> Check Accessibility',
+          '365': 'Kiểm tra trước khi nộp: Properties (Title/Subject/Comments), Inspect Presentation (xóa Comments/Presentation Notes/Off-Slide Content), Check Accessibility & chỉnh thứ tự đọc bằng Reading Order Pane',
+        },
+      },
+      {
+        byVersion: {
+          '2016': 'Xuất bản bài thuyết trình (File -> Export): Create PDF/XPS, Create a Video (chọn độ phân giải HD/Full HD, Use Recorded Timings) và Create Handouts (sang Word)',
+          '2019': 'Xuất bản bài thuyết trình (File -> Export): Create PDF/XPS, Create a Video (HD/Full HD/4K, Use Recorded Timings) và Create Handouts (sang Word)',
+          '365': 'Xuất bản bài thuyết trình (File -> Export): Create PDF/XPS, Create a Video (HD/Full HD/4K, Use Recorded Timings), Create Handouts (sang Word) và Create an Animated GIF',
+        },
+      },
     ],
     skillsEn: [
       'Create Custom Slide Shows and configure Set Up Slide Show (Kiosk mode, Loop continuously until Esc, Show without animation)',
       'Use Rehearse Timings, Presenter View, and Hide Slide',
       'Configure MOS Print settings: Handouts (3 Slides / 6 Slides Horizontal), Notes Pages, Grayscale / Pure Black and White, Frame Slides, and Print Comments',
       'Embed fonts into the presentation: File -> Options -> Save -> Embed fonts in the file (characters used vs all characters)',
-      'Finalize decks: Properties, Inspect Presentation (remove Notes/Comments/Off-Slide Content), Check Accessibility, and Reading Order Pane (365)',
-      'Export presentations: PDF/XPS, Create a Video (resolution & timings), Create Handouts, and Animated GIF (365)',
+      {
+        byVersion: {
+          '2016': 'Finalize decks: Properties, Inspect Presentation (remove Notes/Comments/Off-Slide Content), and Check Accessibility',
+          '2019': 'Finalize decks: Properties, Inspect Presentation (remove Notes/Comments/Off-Slide Content), and Review -> Check Accessibility',
+          '365': 'Finalize decks: Properties, Inspect Presentation (remove Notes/Comments/Off-Slide Content), Check Accessibility, and Reading Order Pane',
+        },
+      },
+      {
+        byVersion: {
+          '2016': 'Export presentations: PDF/XPS, Create a Video (HD resolution & timings), and Create Handouts',
+          '2019': 'Export presentations: PDF/XPS, Create a Video (4K resolution & timings), and Create Handouts',
+          '365': 'Export presentations: PDF/XPS, Create a Video (4K resolution & timings), Create Handouts, and Create an Animated GIF',
+        },
+      },
     ],
     ribbonPaths: [
       'Slide Show -> Start Slide Show -> Custom Slide Show',
       'Slide Show -> Set Up -> Set Up Slide Show',
       'Slide Show -> Set Up -> Rehearse Timings',
       'File -> Info -> Inspect Presentation',
-      'Review -> Accessibility -> Check Accessibility',
+      {
+        byVersion: {
+          '2016': 'File -> Info -> Check Accessibility',
+          '2019': 'Review -> Accessibility -> Check Accessibility',
+          '365': 'Review -> Accessibility -> Check Accessibility',
+        },
+      },
       'File -> Export -> Create a Video',
       'File -> Export -> Create Handouts',
     ],

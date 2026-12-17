@@ -345,7 +345,8 @@ export function computeSubjectScorePrediction(
 
 export function buildMistakeProjects(
   missedTasks: Record<string, MissedTaskRecord>,
-  subjectFilter: MosSubject | 'all'
+  subjectFilter: MosSubject | 'all',
+  version?: MosVersion
 ): { project: ExamProject; missedCount: number; missedTaskIds: string[] }[] {
   const byProject = new Map<string, string[]>();
   for (const m of Object.values(missedTasks)) {
@@ -359,6 +360,7 @@ export function buildMistakeProjects(
   for (const [pid, taskIds] of byProject.entries()) {
     const project = EXAM_PROJECTS.find((p) => p.id === pid);
     if (!project) continue;
+    if (version && !project.versions.includes(version)) continue;
     out.push({ project, missedCount: taskIds.length, missedTaskIds: taskIds });
   }
   return out.sort((a, b) => b.missedCount - a.missedCount);

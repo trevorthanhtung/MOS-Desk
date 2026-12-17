@@ -7,8 +7,13 @@ import {
   X,
 } from './AppIcons';
 import { useTranslation } from '../locales';
-import { CURRICULUM_MODULES, VERSION_DIFF_MATRIX, type CurriculumModule } from '../data/curriculum';
-import { OFFICE_RIBBONS } from '../data/ribbon';
+import {
+  CURRICULUM_MODULES,
+  VERSION_DIFF_MATRIX,
+  resolveModuleContent,
+  type CurriculumModule,
+} from '../data/curriculum';
+import { getOfficeRibbonTabs } from '../data/ribbon';
 import {
   isTauriDesktop,
   openLocalFile,
@@ -90,10 +95,14 @@ interface RibbonSpotlight {
 }
 
 /** Resolves a "Tab -> Group -> Command" string to an exact RibbonSimulator spotlight if available. */
-function resolveRibbonSpotlight(subject: MosSubject, path: string): RibbonSpotlight | null {
+function resolveRibbonSpotlight(
+  subject: MosSubject,
+  path: string,
+  version: MosVersion
+): RibbonSpotlight | null {
   const parts = path.split('->').map((p) => p.trim()).filter(Boolean);
   if (parts.length < 2) return null;
-  const tabs = OFFICE_RIBBONS[subject];
+  const tabs = getOfficeRibbonTabs(subject, version);
   const tab = tabs.find((t) => t.name.toLowerCase() === parts[0].toLowerCase());
   if (!tab) return null;
 
@@ -173,6 +182,10 @@ export function CurriculumView({
   } | null>(null);
 
   useEffect(() => {
+    setActiveRibbonPath(null);
+  }, [version]);
+
+  useEffect(() => {
     let active = true;
     scanLocalVault(customVaultDir || undefined)
       .then((res) => {
@@ -224,25 +237,28 @@ export function CurriculumView({
   const filteredModules = useMemo(() => {
     const q = search.trim().toLowerCase();
     return CURRICULUM_MODULES.filter((m) => {
+      if (!m.versions.includes(version)) return false;
       if (subjectFilter !== 'all' && m.subject !== subjectFilter) return false;
       if (!q) return true;
+      const vi = resolveModuleContent(m, version, 'vi');
+      const en = resolveModuleContent(m, version, 'en');
       const hay = [
-        m.titleVi,
-        m.titleEn,
+        vi.title,
+        en.title,
         m.weekLabel,
         m.weekLabelEn,
         m.chapterCode,
-        ...m.skillsVi,
-        ...m.skillsEn,
-        ...m.ribbonPaths,
-        m.examTipVi,
-        m.examTipEn,
+        ...vi.skills,
+        ...en.skills,
+        ...vi.ribbonPaths,
+        vi.examTip,
+        en.examTip,
       ]
         .join(' ')
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [subjectFilter, search]);
+  }, [subjectFilter, search, version]);
 
   const filteredDiff = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -369,11 +385,13 @@ export function CurriculumView({
             <div className="divide-y divide-[var(--border-hairline)]">
               {filteredModules.map((mod) => {
                 const isOpen = expandedId === mod.id;
-                const title = lang === 'vi' ? mod.titleVi : mod.titleEn;
-                const skills = lang === 'vi' ? mod.skillsVi : mod.skillsEn;
-                const tip = lang === 'vi' ? mod.examTipVi : mod.examTipEn;
-                const upgrade =
-                  lang === 'vi' ? mod.versionUpgradeVi[version] : mod.versionUpgradeEn[version];
+                const {
+                  title,
+                  skills,
+                  ribbonPaths,
+                  examTip: tip,
+                  versionNote: upgrade,
+                } = resolveModuleContent(mod, version, lang);
                 const pdfs = modulePdfsMap.get(mod.id) ?? [];
                 const primaryPdf = pdfs[0];
 
@@ -485,8 +503,8 @@ export function CurriculumView({
                                 </span>
                               </div>
                               <div className="divide-y divide-[var(--border-hairline)] overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)]">
-                                {mod.ribbonPaths.map((rp, idx) => {
-                                  const spotlight = resolveRibbonSpotlight(mod.subject, rp);
+                                {ribbonPaths.map((rp, idx) => {
+                                  const spotlight = resolveRibbonSpotlight(mod.subject, rp, version);
                                   const isSelected =
                                     activeRibbonPath?.modId === mod.id &&
                                     activeRibbonPath.path === rp;
@@ -530,6 +548,7 @@ export function CurriculumView({
                                 </div>
                                 <RibbonSimulator
                                   subject={mod.subject}
+                                  version={version}
                                   spotlight={activeRibbonPath.spotlight}
                                   compact
                                 />

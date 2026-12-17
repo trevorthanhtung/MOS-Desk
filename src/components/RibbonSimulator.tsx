@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { OFFICE_RIBBONS } from '../data/ribbon';
-import type { MosSubject } from '../lib/tauri';
+import { getOfficeRibbonTabs } from '../data/ribbon';
+import type { MosSubject, MosVersion } from '../lib/tauri';
 
 interface RibbonSimulatorProps {
   subject: MosSubject;
+  version?: MosVersion;
   /** When set, spotlights this Tab -> Group -> Command visually (Training Hint Mode) */
   spotlight?: {
     tab: string;
@@ -40,12 +41,13 @@ const ACCENT_BTN: Record<MosSubject, string> = {
 
 export function RibbonSimulator({
   subject,
+  version = '365',
   spotlight,
   onCommandClick,
   compact = false,
   feedbackCommand,
 }: RibbonSimulatorProps) {
-  const tabs = OFFICE_RIBBONS[subject];
+  const tabs = getOfficeRibbonTabs(subject, version);
   const [selectedTab, setSelectedTab] = useState<string>(
     spotlight?.tab ?? tabs[1]?.name ?? tabs[0].name
   );
@@ -56,7 +58,7 @@ export function RibbonSimulator({
     } else if (!tabs.some((t) => t.name === selectedTab)) {
       setSelectedTab(tabs[1]?.name ?? tabs[0].name);
     }
-  }, [subject, spotlight?.tab]);
+  }, [subject, version, spotlight?.tab]);
 
   const activeTabDef = tabs.find((t) => t.name === selectedTab) ?? tabs[0];
 

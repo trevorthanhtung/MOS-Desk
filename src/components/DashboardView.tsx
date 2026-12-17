@@ -9,7 +9,7 @@ import { computeSubjectScorePrediction } from '../lib/examAnalytics';
 import { isFullExamScoreEntry, type ScoreHistoryEntry, type UserProgressState } from '../lib/storage';
 import { isCardDue } from '../lib/fsrs';
 import { EXAM_PROJECTS, FULL_MOCK_EXAMS } from '../data/exams';
-import { FLASHCARDS } from '../data/drills';
+import { FLASHCARDS, matchesMosVersion } from '../data/drills';
 import type {
   FullExamGradeReport,
   MosSubject,
@@ -190,8 +190,13 @@ export function DashboardView({
     };
   }, [mockMenuOpen]);
 
+  const versionProjects = useMemo(
+    () => EXAM_PROJECTS.filter((p) => p.versions.includes(version)),
+    [version]
+  );
+
   const passedProjectIds = useMemo(() => {
-    const validIds = new Set(EXAM_PROJECTS.map((p) => p.id));
+    const validIds = new Set(versionProjects.map((p) => p.id));
     const passed = new Set<string>(
       (progress.passedProjectIds ?? []).filter((id) => validIds.has(id))
     );
@@ -218,14 +223,14 @@ export function DashboardView({
       }
     }
     return passed;
-  }, [progress.passedProjectIds, progress.scoreHistory]);
+  }, [progress.passedProjectIds, progress.scoreHistory, versionProjects]);
 
   const fullExamScores = useMemo(
     () => progress.scoreHistory.filter(isFullExamScoreEntry),
     [progress.scoreHistory]
   );
 
-  const totalProjects = EXAM_PROJECTS.length;
+  const totalProjects = versionProjects.length;
   const projectsDone = passedProjectIds.size;
   const projectsPct = totalProjects ? Math.round((projectsDone / totalProjects) * 100) : 0;
   const examsPassed = fullExamScores.filter((s) => s.passed || s.score >= 700).length;
@@ -249,11 +254,18 @@ export function DashboardView({
   const activePred = subjectPredictions[readinessSubject];
   const readinessScore = activePred.hasData ? activePred.projectedScore : 0;
   const readinessPct = Math.min(100, Math.round((readinessScore / 1000) * 100));
-  const flashcardsMastered = progress.masteredFlashcards.length;
+  const versionFlashcards = useMemo(
+    () => FLASHCARDS.filter((c) => matchesMosVersion(c.versions, version)),
+    [version]
+  );
+  const flashcardsMastered = useMemo(() => {
+    const valid = new Set(versionFlashcards.map((c) => c.id));
+    return progress.masteredFlashcards.filter((id) => valid.has(id)).length;
+  }, [versionFlashcards, progress.masteredFlashcards]);
   const dueFlashcardsCount = useMemo(() => {
     const now = new Date();
-    return FLASHCARDS.filter((c) => isCardDue(progress.fsrsCards?.[c.id], now)).length;
-  }, [progress.fsrsCards]);
+    return versionFlashcards.filter((c) => isCardDue(progress.fsrsCards?.[c.id], now)).length;
+  }, [versionFlashcards, progress.fsrsCards]);
 
   const filteredScores = useMemo(() => {
     if (subjectFilter === 'all') return progress.scoreHistory;
@@ -313,7 +325,7 @@ export function DashboardView({
   }
 
   const subjectStats = (['word', 'excel', 'powerpoint'] as const).map((sub) => {
-    const projects = EXAM_PROJECTS.filter((p) => p.subject === sub);
+    const projects = versionProjects.filter((p) => p.subject === sub);
     const done = projects.filter((p) => passedProjectIds.has(p.id)).length;
     const pct = projects.length ? Math.round((done / projects.length) * 100) : 0;
     return {
@@ -503,7 +515,7 @@ export function DashboardView({
                 {flashcardsMastered}
               </span>
               <span className="font-mono text-sm tabular-nums text-[var(--text-muted)]">
-                / {FLASHCARDS.length}
+                / {versionFlashcards.length}
               </span>
             </div>
             <div className="mt-2 truncate text-xs tabular-nums">
