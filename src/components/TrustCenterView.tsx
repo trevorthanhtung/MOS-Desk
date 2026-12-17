@@ -7,14 +7,27 @@ import {
 } from './AppIcons';
 import { useTranslation } from '../locales';
 import {
+  checkForUpdate,
   checkOfficeHealth,
+  closeAppWindow,
+  downloadAndRunUpdate,
+  exportProgressJsonNative,
+  importProgressJsonNative,
   isTauriDesktop,
   openExternalUrl,
+  openWorkspaceFolder,
   type EnvironmentInfo,
   type MosSubject,
   type MosVersion,
   type OfficeHealthReport,
+  type UpdateCheckResult,
 } from '../lib/tauri';
+import {
+  parseProgressBackup,
+  serializeProgressBackup,
+  todayIso,
+  type UserProgressState,
+} from '../lib/storage';
 import { OfficeAppLogo } from './SubjectBadge';
 
 export const AUTHOR_SITE_URL = 'https://tranthanhtung-trevor.vercel.app/';
@@ -25,6 +38,11 @@ interface TrustCenterViewProps {
   mode: 'donate' | 'feedback' | 'privacy';
   version: MosVersion;
   envInfo: EnvironmentInfo;
+  envReady?: boolean;
+  progress: UserProgressState;
+  updateInfo: UpdateCheckResult | null;
+  onUpdateInfoChange: (next: UpdateCheckResult | null) => void;
+  onImportProgress: (next: UserProgressState) => void;
   onOpenPrivacyPage: () => void;
   onResetProgress: () => Promise<void>;
 }
@@ -80,14 +98,19 @@ export function TrustCenterView({
   mode,
   version,
   envInfo,
+  envReady = true,
+  progress,
+  updateInfo,
+  onUpdateInfoChange,
+  onImportProgress,
   onOpenPrivacyPage,
   onResetProgress,
 }: TrustCenterViewProps) {
-  const { t } = useTranslation();
+  const { lang, t } = useTranslation();
   const isDesktop = isTauriDesktop();
 
   const [feedbackType, setFeedbackType] = useState<'bug' | 'feature' | 'other'>('bug');
-  const [legalTab, setLegalTab] = useState<'privacy' | 'terms'>('privacy');
+  const [legalTab, setLegalTab] = useState<'privacy' | 'terms' | 'data'>('privacy');
   const [message, setMessage] = useState('');
   const [contact, setContact] = useState('');
   const [includeEnv, setIncludeEnv] = useState(true);
@@ -98,10 +121,15 @@ export function TrustCenterView({
 
   const [confirmClear, setConfirmClear] = useState(false);
   const [confirmInput, setConfirmInput] = useState('');
+  const [pendingRestore, setPendingRestore] = useState<UserProgressState | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [installingUpdate, setInstallingUpdate] = useState(false);
+  const [updateErrorNote, setUpdateErrorNote] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const [officeHealth, setOfficeHealth] = useState<OfficeHealthReport | null>(null);
   const [checkingHealth, setCheckingHealth] = useState(false);
+  const hasAutoCheckedRef = useRef(false);
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -138,6 +166,75 @@ export function TrustCenterView({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [confirmClear]);
 
+  useEffect(() => {
+    if (!pendingRestore) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setPendingRestore(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [pendingRestore]);
+
+  const handleBackupProgress = async () => {
+    try {
+      const json = serializeProgressBackup(progress);
+      const outcome = await exportProgressJsonNative(json, `MOS-Desk-Backup-${todayIso()}.json`);
+      if (outcome === 'saved') {
+        showToast(t.trust.backupSuccess);
+      }
+    } catch (err) {
+      showToast(String(err));
+    }
+  };
+
+  const handlePickRestoreFile = async () => {
+    try {
+      const raw = await importProgressJsonNative();
+      if (!raw) return;
+      const parsed = parseProgressBackup(raw);
+      setPendingRestore(parsed);
+    } catch {
+      showToast(t.trust.restoreInvalid);
+    }
+  };
+
+  const handleConfirmRestore = () => {
+    if (!pendingRestore) return;
+    onImportProgress(pendingRestore);
+    setPendingRestore(null);
+    showToast(t.trust.restoreSuccess);
+  };
+
+  const handleCheckForUpdate = async () => {
+    if (!isDesktop || checkingUpdate || installingUpdate) return;
+    setCheckingUpdate(true);
+    setUpdateErrorNote(null);
+    try {
+      const res = await checkForUpdate();
+      onUpdateInfoChange(res);
+    } catch {
+      setUpdateErrorNote(t.trust.updateOfflineNote);
+    } finally {
+      setCheckingUpdate(false);
+    }
+  };
+
+  const handleInstallUpdate = async () => {
+    if (!updateInfo?.downloadUrl || installingUpdate) return;
+    setInstallingUpdate(true);
+    setUpdateErrorNote(null);
+    try {
+      await downloadAndRunUpdate(updateInfo.downloadUrl, updateInfo.sha256);
+      await closeAppWindow();
+    } catch (err) {
+      setInstallingUpdate(false);
+      setUpdateErrorNote(String(err));
+    }
+  };
+
   const runLiveOfficeCheck = useCallback(async () => {
     if (!isDesktop) return;
     setCheckingHealth(true);
@@ -152,10 +249,19 @@ export function TrustCenterView({
   }, [isDesktop]);
 
   useEffect(() => {
-    if (mode === 'privacy' && isDesktop && !officeHealth && !checkingHealth) {
+    if (
+      mode === 'privacy' &&
+      isDesktop &&
+      !officeHealth &&
+      !checkingHealth &&
+      !hasAutoCheckedRef.current
+    ) {
+      hasAutoCheckedRef.current = true;
       void runLiveOfficeCheck();
     }
   }, [mode, isDesktop, officeHealth, checkingHealth, runLiveOfficeCheck]);
+
+  const isCheckingOffice = checkingHealth || (isDesktop && !envReady && !officeHealth);
 
   const feedbackTypeLabel =
     feedbackType === 'bug'
@@ -651,16 +757,11 @@ export function TrustCenterView({
   return (
     <div className="mx-auto w-full max-w-[1380px] space-y-5 px-4 pt-3 pb-10 sm:px-7">
       {/* Page Header */}
-      <header className="space-y-1.5">
-        <div className="flex items-center gap-3">
-          <span aria-hidden="true" className="h-6 w-[3px] shrink-0 rounded-full bg-[#3b82f6]" />
-          <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)] sm:text-[26px]">
-            {t.trust.privacyPageTitle}
-          </h1>
-        </div>
-        <p className="pl-3.5 text-[13px] text-[var(--text-secondary)]">
-          {t.trust.privacyBadge}
-        </p>
+      <header className="flex items-center gap-3">
+        <span aria-hidden="true" className="h-6 w-[3px] shrink-0 rounded-full bg-[#3b82f6]" />
+        <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)] sm:text-[26px]">
+          {t.trust.privacyPageTitle}
+        </h1>
       </header>
 
       {/* Balanced 2-Column Workspace (items-start eliminates empty card voids) */}
@@ -672,6 +773,7 @@ export function TrustCenterView({
               [
                 { id: 'privacy', label: t.trust.tabPrivacy },
                 { id: 'terms', label: t.trust.tabTerms },
+                { id: 'data', label: t.trust.tabDataUpdates },
               ] as const
             ).map((tab) => {
               const active = legalTab === tab.id;
@@ -680,13 +782,19 @@ export function TrustCenterView({
                   key={tab.id}
                   type="button"
                   onClick={() => setLegalTab(tab.id)}
-                  className={`relative py-3 text-xs font-medium transition-colors ${
+                  className={`relative inline-flex items-center gap-1.5 py-3 text-xs font-medium transition-colors ${
                     active
                       ? 'font-semibold text-[var(--text-primary)]'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  {tab.label}
+                  <span>{tab.label}</span>
+                  {tab.id === 'data' && updateInfo?.hasUpdate && (
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 rounded-full bg-[#2563eb] dark:bg-[#60a5fa]"
+                    />
+                  )}
                   {active && (
                     <span
                       aria-hidden="true"
@@ -698,41 +806,165 @@ export function TrustCenterView({
             })}
           </div>
 
-          <div className="divide-y divide-[var(--border-hairline)] px-5 py-1 sm:px-6">
-            {activeLegalItems.map((item) => (
-              <div key={item.title} className="py-4">
-                <h2 className="text-[13.5px] font-medium text-[var(--text-primary)]">
-                  {item.title}
-                </h2>
-                <p className="mt-1 max-w-[65ch] text-[13px] leading-relaxed text-[var(--text-secondary)]">
-                  {item.body}
-                </p>
+          {legalTab === 'data' ? (
+            <div className="divide-y divide-[var(--border-hairline)] px-5 sm:px-6">
+              {/* 1. App Updates (Desktop Only) */}
+              {isDesktop && (
+                <div className="py-4">
+                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                    <div className="min-w-0">
+                      <h2 className="text-[13.5px] font-medium text-[var(--text-primary)]">
+                        {t.trust.updateTitle}
+                      </h2>
+                      {updateErrorNote ? (
+                        <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                          {updateErrorNote}
+                        </p>
+                      ) : updateInfo && !updateInfo.hasUpdate ? (
+                        <p className="mt-0.5 flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400">
+                          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                          <span>
+                            {t.trust.updateUpToDate} (v{updateInfo.currentVersion})
+                          </span>
+                        </p>
+                      ) : (
+                        <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                          {t.trust.updateDesc}
+                        </p>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={checkingUpdate || installingUpdate}
+                      onClick={() => void handleCheckForUpdate()}
+                      className="inline-flex h-8 shrink-0 items-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-raised)] disabled:opacity-50"
+                    >
+                      {checkingUpdate ? t.trust.updateChecking : t.trust.updateCheckBtn}
+                    </button>
+                  </div>
+
+                  {updateInfo?.hasUpdate && (
+                    <div className="mt-3 border-l-2 border-[#2563eb] pl-3">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
+                        <span className="font-semibold text-[var(--text-primary)]">
+                          {t.trust.updateAvailablePrefix} v{updateInfo.latestVersion}
+                        </span>
+                        <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
+                          v{updateInfo.currentVersion} → v{updateInfo.latestVersion}
+                        </span>
+                      </div>
+                      {(lang === 'vi' ? updateInfo.notesVi : updateInfo.notesEn) && (
+                        <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                          {lang === 'vi' ? updateInfo.notesVi : updateInfo.notesEn}
+                        </p>
+                      )}
+                      <button
+                        type="button"
+                        disabled={installingUpdate}
+                        onClick={() => void handleInstallUpdate()}
+                        className="mt-2.5 inline-flex h-8 items-center rounded-lg bg-[#2563eb] px-3 text-xs font-medium text-white transition-colors hover:bg-[#1d4ed8] disabled:opacity-60"
+                      >
+                        {installingUpdate ? t.trust.updateDownloading : t.trust.updateInstallBtn}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* 2. Portable Progress Backup & Restore */}
+              <div className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
+                <div className="min-w-0">
+                  <h2 className="text-[13.5px] font-medium text-[var(--text-primary)]">
+                    {t.trust.backupTitle}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                    {t.trust.backupDesc}
+                  </p>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void handleBackupProgress()}
+                    className="inline-flex h-8 items-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-raised)]"
+                  >
+                    {t.trust.backupBtn}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handlePickRestoreFile()}
+                    className="inline-flex h-8 items-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-raised)] hover:text-[var(--text-primary)]"
+                  >
+                    {t.trust.restoreBtn}
+                  </button>
+                </div>
               </div>
-            ))}
-          </div>
 
-          {/* Integrated Footer Strip: Decree 13 Local Data Reset */}
-          <div className="flex flex-col justify-between gap-3 border-t border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-5 py-4 sm:flex-row sm:items-center sm:px-6">
-            <div className="min-w-0">
-              <h2 className="text-[13px] font-medium text-[var(--text-primary)]">
-                {t.trust.clearDataTitle}
-              </h2>
-              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                {t.trust.clearDataDesc}
-              </p>
+              {/* 3. Office Workspace Folder */}
+              {isDesktop && (
+                <div className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
+                  <div className="min-w-0">
+                    <h2 className="text-[13.5px] font-medium text-[var(--text-primary)]">
+                      {t.trust.workspaceTitle}
+                    </h2>
+                    <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                      {t.trust.workspaceDesc}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => void openWorkspaceFolder()}
+                    className="inline-flex h-8 shrink-0 items-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-raised)]"
+                  >
+                    {t.trust.aboutOpenFolder}
+                  </button>
+                </div>
+              )}
+
+              {/* 4. Local Data Reset */}
+              <div className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
+                <div className="min-w-0">
+                  <h2 className="text-[13.5px] font-medium text-[var(--text-primary)]">
+                    {t.trust.clearDataTitle}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                    {t.trust.clearDataDesc}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmInput('');
+                    setConfirmClear(true);
+                  }}
+                  className="inline-flex h-8 shrink-0 items-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-xs font-medium text-rose-600 transition-colors hover:border-rose-500/40 hover:bg-rose-500/[0.06] dark:text-rose-400"
+                >
+                  {t.trust.clearDataBtn}
+                </button>
+              </div>
             </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setConfirmInput('');
-                setConfirmClear(true);
-              }}
-              className="inline-flex h-8 shrink-0 items-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-red-600/40 hover:bg-red-500/[0.06] hover:text-red-700 dark:hover:text-red-400"
-            >
-              {t.trust.clearDataBtn}
-            </button>
-          </div>
+          ) : (
+            <div className="divide-y divide-[var(--border-hairline)] px-5 py-1 sm:px-6">
+              {activeLegalItems.map((item) => (
+                <div key={item.title} className="py-4">
+                  <h2 className="text-[13.5px] font-medium text-[var(--text-primary)]">
+                    {item.title}
+                  </h2>
+                  <p className="mt-1 max-w-[65ch] text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                    {item.body}
+                  </p>
+                </div>
+              ))}
+              {legalTab === 'privacy' && (
+                <p className="py-3 text-xs text-[var(--text-muted)]">
+                  {t.trust.privacyBadge}
+                </p>
+              )}
+            </div>
+          )}
         </section>
 
         {/* Right 5 cols: App Info + Live Office COM Check */}
@@ -776,21 +1008,22 @@ export function TrustCenterView({
               {isDesktop && (
                 <button
                   type="button"
-                  disabled={checkingHealth}
+                  disabled={isCheckingOffice}
                   onClick={() => void runLiveOfficeCheck()}
                   className="inline-flex h-6 items-center rounded-md px-2 text-[11.5px] font-medium text-[var(--text-muted)] transition-colors hover:bg-black/[0.04] hover:text-[var(--text-primary)] disabled:opacity-50 dark:hover:bg-white/[0.06]"
                 >
-                  {checkingHealth ? t.trust.aboutChecking : t.trust.aboutRecheckBtn}
+                  <span>{isCheckingOffice ? t.trust.aboutChecking : t.trust.aboutRecheckBtn}</span>
                 </button>
               )}
             </div>
 
             <div className="divide-y divide-[var(--border-hairline)]">
-              {officeApps.map((app) => {
+              {officeApps.map((app, idx) => {
                 const h = app.health;
                 const isWorking = h ? h.comVerified : app.fallbackInstalled;
                 const isComBroken = Boolean(h && h.installed && !h.comVerified);
-                const statusText = checkingHealth
+                const shimmerWidths = ['w-24', 'w-20', 'w-28'];
+                const statusText = isCheckingOffice
                   ? t.trust.aboutChecking
                   : h
                     ? h.comVerified
@@ -806,7 +1039,7 @@ export function TrustCenterView({
                       ? t.trust.aboutReady
                       : t.trust.aboutNotFound;
 
-                const shortStatus = checkingHealth
+                const shortStatus = isCheckingOffice
                   ? t.trust.aboutChecking
                   : isWorking
                     ? h?.version
@@ -815,6 +1048,12 @@ export function TrustCenterView({
                     : isComBroken
                       ? t.trust.aboutComError
                       : t.trust.aboutNotFound;
+
+                const dotCls = isWorking
+                  ? 'bg-emerald-500'
+                  : isComBroken
+                    ? 'bg-amber-500'
+                    : 'bg-slate-400/70 dark:bg-slate-500/70';
 
                 return (
                   <div
@@ -829,23 +1068,37 @@ export function TrustCenterView({
                       </span>
                     </div>
 
-                    <span
-                      className={`shrink-0 text-xs font-medium tabular-nums ${
-                        checkingHealth
-                          ? 'text-[var(--text-muted)]'
-                          : isWorking
+                    {isCheckingOffice ? (
+                      <span
+                        role="status"
+                        aria-label={t.trust.aboutChecking}
+                        className={`skeleton-shimmer inline-block h-4 shrink-0 rounded-full ${shimmerWidths[idx] ?? 'w-24'}`}
+                      />
+                    ) : (
+                      <span
+                        className={`inline-flex shrink-0 items-center gap-1.5 text-xs font-medium tabular-nums ${
+                          isWorking
                             ? 'text-emerald-700 dark:text-emerald-400'
                             : isComBroken
                               ? 'text-amber-700 dark:text-amber-400'
                               : 'text-[var(--text-muted)]'
-                      }`}
-                    >
-                      {shortStatus}
-                    </span>
+                        }`}
+                      >
+                        <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${dotCls}`} />
+                        <span>{shortStatus}</span>
+                      </span>
+                    )}
                   </div>
                 );
               })}
             </div>
+
+            {!isCheckingOffice &&
+              officeApps.some((a) => Boolean(a.health?.installed && !a.health.comVerified)) && (
+                <p className="mt-3 border-l-2 border-amber-500/80 pl-2.5 text-[11.5px] leading-relaxed text-amber-800 dark:text-amber-300">
+                  {t.trust.aboutComBrokenTip}
+                </p>
+              )}
           </div>
         </section>
       </div>
@@ -866,6 +1119,72 @@ export function TrustCenterView({
           >
             <X className="h-3 w-3" strokeWidth={1.8} />
           </button>
+        </div>
+      )}
+
+      {/* Restore Confirmation Modal */}
+      {pendingRestore && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="restore-backup-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 px-4 backdrop-blur-[1px]"
+        >
+          <div className="surface-card w-full max-w-[420px] rounded-2xl p-5 shadow-2xl">
+            <h3
+              id="restore-backup-modal-title"
+              className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]"
+            >
+              {t.trust.restoreModalTitle}
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+              {t.trust.restoreModalDesc}
+            </p>
+
+            <div className="mt-3 divide-y divide-[var(--border-hairline)] rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3.5 text-xs">
+              <div className="flex items-center justify-between py-2">
+                <span className="text-[var(--text-muted)]">
+                  {lang === 'vi' ? 'Lượt thi đã chấm' : 'Graded exam attempts'}
+                </span>
+                <span className="font-mono font-semibold tabular-nums text-[var(--text-primary)]">
+                  {pendingRestore.scoreHistory.length}
+                </span>
+              </div>
+              <div className="flex items-center justify-between py-2">
+                <span className="text-[var(--text-muted)]">
+                  {lang === 'vi' ? 'Thẻ FSRS' : 'FSRS cards'}
+                </span>
+                <span className="font-mono font-semibold tabular-nums text-[var(--text-primary)]">
+                  {Object.keys(pendingRestore.fsrsCards).length}
+                </span>
+              </div>
+              <div className="flex items-center justify-between py-2">
+                <span className="text-[var(--text-muted)]">
+                  {lang === 'vi' ? 'Câu hay sai' : 'Mistake items'}
+                </span>
+                <span className="font-mono font-semibold tabular-nums text-[var(--text-primary)]">
+                  {Object.keys(pendingRestore.missedTasks).length}
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-4 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setPendingRestore(null)}
+                className="inline-flex h-8 items-center rounded-md px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-black/[0.04] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.06]"
+              >
+                {t.trust.clearDataCancelBtn}
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmRestore}
+                className="inline-flex h-8 items-center rounded-md bg-[#2563eb] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[#1d4ed8]"
+              >
+                {t.trust.restoreModalConfirm}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

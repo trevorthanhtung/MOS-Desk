@@ -1,24 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Columns2,
   ExternalLink,
   FolderOpen,
   Info,
   Loader2,
+  Minimize2,
   Pause,
   Play,
   RotateCcw,
   Timer,
+  X,
 } from './AppIcons';
 import { useTranslation } from '../locales';
 import { EXAM_PROJECTS, FULL_MOCK_EXAMS, type ExamProject, type FullMockExamPack } from '../data/exams';
 import {
   isTauriDesktop,
-  openWorkspaceFolder,
   type FullExamGradeReport,
   type MosSubject,
   type MosVersion,
@@ -29,7 +30,11 @@ import { OfficeAppLogo, SubjectBadge } from './SubjectBadge';
 import { CertiportScoreReport } from './CertiportScoreReport';
 import { adaptFormulaHintSeparator, PromptText } from './PromptText';
 import { getTaskVersionCompat } from '../lib/versionCompat';
-import type { ScoreHistoryEntry } from '../lib/storage';
+import type { DomainStatRecord, MissedTaskRecord, SavedExamDraft, ScoreHistoryEntry } from '../lib/storage';
+import { buildCustomMockProjects, buildMistakeProjects, OFFICIAL_DOMAINS } from '../lib/examAnalytics';
+import { VisualSolutionCard } from './VisualSolutionCard';
+import type { OfficeActivity } from '../App';
+import { ExamWorkspaceSkeleton } from './Skeletons';
 
 interface ExamCenterViewProps {
   version: MosVersion;
@@ -47,16 +52,26 @@ interface ExamCenterViewProps {
   activeTab: 'overview' | number;
   completedTasks: Record<string, boolean>;
   flaggedTasks: Record<string, boolean>;
+  struckClauses?: Record<string, boolean>;
   showHint: boolean;
   workingPath: string;
   grading: boolean;
   checkingTask: boolean;
+  officeActivity?: OfficeActivity | null;
   listSeparator: string;
+  usesMetricUnits?: boolean;
+  officeUiLang?: string;
   scoreHistory?: ScoreHistoryEntry[];
+  savedDraft?: SavedExamDraft | null;
+  missedTasks?: Record<string, MissedTaskRecord>;
+  domainStats?: Record<string, DomainStatRecord>;
+  initialBankTab?: 'all' | 'gmetrix' | 'tdtu' | 'sheetdrill' | 'mistakes' | null;
+  onConsumeInitialBankTab?: () => void;
   officeReady?: { hasWord: boolean; hasExcel: boolean; hasPowerpoint: boolean };
   projectReports: Record<string, ProjectGradeReport>;
   taskResults: Record<string, TaskGradeResult>;
   fullExamReport: FullExamGradeReport | null;
+  projectDurationsSec?: Record<string, number>;
   statusMsg: string | null;
   onChangeMode: (mode: 'training' | 'testing') => void;
   onTogglePause: () => void;
@@ -66,9 +81,24 @@ interface ExamCenterViewProps {
   onStartSingleProject: (project: ExamProject) => void;
   onSwitchProject: (projIdx: number, targetTaskIdx?: number) => void;
   onExitSession: () => void;
+  onSaveAndExitSession?: () => void;
+  onResumeDraft?: () => void;
+  onDiscardDraft?: () => void;
+  onStartCustomSession?: (
+    projects: ExamProject[],
+    opts: {
+      isFullExam: boolean;
+      examMode?: 'training' | 'testing';
+      initialTaskIdx?: number;
+      titleVi?: string;
+      titleEn?: string;
+    }
+  ) => void;
+  onDismissMistake?: (taskId: string) => void;
   onSelectTab: (tab: 'overview' | number) => void;
   onToggleComplete: (taskId: string) => void;
   onToggleFlag: (taskId: string) => void;
+  onToggleStrikeClause?: (clauseKey: string) => void;
   onToggleHint: () => void;
   onCheckTask: (taskId: string) => void;
   onFocusSheet: (sheetName: string) => void;
@@ -114,6 +144,28 @@ const SUBJECT_DISPLAY: Record<MosSubject, string> = {
   excel: 'Excel',
   powerpoint: 'PowerPoint',
 };
+
+function formatOfficeActivity(
+  activity: OfficeActivity,
+  examT: ReturnType<typeof useTranslation>['t']['exam']
+): string {
+  const subjectLabel = SUBJECT_DISPLAY[activity.subject];
+  if (activity.kind === 'launching') {
+    return `${examT.activityLaunching} Microsoft ${subjectLabel}${
+      activity.autoSplit ? ` - ${examT.activitySplitHint}` : ''
+    }...`;
+  }
+  if (activity.kind === 'switching') {
+    return `${examT.activitySwitching} ${activity.projectLabel ?? `Microsoft ${subjectLabel}`}...`;
+  }
+  if (activity.kind === 'resetting') {
+    return `${examT.activityResetting} Microsoft ${subjectLabel}...`;
+  }
+  if (activity.kind === 'gradingFull') {
+    return examT.activityGradingFull;
+  }
+  return examT.activityGradingProject;
+}
 
 function formatPackListTitle(pack: FullMockExamPack, lang: 'vi' | 'en'): string {
   if (pack.id === 'sd_skill_review_traps') {
@@ -174,6 +226,20 @@ function getTaskStateClass(
   return '';
 }
 
+function getTaskUnderlineClass(
+  passed: boolean | undefined,
+  done: boolean | undefined,
+  flag: boolean | undefined
+): string {
+  if (passed !== undefined) {
+    if (passed) return 'bg-emerald-500';
+    return 'bg-rose-500';
+  }
+  if (done) return 'bg-emerald-500';
+  if (flag) return 'bg-amber-500';
+  return 'bg-[#2563eb] dark:bg-[#60a5fa]';
+}
+
 export function ExamCenterView({
   version,
   subjectFilter,
@@ -190,16 +256,26 @@ export function ExamCenterView({
   activeTab,
   completedTasks,
   flaggedTasks,
+  struckClauses,
   showHint,
   workingPath: _workingPath,
   grading,
   checkingTask,
+  officeActivity = null,
   listSeparator,
+  usesMetricUnits = false,
+  officeUiLang = '',
   scoreHistory = [],
+  savedDraft = null,
+  missedTasks = {},
+  domainStats = {},
+  initialBankTab = null,
+  onConsumeInitialBankTab,
   officeReady,
   projectReports,
   taskResults,
   fullExamReport,
+  projectDurationsSec,
   statusMsg,
   onChangeMode,
   onTogglePause,
@@ -209,9 +285,15 @@ export function ExamCenterView({
   onStartSingleProject,
   onSwitchProject,
   onExitSession,
+  onSaveAndExitSession,
+  onResumeDraft,
+  onDiscardDraft,
+  onStartCustomSession,
+  onDismissMistake,
   onSelectTab,
   onToggleComplete,
   onToggleFlag,
+  onToggleStrikeClause,
   onToggleHint,
   onCheckTask,
   onFocusSheet,
@@ -225,8 +307,97 @@ export function ExamCenterView({
   const { lang, t } = useTranslation();
   const isDesktop = isTauriDesktop();
   const [pendingAction, setPendingAction] = useState<'reset' | 'finish' | 'exit' | null>(null);
-  const [examBankTab, setExamBankTab] = useState<'all' | 'gmetrix' | 'tdtu' | 'sheetdrill'>('all');
+  const [examBankTab, setExamBankTab] = useState<'all' | 'gmetrix' | 'tdtu' | 'sheetdrill' | 'mistakes'>('all');
   const [selectedPackId, setSelectedPackId] = useState<string>('');
+  const [showVisual, setShowVisual] = useState(false);
+  const [customModalOpen, setCustomModalOpen] = useState(false);
+  const [customSubject, setCustomSubject] = useState<MosSubject>(
+    subjectFilter === 'all' ? 'excel' : subjectFilter
+  );
+  const [customStrategy, setCustomStrategy] = useState<'weakest' | 'random' | 'domain'>('weakest');
+  const [customDomainId, setCustomDomainId] = useState<string>('E_D4');
+  const [customCount, setCustomCount] = useState<3 | 5 | 7>(5);
+  const [customExamMode, setCustomExamMode] = useState<'training' | 'testing'>(examMode);
+  const [domainMenuOpen, setDomainMenuOpen] = useState(false);
+  const domainMenuRef = useRef<HTMLDivElement | null>(null);
+  const [confirmDiscardDraft, setConfirmDiscardDraft] = useState(false);
+  const [pendingDismissMistake, setPendingDismissMistake] = useState<{
+    taskId: string;
+    label: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!customModalOpen) {
+      setDomainMenuOpen(false);
+      return;
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        if (domainMenuOpen) {
+          setDomainMenuOpen(false);
+        } else {
+          setCustomModalOpen(false);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [customModalOpen, domainMenuOpen]);
+
+  useEffect(() => {
+    if (!domainMenuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (domainMenuRef.current && !domainMenuRef.current.contains(e.target as Node)) {
+        setDomainMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    return () => document.removeEventListener('mousedown', onPointerDown);
+  }, [domainMenuOpen]);
+
+  useEffect(() => {
+    setDomainMenuOpen(false);
+  }, [customSubject, customStrategy]);
+
+  useEffect(() => {
+    if (!confirmDiscardDraft) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setConfirmDiscardDraft(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [confirmDiscardDraft]);
+
+  useEffect(() => {
+    if (!pendingDismissMistake) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setPendingDismissMistake(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [pendingDismissMistake]);
+
+  useEffect(() => {
+    if (initialBankTab) {
+      setExamBankTab(initialBankTab);
+      onConsumeInitialBankTab?.();
+    }
+  }, [initialBankTab, onConsumeInitialBankTab]);
+
+  useEffect(() => {
+    if (subjectFilter !== 'all') {
+      setCustomSubject(subjectFilter);
+      const firstDom = OFFICIAL_DOMAINS.find((d) => d.subject === subjectFilter);
+      if (firstDom) setCustomDomainId(firstDom.domainId);
+    }
+  }, [subjectFilter]);
 
   useEffect(() => {
     if (sessionProjects.length === 0) setPendingAction(null);
@@ -254,13 +425,28 @@ export function ExamCenterView({
   // Official Certiport Score Report screen after finishing a Full Mock Exam
   if (fullExamReport) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-7">
+      <div className="mx-auto w-full max-w-[1380px] px-4 pt-3 pb-10 sm:px-7">
         <CertiportScoreReport
           subject={fullExamReport.subject}
           version={version}
           candidateName={candidateName}
           fullReport={fullExamReport}
+          projectDurationsSec={projectDurationsSec}
           onClose={onDismissFullReport}
+          onPracticeFailed={(failedProjectIds) => {
+            const picks = failedProjectIds
+              .map((pid) => EXAM_PROJECTS.find((p) => p.id === pid))
+              .filter((p): p is ExamProject => Boolean(p));
+            if (picks.length > 0 && onStartCustomSession) {
+              onDismissFullReport();
+              onStartCustomSession(picks, {
+                isFullExam: picks.length > 1,
+                examMode: 'training',
+                titleVi: `${t.exam.practiceFailedBtn}`,
+                titleEn: `${t.exam.practiceFailedBtn}`,
+              });
+            }
+          }}
         />
       </div>
     );
@@ -299,13 +485,6 @@ export function ExamCenterView({
       }))
       .filter((g) => g.packs.length > 0);
 
-    const bestByProject = new Map<string, { score: number; passed: boolean }>();
-    const recordProjectBest = (projectId: string, score: number, passed: boolean) => {
-      const prev = bestByProject.get(projectId);
-      if (!prev || score > prev.score) {
-        bestByProject.set(projectId, { score, passed: passed || Boolean(prev?.passed) });
-      }
-    };
     const bestFullByPackId = new Map<string, { score: number; passed: boolean }>();
     for (const entry of scoreHistory) {
       if (entry.fullReport) {
@@ -316,11 +495,6 @@ export function ExamCenterView({
             passed: entry.passed || Boolean(prev?.passed),
           });
         }
-        for (const proj of entry.fullReport.projects) {
-          recordProjectBest(proj.projectId, proj.score, proj.passed);
-        }
-      } else {
-        recordProjectBest(entry.projectId, entry.score, entry.passed);
       }
     }
 
@@ -337,6 +511,15 @@ export function ExamCenterView({
     if (isDesktop && listSeparator === ';') {
       envNotes.push(t.exam.lobbySepNote);
     }
+    if (isDesktop && officeUiLang === 'vi') {
+      envNotes.push(t.exam.lobbyOfficeViNote);
+    }
+    if (isDesktop && usesMetricUnits) {
+      envNotes.push(t.exam.lobbyMetricNote);
+    }
+
+    const mistakeEntries = buildMistakeProjects(missedTasks, subjectFilter);
+    const totalMissedCount = mistakeEntries.reduce((sum, item) => sum + item.missedCount, 0);
 
     return (
       <div className="mx-auto w-full max-w-[1380px] space-y-5 px-4 pt-3 pb-8 sm:px-7">
@@ -386,17 +569,6 @@ export function ExamCenterView({
                 {t.exam.modeTesting}
               </button>
             </div>
-
-            {isDesktop && (
-              <button
-                type="button"
-                onClick={() => openWorkspaceFolder()}
-                className="inline-flex h-9 shrink-0 items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3.5 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-              >
-                <FolderOpen className="h-3.5 w-3.5" strokeWidth={1.6} />
-                <span>{t.exam.openWorkspace}</span>
-              </button>
-            )}
           </div>
         </header>
 
@@ -412,42 +584,67 @@ export function ExamCenterView({
           </div>
         )}
 
+        {/* Saved Draft Resume Card */}
+        {savedDraft && onResumeDraft && onDiscardDraft && (
+          <div className="surface-card flex flex-col justify-between gap-3 rounded-2xl border-l-4 border-l-[#2563eb] p-4 sm:flex-row sm:items-center">
+            <div className="min-w-0 space-y-1">
+              <div className="flex items-center gap-2">
+                <SubjectBadge subject={savedDraft.subject} compact />
+                <span className="text-xs font-semibold text-[#2563eb] dark:text-[#60a5fa]">
+                  {t.dashboard.resumeBannerTitle}
+                </span>
+              </div>
+              <div className="truncate text-[13.5px] font-semibold text-[var(--text-primary)]">
+                {lang === 'vi' ? savedDraft.titleVi : savedDraft.titleEn}
+              </div>
+              <div className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+                Project {savedDraft.currentProjectIdx + 1}/{savedDraft.projectIds.length} -{' '}
+                {formatTimer(savedDraft.secondsLeft)}
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmDiscardDraft(true)}
+                className="inline-flex h-8 items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-rose-500/40 hover:text-rose-600 dark:hover:text-rose-400"
+              >
+                {t.dashboard.discardDraftBtn}
+              </button>
+              <button
+                type="button"
+                onClick={onResumeDraft}
+                className="cta-cobalt inline-flex h-8 items-center rounded-lg px-4 text-xs font-medium"
+              >
+                {t.dashboard.resumeBtn}
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Unified Master-Detail Exam Bank Workspace */}
         <section className="surface-card overflow-hidden rounded-2xl">
           {/* Integrated Underline Tab Bar */}
-          <div className="border-b border-[var(--border-hairline)] px-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-5">
             <div role="tablist" className="flex items-center gap-6 overflow-x-auto">
               {(hasSheetDrill
                 ? ([
+                    { id: 'all', label: t.exam.tabAutoGraded },
+                    { id: 'gmetrix', label: t.exam.tabGmetrixPacks },
+                    { id: 'tdtu', label: t.exam.tabTdtuPacks },
+                    { id: 'sheetdrill', label: t.exam.tabSheetDrillPacks },
                     {
-                      id: 'all',
-                      label: t.exam.tabAutoGraded,
-                    },
-                    {
-                      id: 'gmetrix',
-                      label: t.exam.tabGmetrixPacks,
-                    },
-                    {
-                      id: 'tdtu',
-                      label: t.exam.tabTdtuPacks,
-                    },
-                    {
-                      id: 'sheetdrill',
-                      label: t.exam.tabSheetDrillPacks,
+                      id: 'mistakes',
+                      label: t.exam.tabMistakes,
                     },
                   ] as const)
                 : ([
+                    { id: 'all', label: t.exam.tabAutoGraded },
+                    { id: 'gmetrix', label: t.exam.tabGmetrixPacks },
+                    { id: 'tdtu', label: t.exam.tabTdtuPacks },
                     {
-                      id: 'all',
-                      label: t.exam.tabAutoGraded,
-                    },
-                    {
-                      id: 'gmetrix',
-                      label: t.exam.tabGmetrixPacks,
-                    },
-                    {
-                      id: 'tdtu',
-                      label: t.exam.tabTdtuPacks,
+                      id: 'mistakes',
+                      label: t.exam.tabMistakes,
                     },
                   ] as const)
               ).map((tab) => {
@@ -479,9 +676,176 @@ export function ExamCenterView({
                 );
               })}
             </div>
+
+            {onStartCustomSession && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCustomExamMode(examMode);
+                  setCustomModalOpen(true);
+                }}
+                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[#3b82f6] hover:text-[#2563eb] dark:hover:text-[#60a5fa]"
+              >
+                <span>{t.exam.customMockBtn}</span>
+              </button>
+            )}
           </div>
 
-          {!selectedPack ? (
+          {effectiveBankTab === 'mistakes' ? (
+            mistakeEntries.length === 0 ? (
+              <div className="px-6 py-12 text-center text-sm text-[var(--text-muted)]">
+                {t.exam.mistakesEmpty}
+              </div>
+            ) : (
+              <div className="divide-y divide-[var(--border-hairline)]">
+                {mistakeEntries.length > 1 && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+                    <div className="text-xs text-[var(--text-secondary)]">
+                      {mistakeEntries.length} Projects - {totalMissedCount} {t.exam.tasksCount}
+                    </div>
+                    {onStartCustomSession && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onStartCustomSession(
+                            mistakeEntries.map((m) => m.project),
+                            {
+                              isFullExam: true,
+                              examMode: 'training',
+                              titleVi: t.exam.practiceAllMistakes,
+                              titleEn: t.exam.practiceAllMistakes,
+                            }
+                          )
+                        }
+                        className="inline-flex h-8 items-center rounded-lg bg-[#2563eb] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[#1d4ed8]"
+                      >
+                        {t.exam.practiceAllMistakes}
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {mistakeEntries.map(({ project, missedTaskIds }) => {
+                  const orderedTaskIds = [...missedTaskIds].sort((a, b) => {
+                    const ia = project.tasks.findIndex((tk) => tk.id === a);
+                    const ib = project.tasks.findIndex((tk) => tk.id === b);
+                    return (ia < 0 ? Number.MAX_SAFE_INTEGER : ia) - (ib < 0 ? Number.MAX_SAFE_INTEGER : ib);
+                  });
+                  const firstTaskIdx = Math.max(
+                    0,
+                    project.tasks.findIndex((tk) => orderedTaskIds.includes(tk.id))
+                  );
+                  const launchProjectAt = (taskIdx: number) => {
+                    if (onStartCustomSession) {
+                      onStartCustomSession([project], {
+                        isFullExam: false,
+                        examMode: 'training',
+                        initialTaskIdx: taskIdx,
+                      });
+                    } else {
+                      onStartSingleProject(project);
+                    }
+                  };
+
+                  return (
+                    <div key={project.id}>
+                      <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)]/40 px-5 py-3">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <OfficeAppLogo subject={project.subject} className="h-4 w-4 shrink-0" />
+                          <span className="truncate text-[13.5px] font-semibold text-[var(--text-primary)]">
+                            {cleanProjectTitle(getProjectTitle(project, version, lang))}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => launchProjectAt(firstTaskIdx)}
+                          className={`inline-flex h-8 shrink-0 items-center rounded-lg px-3 text-xs font-medium transition-colors ${
+                            mistakeEntries.length === 1
+                              ? 'bg-[#2563eb] text-white hover:bg-[#1d4ed8]'
+                              : 'border border-[var(--border-strong)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-raised)]'
+                          }`}
+                        >
+                          {t.exam.practiceProjectMistakes}
+                        </button>
+                      </div>
+
+                      <div className="divide-y divide-[var(--border-hairline)]">
+                        {orderedTaskIds.map((tid) => {
+                          const rec = missedTasks[tid];
+                          const tIdx = project.tasks.findIndex((tk) => tk.id === tid);
+                          const tk = tIdx >= 0 ? project.tasks[tIdx] : null;
+                          const taskTitle = tk
+                            ? lang === 'vi'
+                              ? tk.titleVi
+                              : tk.titleEn
+                            : tid;
+                          const taskInstruction = tk
+                            ? lang === 'vi'
+                              ? tk.instructionVi
+                              : tk.instructionEn
+                            : rec
+                              ? lang === 'vi'
+                                ? rec.lastDetailVi
+                                : rec.lastDetailEn
+                              : '';
+                          const rawDetail = rec
+                            ? lang === 'vi'
+                              ? rec.lastDetailVi
+                              : rec.lastDetailEn
+                            : undefined;
+
+                          return (
+                            <div
+                              key={tid}
+                              className="group flex items-center justify-between gap-4 px-5 py-2.5 transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.025]"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => launchProjectAt(tIdx >= 0 ? tIdx : firstTaskIdx)}
+                                title={rawDetail}
+                                className="min-w-0 flex-1 text-left"
+                              >
+                                <div className="flex flex-wrap items-baseline gap-x-2 text-xs">
+                                  <span className="font-medium text-[var(--text-primary)] group-hover:text-[#2563eb] dark:group-hover:text-[#60a5fa]">
+                                    {taskTitle}
+                                  </span>
+                                  {rec && (
+                                    <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
+                                      - {rec.missCount} {lang === 'vi' ? 'lần' : 'x'}
+                                    </span>
+                                  )}
+                                </div>
+                                {taskInstruction && (
+                                  <div className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
+                                    {taskInstruction}
+                                  </div>
+                                )}
+                              </button>
+
+                              {onDismissMistake && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setPendingDismissMistake({
+                                      taskId: tid,
+                                      label: `${cleanProjectTitle(getProjectTitle(project, version, lang))} - ${taskTitle}`,
+                                    })
+                                  }
+                                  className="inline-flex h-7 shrink-0 items-center rounded-md px-2 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-black/[0.05] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.06]"
+                                >
+                                  {lang === 'vi' ? 'Bỏ qua' : 'Dismiss'}
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )
+          ) : !selectedPack ? (
             <div className="px-6 py-12 text-center text-sm text-[var(--text-muted)]">
               {lang === 'vi'
                 ? 'Không có bộ đề phù hợp với bộ lọc hiện tại.'
@@ -524,13 +888,13 @@ export function ExamCenterView({
                               </span>
                               {bestFull && (
                                 <span
-                                  className={`shrink-0 font-mono text-[11px] font-medium tabular-nums ${
+                                  className={`shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-medium tabular-nums ${
                                     bestFull.passed
-                                      ? 'text-emerald-600 dark:text-emerald-400'
-                                      : 'text-amber-600 dark:text-amber-400'
+                                      ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400'
+                                      : 'bg-black/[0.045] text-[var(--text-secondary)] dark:bg-white/[0.07]'
                                   }`}
                                 >
-                                  {bestFull.score}
+                                  {bestFull.score}/1000
                                 </span>
                               )}
                             </button>
@@ -568,13 +932,13 @@ export function ExamCenterView({
                         </span>
                         {bestFull && (
                           <span
-                            className={`shrink-0 font-mono text-[11px] font-medium tabular-nums ${
+                            className={`shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-medium tabular-nums ${
                               bestFull.passed
-                                ? 'text-emerald-600 dark:text-emerald-400'
-                                : 'text-amber-600 dark:text-amber-400'
+                                ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400'
+                                : 'bg-black/[0.045] text-[var(--text-secondary)] dark:bg-white/[0.07]'
                             }`}
                           >
-                            {bestFull.score}
+                            {bestFull.score}/1000
                           </span>
                         )}
                       </button>
@@ -604,7 +968,7 @@ export function ExamCenterView({
                         {formatPackDetailTitle(selectedPack, lang)}
                       </h2>
 
-                      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs tabular-nums text-[var(--text-muted)]">
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tabular-nums text-[var(--text-muted)]">
                         <span>
                           {visibleProjects.length} {t.exam.projectsCount} - {totalPackTasks}{' '}
                           {t.exam.tasksCount} - {selectedPack.durationMinutes}{' '}
@@ -616,14 +980,17 @@ export function ExamCenterView({
                           return (
                             <>
                               <span className="text-[var(--border-strong)]">-</span>
-                              <span
-                                className={
-                                  bestFull.passed
-                                    ? 'font-medium text-emerald-600 dark:text-emerald-400'
-                                    : 'font-medium text-amber-600 dark:text-amber-400'
-                                }
-                              >
-                                {t.exam.bestScoreLabel}: {bestFull.score}/1000
+                              <span>
+                                {t.exam.bestScoreLabel}{' '}
+                                <span
+                                  className={`font-semibold ${
+                                    bestFull.passed
+                                      ? 'text-emerald-700 dark:text-emerald-400'
+                                      : 'text-[var(--text-primary)]'
+                                  }`}
+                                >
+                                  {bestFull.score}/1000
+                                </span>
                               </span>
                             </>
                           );
@@ -654,58 +1021,451 @@ export function ExamCenterView({
 
                 {/* Clean Single-Line Project Rows */}
                 <div className="divide-y divide-[var(--border-hairline)]">
-                  {visibleProjects.map((project, idx) => {
-                    const best = bestByProject.get(project.id);
-                    return (
-                      <button
-                        key={project.id}
-                        type="button"
-                        onClick={() => onStartSingleProject(project)}
-                        className="group flex w-full items-center justify-between gap-4 px-5 py-3 text-left transition-colors duration-150 hover:bg-black/[0.025] sm:px-6 dark:hover:bg-white/[0.03]"
-                      >
-                        <div className="flex min-w-0 flex-1 items-center gap-3">
-                          <span className="w-6 shrink-0 font-mono text-xs tabular-nums text-[var(--text-muted)]">
-                            {String(idx + 1).padStart(2, '0')}
-                          </span>
-                          <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-[var(--text-primary)] transition-colors group-hover:text-[#2563eb] dark:group-hover:text-[#60a5fa]">
-                            {cleanProjectTitle(getProjectTitle(project, version, lang))}
-                          </span>
-                        </div>
+                  {visibleProjects.map((project, idx) => (
+                    <button
+                      key={project.id}
+                      type="button"
+                      onClick={() => onStartSingleProject(project)}
+                      className="group flex w-full items-center justify-between gap-4 px-5 py-3 text-left transition-colors duration-150 hover:bg-black/[0.025] sm:px-6 dark:hover:bg-white/[0.03]"
+                    >
+                      <div className="flex min-w-0 flex-1 items-center gap-3">
+                        <span className="w-6 shrink-0 font-mono text-xs tabular-nums text-[var(--text-muted)]">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-[var(--text-primary)] transition-colors group-hover:text-[#2563eb] dark:group-hover:text-[#60a5fa]">
+                          {cleanProjectTitle(getProjectTitle(project, version, lang))}
+                        </span>
+                      </div>
 
-                        <div className="flex shrink-0 items-center gap-3">
-                          {best && (
-                            <span
-                              className={`font-mono text-xs font-medium tabular-nums ${
-                                best.passed
-                                  ? 'text-emerald-600 dark:text-emerald-400'
-                                  : 'text-amber-600 dark:text-amber-400'
-                              }`}
-                            >
-                              {best.score}/1000
-                            </span>
-                          )}
-                          <span className="hidden font-mono text-xs tabular-nums text-[var(--text-muted)] sm:inline">
-                            {project.tasks.length} {t.exam.tasksCount}
-                          </span>
-                          <ArrowRight
-                            className="h-3.5 w-3.5 text-[var(--text-muted)] transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--text-primary)]"
-                            strokeWidth={1.6}
-                          />
-                        </div>
-                      </button>
-                    );
-                  })}
+                      <div className="flex shrink-0 items-center gap-3">
+                        <span className="hidden font-mono text-xs tabular-nums text-[var(--text-muted)] sm:inline">
+                          {project.tasks.length} {t.exam.tasksCount}
+                        </span>
+                        <ArrowRight
+                          className="h-3.5 w-3.5 text-[var(--text-muted)] transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--text-primary)]"
+                          strokeWidth={1.6}
+                        />
+                      </div>
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
           )}
         </section>
+
+        {/* Custom / Weak-Domain Mock Builder Modal */}
+        {customModalOpen && onStartCustomSession && (() => {
+          const domainMatchCount = EXAM_PROJECTS.filter(
+            (p) => p.subject === customSubject && p.tasks.some((tk) => tk.domainId === customDomainId)
+          ).length;
+          const targetProjectCount =
+            customStrategy === 'domain'
+              ? Math.min(customCount, domainMatchCount)
+              : Math.min(
+                  customCount,
+                  EXAM_PROJECTS.filter((p) => p.subject === customSubject).length
+                );
+
+          return (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="custom-mock-title"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 px-4 backdrop-blur-[1px] dark:bg-black/60"
+            >
+              <div className="surface-card w-full max-w-[460px] space-y-5 rounded-2xl p-5 shadow-2xl">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h3
+                      id="custom-mock-title"
+                      className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]"
+                    >
+                      {t.exam.customMockTitle}
+                    </h3>
+                    <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                      {t.exam.customMockSubtitle}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setCustomModalOpen(false)}
+                    aria-label={t.common.close}
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-black/[0.05] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.06]"
+                  >
+                    <X className="h-4 w-4" strokeWidth={1.75} />
+                  </button>
+                </div>
+
+                <div className="space-y-4 text-xs">
+                  <div>
+                    <div className="mb-1.5 font-medium text-[var(--text-secondary)]">
+                      {t.exam.customMockSubjectLabel}
+                    </div>
+                    <div className="grid grid-cols-3 gap-0.5 rounded-[10px] border border-[var(--border-hairline)] bg-black/[0.035] p-[3px] dark:bg-white/[0.04]">
+                      {(['word', 'excel', 'powerpoint'] as const).map((sub) => {
+                        const active = customSubject === sub;
+                        return (
+                          <button
+                            key={sub}
+                            type="button"
+                            onClick={() => {
+                              setCustomSubject(sub);
+                              const firstDom = OFFICIAL_DOMAINS.find((d) => d.subject === sub);
+                              if (firstDom) setCustomDomainId(firstDom.domainId);
+                            }}
+                            className={`flex h-8 items-center justify-center gap-2 rounded-[7px] font-medium transition-colors duration-150 ${
+                              active
+                                ? 'surface-raised-active text-[var(--text-primary)]'
+                                : 'border border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                            }`}
+                          >
+                            <OfficeAppLogo subject={sub} className="h-4 w-4" />
+                            <span>{SUBJECT_DISPLAY[sub]}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="mb-1.5 font-medium text-[var(--text-secondary)]">
+                      {t.exam.customMockModeLabel}
+                    </div>
+                    <div
+                      role="radiogroup"
+                      aria-label={t.exam.customMockModeLabel}
+                      className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]"
+                    >
+                      {(
+                        [
+                          ['weakest', t.exam.customMockModeWeak],
+                          ['random', t.exam.customMockModeRandom],
+                          ['domain', t.exam.customMockModeDomain],
+                        ] as const
+                      ).map(([key, label]) => {
+                        const active = customStrategy === key;
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            onClick={() => setCustomStrategy(key)}
+                            className="flex w-full items-center gap-2.5 py-2.5 text-left transition-colors hover:text-[var(--text-primary)]"
+                          >
+                            <span
+                              className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                                active
+                                  ? 'border-[#2563eb] bg-[#2563eb] dark:border-[#3b82f6] dark:bg-[#3b82f6]'
+                                  : 'border-[var(--border-strong)] bg-[var(--surface-card)]'
+                              }`}
+                            >
+                              {active && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+                            </span>
+                            <span
+                              className={
+                                active
+                                  ? 'font-medium text-[var(--text-primary)]'
+                                  : 'text-[var(--text-secondary)]'
+                              }
+                            >
+                              {label}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {customStrategy === 'domain' && (() => {
+                    const subjectDomains = OFFICIAL_DOMAINS.filter(
+                      (d) => d.subject === customSubject
+                    );
+                    const selectedDomain =
+                      subjectDomains.find((d) => d.domainId === customDomainId) ??
+                      subjectDomains[0];
+
+                    return (
+                      <div ref={domainMenuRef} className="relative">
+                        <div className="mb-1.5 font-medium text-[var(--text-secondary)]">
+                          {t.exam.customMockDomainLabel}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setDomainMenuOpen((prev) => !prev)}
+                          aria-haspopup="listbox"
+                          aria-expanded={domainMenuOpen}
+                          className="flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-left text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-raised)]"
+                        >
+                          <span className="truncate">
+                            {selectedDomain
+                              ? lang === 'vi'
+                                ? selectedDomain.nameVi
+                                : selectedDomain.nameEn
+                              : ''}
+                          </span>
+                          <ChevronDown
+                            className={`h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] transition-transform duration-150 ${
+                              domainMenuOpen ? 'rotate-180' : ''
+                            }`}
+                            strokeWidth={1.75}
+                          />
+                        </button>
+
+                        {domainMenuOpen && (
+                          <div
+                            role="listbox"
+                            aria-label={t.exam.customMockDomainLabel}
+                            className="surface-card absolute inset-x-0 z-30 mt-1.5 max-h-[210px] overflow-y-auto rounded-xl p-1 shadow-[0_14px_36px_rgba(0,0,0,0.18)]"
+                          >
+                            {subjectDomains.map((dom, idx) => {
+                              const active = dom.domainId === selectedDomain?.domainId;
+                              return (
+                                <button
+                                  key={dom.domainId}
+                                  type="button"
+                                  role="option"
+                                  aria-selected={active}
+                                  onClick={() => {
+                                    setCustomDomainId(dom.domainId);
+                                    setDomainMenuOpen(false);
+                                  }}
+                                  className={`flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
+                                    active
+                                      ? 'bg-black/[0.05] font-medium text-[var(--text-primary)] dark:bg-white/[0.07]'
+                                      : 'text-[var(--text-secondary)] hover:bg-black/[0.035] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.05]'
+                                  }`}
+                                >
+                                  <span className="flex min-w-0 items-center gap-2.5">
+                                    <span className="shrink-0 text-[11px] tabular-nums text-[var(--text-muted)]">
+                                      {String(idx + 1).padStart(2, '0')}
+                                    </span>
+                                    <span className="truncate">
+                                      {lang === 'vi' ? dom.nameVi : dom.nameEn}
+                                    </span>
+                                  </span>
+                                  {active && (
+                                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563eb] dark:bg-[#60a5fa]" />
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <div className="mb-1.5 font-medium text-[var(--text-secondary)]">
+                        {t.exam.customMockCountLabel}
+                      </div>
+                      <div className="grid grid-cols-3 gap-0.5 rounded-[10px] border border-[var(--border-hairline)] bg-black/[0.035] p-[3px] dark:bg-white/[0.04]">
+                        {([3, 5, 7] as const).map((cnt) => {
+                          const active = customCount === cnt;
+                          return (
+                            <button
+                              key={cnt}
+                              type="button"
+                              onClick={() => setCustomCount(cnt)}
+                              className={`h-7 rounded-[7px] font-medium tabular-nums transition-colors duration-150 ${
+                                active
+                                  ? 'surface-raised-active text-[var(--text-primary)]'
+                                  : 'border border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                              }`}
+                            >
+                              {cnt}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="mb-1.5 font-medium text-[var(--text-secondary)]">
+                        {t.exam.customMockExamModeLabel}
+                      </div>
+                      <div className="grid grid-cols-2 gap-0.5 rounded-[10px] border border-[var(--border-hairline)] bg-black/[0.035] p-[3px] dark:bg-white/[0.04]">
+                        {(
+                          [
+                            ['training', t.exam.modeTraining],
+                            ['testing', t.exam.modeTesting],
+                          ] as const
+                        ).map(([mKey, mLabel]) => {
+                          const active = customExamMode === mKey;
+                          return (
+                            <button
+                              key={mKey}
+                              type="button"
+                              onClick={() => setCustomExamMode(mKey)}
+                              className={`h-7 rounded-[7px] font-medium transition-colors duration-150 ${
+                                active
+                                  ? 'surface-raised-active text-[var(--text-primary)]'
+                                  : 'border border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                              }`}
+                            >
+                              {mLabel}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-2 border-t border-[var(--border-hairline)] pt-3.5">
+                  <button
+                    type="button"
+                    onClick={() => setCustomModalOpen(false)}
+                    className="inline-flex h-8 items-center rounded-lg px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-black/[0.04] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.06]"
+                  >
+                    {t.exam.cancelAction}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={targetProjectCount === 0}
+                    onClick={() => {
+                      const picks = buildCustomMockProjects(customSubject, customStrategy, {
+                        count: customCount,
+                        version,
+                        targetDomainId: customDomainId,
+                        missedTasks,
+                        domainStats,
+                      });
+                      setCustomModalOpen(false);
+                      if (picks.length > 0) {
+                        const subjName = SUBJECT_DISPLAY[customSubject];
+                        const domainMeta = OFFICIAL_DOMAINS.find(
+                          (d) => d.domainId === customDomainId
+                        );
+                        const titleVi =
+                          customStrategy === 'weakest'
+                            ? `Đề luyện lỗ hổng - ${subjName}`
+                            : customStrategy === 'random'
+                              ? `Đề trộn chuẩn MOS ${version} - ${subjName}`
+                              : `Luyện ${domainMeta?.nameVi ?? customDomainId} - ${subjName}`;
+                        const titleEn =
+                          customStrategy === 'weakest'
+                            ? `Weak-Spot Mock - ${subjName}`
+                            : customStrategy === 'random'
+                              ? `Balanced MOS ${version} Mock - ${subjName}`
+                              : `Drill: ${domainMeta?.nameEn ?? customDomainId} - ${subjName}`;
+                        onStartCustomSession(picks, {
+                          isFullExam: picks.length > 1,
+                          examMode: customExamMode,
+                          titleVi,
+                          titleEn,
+                        });
+                      }
+                    }}
+                    className="inline-flex h-8 items-center rounded-lg bg-[#2563eb] px-4 text-xs font-medium text-white transition-colors hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {t.exam.customMockStart}
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
+        {confirmDiscardDraft && onDiscardDraft && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="exam-discard-draft-title"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 px-4 backdrop-blur-[1px] dark:bg-black/55"
+          >
+            <div className="surface-card w-full max-w-[420px] rounded-2xl p-5 shadow-xl">
+              <h3
+                id="exam-discard-draft-title"
+                className="text-[15px] font-semibold text-[var(--text-primary)]"
+              >
+                {t.dashboard.confirmDiscardDraftTitle}
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                {t.dashboard.confirmDiscardDraftDesc}
+              </p>
+              <div className="mt-4 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmDiscardDraft(false)}
+                  className="inline-flex h-8 items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                >
+                  {t.exam.cancelAction}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmDiscardDraft(false);
+                    onDiscardDraft();
+                  }}
+                  className="inline-flex h-8 items-center rounded-lg bg-rose-600 px-3.5 text-xs font-medium text-white transition-colors hover:bg-rose-700"
+                >
+                  {t.dashboard.discardDraftBtn}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {pendingDismissMistake && onDismissMistake && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="exam-dismiss-mistake-title"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 px-4 backdrop-blur-[1px] dark:bg-black/55"
+          >
+            <div className="surface-card w-full max-w-[420px] rounded-2xl p-5 shadow-xl">
+              <h3
+                id="exam-dismiss-mistake-title"
+                className="text-[15px] font-semibold text-[var(--text-primary)]"
+              >
+                {lang === 'vi' ? 'Bỏ qua câu này?' : 'Dismiss this task?'}
+              </h3>
+              <p className="mt-1.5 text-xs font-medium text-[var(--text-primary)]">
+                {pendingDismissMistake.label}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                {lang === 'vi'
+                  ? 'Xóa khỏi danh sách Câu hay sai. Nếu sau này làm sai lại, câu sẽ tự hiện trở lại.'
+                  : 'Remove from Frequent Mistakes. It will reappear if you miss it again.'}
+              </p>
+              <div className="mt-4 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPendingDismissMistake(null)}
+                  className="inline-flex h-8 items-center rounded-lg px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-black/[0.04] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.06]"
+                >
+                  {t.exam.cancelAction}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDismissMistake(pendingDismissMistake.taskId);
+                    setPendingDismissMistake(null);
+                  }}
+                  className="inline-flex h-8 items-center rounded-lg bg-[#dc2626] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[#b91c1c]"
+                >
+                  {lang === 'vi' ? 'Bỏ qua' : 'Dismiss'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
 
   // Active Session (Full Window View)
   const activeProject = sessionProjects[currentProjectIdx];
+  const isOfficeBusy = Boolean(
+    officeActivity &&
+      (officeActivity.kind === 'launching' ||
+        officeActivity.kind === 'switching' ||
+        officeActivity.kind === 'resetting')
+  );
   const currentReport = projectReports[activeProject.id];
   const task = typeof activeTab === 'number' ? activeProject.tasks[activeTab] : null;
   const taskResult = task
@@ -766,8 +1526,15 @@ export function ExamCenterView({
           ? {
               title: t.exam.confirmExitTitle,
               desc: t.exam.confirmExitDesc,
-              confirmLabel: t.exam.confirmExitAction,
+              confirmLabel: onSaveAndExitSession ? t.exam.exitWithoutSave : t.exam.confirmExitAction,
+              saveLabel: onSaveAndExitSession ? t.exam.saveAndExit : undefined,
               destructive: true,
+              onSaveAndConfirm: onSaveAndExitSession
+                ? () => {
+                    setPendingAction(null);
+                    onSaveAndExitSession();
+                  }
+                : undefined,
               onConfirm: () => {
                 setPendingAction(null);
                 onExitSession();
@@ -830,7 +1597,7 @@ export function ExamCenterView({
               <>
                 <span className="h-3.5 w-px bg-[var(--border-hairline)]" aria-hidden="true" />
                 <span
-                  className={`font-mono font-medium tabular-nums ${
+                  className={`text-xs font-medium tabular-nums ${
                     currentReport.passed
                       ? 'text-emerald-700 dark:text-emerald-400'
                       : 'text-[var(--text-secondary)]'
@@ -849,9 +1616,10 @@ export function ExamCenterView({
               <button
                 type="button"
                 onClick={() => onOpenOffice(false)}
+                disabled={isOfficeBusy || grading}
                 title={t.exam.openOffice}
                 aria-label={t.exam.openOffice}
-                className="inline-flex h-7 w-7 items-center justify-center rounded text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-card)] hover:text-[var(--text-primary)]"
+                className="inline-flex h-7 w-7 items-center justify-center rounded text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-card)] hover:text-[var(--text-primary)] disabled:opacity-50"
               >
                 <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.6} />
               </button>
@@ -870,20 +1638,11 @@ export function ExamCenterView({
 
               <button
                 type="button"
-                onClick={onDockSplit}
-                title={t.exam.dockBottom}
-                aria-label={t.exam.dockBottom}
-                className="inline-flex h-7 w-7 items-center justify-center rounded text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-card)] hover:text-[var(--text-primary)]"
-              >
-                <Columns2 className="h-3.5 w-3.5" strokeWidth={1.6} />
-              </button>
-
-              <button
-                type="button"
                 onClick={() => setPendingAction('reset')}
+                disabled={isOfficeBusy || grading}
                 title={t.exam.resetFile}
                 aria-label={t.exam.resetFile}
-                className="inline-flex h-7 w-7 items-center justify-center rounded text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-card)] hover:text-[var(--text-primary)]"
+                className="inline-flex h-7 w-7 items-center justify-center rounded text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-card)] hover:text-[var(--text-primary)] disabled:opacity-50"
               >
                 <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.6} />
               </button>
@@ -903,7 +1662,15 @@ export function ExamCenterView({
                 }`}
               >
                 {grading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                <span>{grading ? t.exam.grading : lang === 'vi' ? 'Chấm Project' : 'Grade'}</span>
+                <span>
+                  {grading
+                    ? lang === 'vi'
+                      ? 'Đang chấm...'
+                      : 'Grading...'
+                    : lang === 'vi'
+                      ? 'Chấm Project'
+                      : 'Grade'}
+                </span>
               </button>
             )}
 
@@ -924,6 +1691,18 @@ export function ExamCenterView({
                 </span>
               </button>
             )}
+
+            <span className="mx-0.5 h-4 w-px bg-[var(--border-hairline)]" aria-hidden="true" />
+
+            <button
+              type="button"
+              onClick={onDockSplit}
+              title={t.exam.dockBottom}
+              aria-label={t.exam.dockBottom}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-black/[0.05] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.06]"
+            >
+              <Minimize2 className="h-3.5 w-3.5" strokeWidth={1.6} />
+            </button>
           </div>
         </div>
 
@@ -942,8 +1721,9 @@ export function ExamCenterView({
                 <button
                   key={pr.id}
                   type="button"
+                  disabled={isOfficeBusy || grading}
                   onClick={() => onSwitchProject(idx, 0)}
-                  className={`relative shrink-0 pb-2.5 text-xs font-medium transition-colors ${
+                  className={`relative shrink-0 pb-2.5 text-xs font-medium transition-colors disabled:opacity-50 ${
                     active
                       ? 'font-semibold text-[var(--text-primary)]'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -968,15 +1748,37 @@ export function ExamCenterView({
         )}
       </header>
 
-      {/* Only surface non-split status messages quietly */}
-      {statusMsg && statusMsg !== t.exam.splitSuccessNote && (
-        <p className="text-xs text-[var(--text-muted)]">{statusMsg}</p>
+      {/* Live Office Step Strip (skip redundant grading banner since Grade button + hairline bar show progress) */}
+      {officeActivity &&
+      officeActivity.kind !== 'grading' &&
+      officeActivity.kind !== 'gradingFull' ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center rounded-xl border border-[#2563eb]/15 bg-[#2563eb]/[0.06] px-3.5 py-2 dark:border-[#60a5fa]/20 dark:bg-[#60a5fa]/[0.10]"
+        >
+          <span className="text-xs font-medium text-[var(--text-primary)]">
+            {formatOfficeActivity(officeActivity, t.exam)}
+          </span>
+        </div>
+      ) : (
+        statusMsg &&
+        statusMsg !== t.exam.splitSuccessNote && (
+          <p className="text-xs text-[var(--text-muted)]">{statusMsg}</p>
+        )
       )}
 
       {/* Task Workspace Card — 1:1 synced with ExamDockBar */}
-      <div className="surface-card overflow-hidden rounded-2xl">
+      <div className="surface-card relative overflow-hidden rounded-2xl">
+        {(officeActivity || checkingTask) && (
+          <div aria-hidden="true" className="progress-bar-indeterminate absolute inset-x-0 top-0 z-10" />
+        )}
         {/* Task Tab Strip — Solid & Half-Half State Fills */}
-        <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--surface-card)] px-4">
+        <div
+          className={`flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 transition-opacity ${
+            isOfficeBusy ? 'pointer-events-none opacity-60' : ''
+          }`}
+        >
           <div className="flex items-stretch gap-2 overflow-x-auto" role="tablist">
             <button
               type="button"
@@ -1028,7 +1830,11 @@ export function ExamCenterView({
                   {isCurrent && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-1 bottom-0 h-[2px] bg-[#2563eb] dark:bg-[#60a5fa]"
+                      className={`absolute inset-x-1 bottom-0 h-[2px] ${getTaskUnderlineClass(
+                        res?.passed,
+                        completedTasks[tk.id],
+                        flaggedTasks[tk.id]
+                      )}`}
                     />
                   )}
                 </button>
@@ -1040,7 +1846,7 @@ export function ExamCenterView({
             <div className="flex shrink-0 items-center gap-1">
               <button
                 type="button"
-                disabled={currentProjectIdx === 0}
+                disabled={currentProjectIdx === 0 || isOfficeBusy || grading}
                 onClick={() => onSwitchProject(currentProjectIdx - 1, 0)}
                 className="inline-flex h-6 items-center gap-0.5 rounded-md px-2 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-black/[0.04] hover:text-[var(--text-primary)] disabled:opacity-35 dark:hover:bg-white/[0.05]"
               >
@@ -1049,7 +1855,7 @@ export function ExamCenterView({
               </button>
               <button
                 type="button"
-                disabled={currentProjectIdx === sessionProjects.length - 1}
+                disabled={currentProjectIdx === sessionProjects.length - 1 || isOfficeBusy || grading}
                 onClick={() => onSwitchProject(currentProjectIdx + 1, 0)}
                 className="inline-flex h-6 items-center gap-0.5 rounded-md px-2 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-black/[0.04] hover:text-[var(--text-primary)] disabled:opacity-35 dark:hover:bg-white/[0.05]"
               >
@@ -1062,122 +1868,145 @@ export function ExamCenterView({
 
         {/* Instruction Content — recessed slate canvas matching ExamDockBar */}
         <div className="bg-[var(--surface-canvas)]/70 px-5 py-4">
-          {activeTab === 'overview' ? (
-            <div className="max-w-4xl space-y-1.5">
-              <div className="text-[13.5px] font-semibold text-[var(--text-primary)]">
-                {projectTitle}
-              </div>
-              <p
-                style={{ fontSize: `${promptFontSize}px` }}
-                className="leading-relaxed text-[var(--text-secondary)]"
-              >
-                {lang === 'vi' ? activeProject.scenarioVi : activeProject.scenarioEn}
-              </p>
-            </div>
+          {isOfficeBusy ? (
+            <ExamWorkspaceSkeleton />
           ) : (
-            task && (
-              <div className="max-w-4xl space-y-2.5">
-                <div className="text-[13.5px] font-semibold text-[var(--text-primary)]">
-                  {(() => {
-                    const rawTitle = (lang === 'vi' ? task.titleVi : task.titleEn).trim();
-                    const label = `${t.exam.taskLabel} ${(activeTab as number) + 1}`;
-                    return !rawTitle || /^Task\s*\d+$/i.test(rawTitle) ? label : `${label}: ${rawTitle}`;
-                  })()}
-                </div>
-
-                <p
-                  style={{ fontSize: `${promptFontSize}px` }}
-                  className="leading-relaxed text-[var(--text-primary)]"
-                >
-                  <PromptText
-                    text={lang === 'vi' ? task.instructionVi : task.instructionEn}
-                    copyable={examMode === 'training'}
-                  />
-                </p>
-
-                {taskCompat && (
-                  <div className="flex items-start gap-2 border-l-2 border-sky-500/80 pl-2.5 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
-                    <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-600 dark:text-sky-400" strokeWidth={1.7} />
-                    <div>
-                      <span className="mr-1.5 inline-block rounded bg-sky-500/12 px-1.5 py-0.5 font-medium text-sky-700 dark:text-sky-300">
-                        {taskCompat.minVersion === '365' ? t.exam.compatBadge365 : t.exam.compatBadge2019}
-                      </span>
-                      <span>{lang === 'vi' ? taskCompat.noteVi : taskCompat.noteEn}</span>
-                    </div>
+            <div className="mos-fade-in">
+              {activeTab === 'overview' ? (
+                <div className="max-w-4xl space-y-1.5">
+                  <div className="text-[13.5px] font-semibold text-[var(--text-primary)]">
+                    {projectTitle}
                   </div>
-                )}
-
-                {examMode === 'training' &&
-                  activeProject.subject === 'excel' &&
-                  listSeparator === ';' &&
-                  task.domainId === 'E_D4' && (
-                    <div className="border-l-2 border-amber-500/80 pl-2.5 text-[11.5px] text-amber-700 dark:text-amber-400">
-                      {t.exam.listSepWarn}
+                  <p
+                    style={{ fontSize: `${promptFontSize}px` }}
+                    className="leading-relaxed text-[var(--text-secondary)]"
+                  >
+                    {lang === 'vi' ? activeProject.scenarioVi : activeProject.scenarioEn}
+                  </p>
+                </div>
+              ) : (
+                task && (
+                  <div className="max-w-4xl space-y-2.5">
+                    <div className="text-[13.5px] font-semibold text-[var(--text-primary)]">
+                      {(() => {
+                        const rawTitle = (lang === 'vi' ? task.titleVi : task.titleEn).trim();
+                        const label = `${t.exam.taskLabel} ${(activeTab as number) + 1}`;
+                        const cleanedTitle = rawTitle.replace(/^(?:Task|Nhiệm vụ|Câu)\s*\d+\s*[:.-]?\s*/i, '').trim();
+                        return !cleanedTitle ? label : `${label}: ${cleanedTitle}`;
+                      })()}
                     </div>
-                  )}
 
-                {(examMode === 'training' || activeProject.gradingMode === 'guided') && showHint && (
-                  <div className="space-y-2 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                    {(lang === 'vi' ? task.hintVi : task.hintEn) && (
-                      <div>
-                        <span className="font-medium text-[var(--text-primary)]">
-                          {lang === 'vi' ? 'Gợi ý: ' : 'Hint: '}
-                        </span>
-                        <span>
-                          {adaptFormulaHintSeparator(
-                            (lang === 'vi' ? task.hintVi : task.hintEn).replace(/\s*->\s*/g, ' → '),
-                            activeProject.subject === 'excel' ? listSeparator : ','
-                          )}
-                        </span>
-                        {activeProject.subject === 'excel' && task.domainId === 'E_D4' && (
-                          <span className="ml-2 font-mono text-[11px] text-[var(--text-muted)]">
-                            ({t.exam.listSepHint}: &quot;{listSeparator}&quot;)
+                    <p
+                      style={{ fontSize: `${promptFontSize}px` }}
+                      className="leading-relaxed text-[var(--text-primary)]"
+                    >
+                      <PromptText
+                        text={lang === 'vi' ? task.instructionVi : task.instructionEn}
+                        copyable={examMode === 'training'}
+                        taskKey={task.id}
+                        struckClauses={struckClauses}
+                        onToggleStrike={onToggleStrikeClause}
+                      />
+                    </p>
+
+                    {taskCompat && (
+                      <div className="flex items-start gap-2 border-l-2 border-sky-500/80 pl-2.5 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-600 dark:text-sky-400" strokeWidth={1.7} />
+                        <div>
+                          <span className="mr-1.5 inline-block rounded bg-sky-500/12 px-1.5 py-0.5 font-medium text-sky-700 dark:text-sky-300">
+                            {taskCompat.minVersion === '365' ? t.exam.compatBadge365 : t.exam.compatBadge2019}
                           </span>
+                          <span>{lang === 'vi' ? taskCompat.noteVi : taskCompat.noteEn}</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {examMode === 'training' &&
+                      activeProject.subject === 'excel' &&
+                      listSeparator === ';' &&
+                      task.domainId === 'E_D4' && (
+                        <div className="border-l-2 border-amber-500/80 pl-2.5 text-[11.5px] text-amber-700 dark:text-amber-400">
+                          {t.exam.listSepWarn}
+                        </div>
+                      )}
+
+                    {(examMode === 'training' || activeProject.gradingMode === 'guided') && showHint && (
+                      <div className="space-y-2 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                        {(lang === 'vi' ? task.hintVi : task.hintEn) && (
+                          <div>
+                            <span className="font-medium text-[var(--text-primary)]">
+                              {lang === 'vi' ? 'Gợi ý: ' : 'Hint: '}
+                            </span>
+                            <span>
+                              {adaptFormulaHintSeparator(
+                                (lang === 'vi' ? task.hintVi : task.hintEn).replace(/\s*->\s*/g, ' → '),
+                                activeProject.subject === 'excel' ? listSeparator : ','
+                              )}
+                            </span>
+                            {activeProject.subject === 'excel' && task.domainId === 'E_D4' && (
+                              <span className="ml-2 font-mono text-[11px] text-[var(--text-muted)]">
+                                ({t.exam.listSepHint}: &quot;{listSeparator}&quot;)
+                              </span>
+                            )}
+                          </div>
+                        )}
+                        {((lang === 'vi' ? task.stepsVi : task.stepsEn) ?? task.stepsVi)?.length ? (
+                          <div className="space-y-1 border-t border-[var(--border-hairline)] pt-2">
+                            <div className="font-medium text-[var(--text-primary)]">{t.exam.stepsTitle}:</div>
+                            <ol className="list-decimal space-y-0.5 pl-4">
+                              {((lang === 'vi' ? task.stepsVi : task.stepsEn) ?? task.stepsVi ?? []).map((st, sIdx) => (
+                                <li key={sIdx}>
+                                  {activeProject.subject === 'excel'
+                                    ? adaptFormulaHintSeparator(st, listSeparator)
+                                    : st}
+                                </li>
+                              ))}
+                            </ol>
+                          </div>
+                        ) : null}
+                        {(lang === 'vi' ? task.verifyVi : task.verifyEn || task.verifyVi) && (
+                          <div className="border-t border-[var(--border-hairline)] pt-1.5 text-emerald-700 dark:text-emerald-400">
+                            <span className="font-medium">{t.exam.verifyTitle}: </span>
+                            <span>{lang === 'vi' ? task.verifyVi : task.verifyEn || task.verifyVi}</span>
+                          </div>
+                        )}
+                        {(lang === 'vi' ? task.noteVi : task.noteEn || task.noteVi) && (
+                          <div className="text-amber-700 dark:text-amber-400">
+                            <span className="font-medium">{t.exam.trapNoteTitle}: </span>
+                            <span>{lang === 'vi' ? task.noteVi : task.noteEn || task.noteVi}</span>
+                          </div>
                         )}
                       </div>
                     )}
-                    {((lang === 'vi' ? task.stepsVi : task.stepsEn) ?? task.stepsVi)?.length ? (
-                      <div className="space-y-1 border-t border-[var(--border-hairline)] pt-2">
-                        <div className="font-medium text-[var(--text-primary)]">{t.exam.stepsTitle}:</div>
-                        <ol className="list-decimal space-y-0.5 pl-4">
-                          {((lang === 'vi' ? task.stepsVi : task.stepsEn) ?? task.stepsVi ?? []).map((st, sIdx) => (
-                            <li key={sIdx}>
-                              {activeProject.subject === 'excel'
-                                ? adaptFormulaHintSeparator(st, listSeparator)
-                                : st}
-                            </li>
-                          ))}
-                        </ol>
-                      </div>
-                    ) : null}
-                    {(lang === 'vi' ? task.verifyVi : task.verifyEn || task.verifyVi) && (
-                      <div className="border-t border-[var(--border-hairline)] pt-1.5 text-emerald-700 dark:text-emerald-400">
-                        <span className="font-medium">{t.exam.verifyTitle}: </span>
-                        <span>{lang === 'vi' ? task.verifyVi : task.verifyEn || task.verifyVi}</span>
-                      </div>
-                    )}
-                    {(lang === 'vi' ? task.noteVi : task.noteEn || task.noteVi) && (
-                      <div className="text-amber-700 dark:text-amber-400">
-                        <span className="font-medium">{t.exam.trapNoteTitle}: </span>
-                        <span>{lang === 'vi' ? task.noteVi : task.noteEn || task.noteVi}</span>
-                      </div>
-                    )}
-                  </div>
-                )}
+
+                    {(examMode === 'training' || activeProject.gradingMode === 'guided') &&
+                  activeProject.gradingMode !== 'guided' &&
+                  showVisual && (
+                    <VisualSolutionCard
+                      projectId={activeProject.id}
+                      taskId={task.id}
+                      subject={activeProject.subject}
+                      listSeparator={listSeparator}
+                      fallbackVerify={lang === 'vi' ? task.verifyVi : task.verifyEn || task.verifyVi}
+                      fallbackRibbon={task.ribbonPath}
+                    />
+                  )}
 
                 {taskResult && (
-                  <div
-                    className={`border-l-2 pl-3 text-xs font-medium ${
-                      taskResult.passed
-                        ? 'border-emerald-600 text-emerald-700 dark:border-emerald-500 dark:text-emerald-400'
-                        : 'border-rose-600 text-rose-700 dark:border-rose-500 dark:text-rose-400'
-                    }`}
-                  >
-                    {lang === 'vi' ? taskResult.detailVi : taskResult.detailEn}
+                      <div
+                        className={`border-l-2 pl-3 text-xs font-medium ${
+                          taskResult.passed
+                            ? 'border-emerald-600 text-emerald-700 dark:border-emerald-500 dark:text-emerald-400'
+                            : 'border-rose-600 text-rose-700 dark:border-rose-500 dark:text-rose-400'
+                        }`}
+                      >
+                        {lang === 'vi' ? taskResult.detailVi : taskResult.detailEn}
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            )
+                )
+              )}
+            </div>
           )}
         </div>
 
@@ -1223,6 +2052,20 @@ export function ExamCenterView({
                     >
                       <span>{showHint ? t.exam.hideHint : t.exam.showHint}</span>
                     </button>
+
+                    {activeProject.gradingMode !== 'guided' && (
+                      <button
+                        type="button"
+                        onClick={() => setShowVisual((v) => !v)}
+                        className={`inline-flex h-7 items-center rounded-md px-3 text-xs font-medium transition-colors ${
+                          showVisual
+                            ? 'border border-transparent bg-emerald-700 text-white hover:bg-emerald-800'
+                            : 'border border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                        }`}
+                      >
+                        <span>{showVisual ? t.exam.hideVisualSolutionBtn : t.exam.visualSolutionBtn}</span>
+                      </button>
+                    )}
 
                     {activeProject.subject === 'excel' && task.targetSheet && (
                       <button
@@ -1360,7 +2203,7 @@ export function ExamCenterView({
                 <button
                   type="button"
                   onClick={() => setPendingAction(null)}
-                  className="inline-flex h-8 items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                  className="inline-flex h-8 items-center rounded-lg px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-black/[0.04] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.06]"
                 >
                   {t.exam.cancelAction}
                 </button>
@@ -1369,12 +2212,21 @@ export function ExamCenterView({
                   onClick={confirmConfig.onConfirm}
                   className={`inline-flex h-8 items-center rounded-lg px-3.5 text-xs font-medium transition-colors ${
                     confirmConfig.destructive
-                      ? 'bg-rose-600 text-white hover:bg-rose-700'
-                      : 'cta-cobalt'
+                      ? 'bg-[#dc2626] text-white hover:bg-[#b91c1c]'
+                      : 'bg-[#2563eb] text-white hover:bg-[#1d4ed8]'
                   }`}
                 >
                   {confirmConfig.confirmLabel}
                 </button>
+                {'saveLabel' in confirmConfig && confirmConfig.saveLabel && confirmConfig.onSaveAndConfirm && (
+                  <button
+                    type="button"
+                    onClick={confirmConfig.onSaveAndConfirm}
+                    className="inline-flex h-8 items-center rounded-lg bg-[#2563eb] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[#1d4ed8]"
+                  >
+                    {confirmConfig.saveLabel}
+                  </button>
+                )}
               </div>
             </div>
           </div>

@@ -87,6 +87,20 @@ fn domain_meta(domain_id: &str) -> (&'static str, &'static str) {
     }
 }
 
+/// Computes Certiport-style 0-1000 score proportional to total tasks passed.
+/// Each task contributes equally (~28.6 pts on a 35-task exam, never 100-200 pts
+/// from sparse-domain inflation).
+fn compute_certiport_score(tasks: &[TaskGradeResult]) -> u32 {
+    if tasks.is_empty() {
+        return 0;
+    }
+    let total_tasks = tasks.len();
+    let passed_tasks = tasks.iter().filter(|t| t.passed).count();
+    ((passed_tasks as f64 / total_tasks as f64) * 1000.0)
+        .round()
+        .clamp(0.0, 1000.0) as u32
+}
+
 fn compute_domain_breakdown(tasks: &[TaskGradeResult]) -> Vec<DomainScoreBreakdown> {
     let mut order: Vec<String> = Vec::new();
     let mut counts: HashMap<String, (usize, usize)> = HashMap::new();
@@ -287,11 +301,7 @@ pub fn grade_full_exam(subject: &str, items: &[ExamGradeItemInput]) -> Result<Fu
 
     let total_tasks = all_tasks.len();
     let passed_tasks = all_tasks.iter().filter(|t| t.passed).count();
-    let score = if total_tasks == 0 {
-        0
-    } else {
-        ((passed_tasks as f64 / total_tasks as f64) * 1000.0).round() as u32
-    };
+    let score = compute_certiport_score(&all_tasks);
     let domains = compute_domain_breakdown(&all_tasks);
 
     Ok(FullExamGradeReport {
@@ -499,5 +509,28 @@ mod tests {
         assert_eq!(full.score, 0);
         assert!(!full.passed);
         assert!(!full.domains.is_empty());
+    }
+
+    #[test]
+    fn certiport_domain_weighted_score_scales_realistically() {
+        // Imbalanced real-world pack distribution (like gm_word_e1: 2 W_D4, 3 W_D1, 8 W_D3, 9 W_D5, 13 W_D2)
+        let domains = [
+            "W_D4", "W_D4",
+            "W_D1", "W_D1", "W_D1",
+            "W_D3", "W_D3", "W_D3", "W_D3", "W_D3", "W_D3", "W_D3", "W_D3",
+            "W_D5", "W_D5", "W_D5", "W_D5", "W_D5", "W_D5", "W_D5", "W_D5", "W_D5",
+            "W_D2", "W_D2", "W_D2", "W_D2", "W_D2", "W_D2", "W_D2", "W_D2", "W_D2", "W_D2", "W_D2", "W_D2", "W_D2",
+        ];
+        let build = |pass_count: usize| -> Vec<TaskGradeResult> {
+            (0..35)
+                .map(|i| make_task(&format!("t{}", i), domains[i], i < pass_count, "", ""))
+                .collect()
+        };
+        assert_eq!(compute_certiport_score(&build(0)), 0);
+        assert_eq!(compute_certiport_score(&build(1)), 29);
+        assert_eq!(compute_certiport_score(&build(24)), 686);
+        assert_eq!(compute_certiport_score(&build(25)), 714);
+        assert_eq!(compute_certiport_score(&build(33)), 943);
+        assert_eq!(compute_certiport_score(&build(35)), 1000);
     }
 }

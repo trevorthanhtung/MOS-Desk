@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { dictionaries, LanguageContext, type Language } from './locales';
 import {
+  checkForUpdate,
   closeOfficeSession,
   focusExcelSheet,
   getEnvironmentInfo,
@@ -14,22 +15,27 @@ import {
   saveOfficeViaCom,
   setExamDockMode,
   snapOfficeSplit,
+  subscribeWindowCloseRequested,
   type EnvironmentInfo,
   type FullExamGradeReport,
   type MosSubject,
   type MosVersion,
   type ProjectGradeReport,
   type TaskGradeResult,
+  type UpdateCheckResult,
 } from './lib/tauri';
 import type { StoredFsrsCard } from './lib/fsrs';
 import {
-  getDefaultProgressState,
+  applyTaskGradeOutcomes,
   loadProgress,
+  loadProgressSync,
   persistProgress,
   resetAllProgress,
+  type SavedExamDraft,
   type ScoreHistoryEntry,
   type UserProgressState,
 } from './lib/storage';
+import { buildCustomMockProjects, OFFICIAL_DOMAINS } from './lib/examAnalytics';
 import { EXAM_PROJECTS, FULL_MOCK_EXAMS, type ExamProject, type FullMockExamPack } from './data/exams';
 import { Sidebar, type NavTab } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
@@ -39,11 +45,20 @@ import { ExamCenterView } from './components/ExamCenterView';
 import { ExamDockBar } from './components/ExamDockBar';
 import { QuickDrillView, type DrillSubTab } from './components/QuickDrillView';
 import { TrustCenterView } from './components/TrustCenterView';
+import { DashboardSkeleton } from './components/Skeletons';
+import { AnalyticsView } from './components/AnalyticsView';
 
 const THEME_KEY = 'mos_studio_theme';
 const LANG_KEY = 'mos_studio_lang';
 const PROMPT_SIZE_KEY = 'mos_studio_prompt_size';
 const PROMPT_FONT_SIZES = [13, 14.5, 16, 18] as const;
+
+export interface OfficeActivity {
+  kind: 'launching' | 'switching' | 'resetting' | 'grading' | 'gradingFull';
+  subject: MosSubject;
+  projectLabel?: string;
+  autoSplit?: boolean;
+}
 
 export default function App() {
   // Language state
@@ -97,17 +112,64 @@ export default function App() {
     hasPowerpoint: false,
     hasUnrar: true,
     listSeparator: ',',
+    usesMetricUnits: false,
+    officeUiLang: '',
     workspaceDir: '',
     detectedVaultDir: null,
   });
-  const [progress, setProgress] = useState<UserProgressState>(getDefaultProgressState);
+  const [envReady, setEnvReady] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [updateInfo, setUpdateInfo] = useState<UpdateCheckResult | null>(null);
+  const [progress, setProgress] = useState<UserProgressState>(loadProgressSync);
+  const progressRef = useRef(progress);
+  progressRef.current = progress;
 
   useEffect(() => {
-    getEnvironmentInfo().then(setEnvInfo).catch(() => {});
-    loadProgress().then(setProgress).catch(() => {});
+    let cancelled = false;
+    Promise.all([
+      getEnvironmentInfo()
+        .then((info) => {
+          if (!cancelled) setEnvInfo(info);
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (!cancelled) setEnvReady(true);
+        }),
+      loadProgress()
+        .then((p) => {
+          if (!cancelled) {
+            progressRef.current = p;
+            setProgress(p);
+          }
+        })
+        .catch(() => {}),
+      new Promise<void>((resolve) => window.setTimeout(resolve, 320)),
+    ]).finally(() => {
+      if (!cancelled) setInitialLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isTauriDesktop()) return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      checkForUpdate()
+        .then((res) => {
+          if (!cancelled) setUpdateInfo(res);
+        })
+        .catch(() => {});
+    }, 3500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, []);
 
   const updateProgress = (next: UserProgressState) => {
+    progressRef.current = next;
     setProgress(next);
     persistProgress(next);
   };
@@ -131,6 +193,10 @@ export default function App() {
   const [examTaskTab, setExamTaskTab] = useState<'overview' | number>(0);
   const [completedTasks, setCompletedTasks] = useState<Record<string, boolean>>({});
   const [flaggedTasks, setFlaggedTasks] = useState<Record<string, boolean>>({});
+  const [struckClauses, setStruckClauses] = useState<Record<string, boolean>>({});
+  const [projectSeconds, setProjectSeconds] = useState<Record<string, number>>({});
+  const projectSecondsRef = useRef<Record<string, number>>({});
+  projectSecondsRef.current = projectSeconds;
   const [showHint, setShowHint] = useState(false);
   const [workingPaths, setWorkingPaths] = useState<Record<string, string>>({});
   const [grading, setGrading] = useState(false);
@@ -139,8 +205,19 @@ export default function App() {
   const [taskResults, setTaskResults] = useState<Record<string, TaskGradeResult>>({});
   const [fullExamReport, setFullExamReport] = useState<FullExamGradeReport | null>(null);
   const [examStatusMsg, setExamStatusMsg] = useState<string | null>(null);
+  const [activePackMeta, setActivePackMeta] = useState<{
+    id: string | null;
+    titleVi: string;
+    titleEn: string;
+  } | null>(null);
+  const [examBankInitialTab, setExamBankInitialTab] = useState<
+    'all' | 'gmetrix' | 'tdtu' | 'sheetdrill' | 'mistakes' | null
+  >(null);
+  const [officeActivity, setOfficeActivity] = useState<OfficeActivity | null>(null);
 
   const activeProject = sessionProjects[currentProjectIdx] ?? null;
+  const activeProjectIdRef = useRef<string | null>(null);
+  activeProjectIdRef.current = activeProject?.id ?? null;
   const promptFontSize = PROMPT_FONT_SIZES[promptSizeIdx];
   const canDecreaseFont = promptSizeIdx > 0;
   const canIncreaseFont = promptSizeIdx < PROMPT_FONT_SIZES.length - 1;
@@ -153,12 +230,19 @@ export default function App() {
     });
   };
 
-  // Countdown timer when in active exam (pausable only in Training mode)
+  // Countdown timer + silent per-project elapsed tracker
   useEffect(() => {
     if (sessionProjects.length === 0 || fullExamReport) return;
     if (examMode === 'training' && timerPaused) return;
     const id = window.setInterval(() => {
       setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
+      const pid = activeProjectIdRef.current;
+      if (pid) {
+        setProjectSeconds((prev) => ({
+          ...prev,
+          [pid]: (prev[pid] ?? 0) + 1,
+        }));
+      }
     }, 1000);
     return () => window.clearInterval(id);
   }, [sessionProjects.length, fullExamReport, examMode, timerPaused]);
@@ -173,9 +257,21 @@ export default function App() {
   const launchProjectInOffice = async (
     project: ExamProject,
     reset: boolean,
-    autoSplit: boolean
+    autoSplit: boolean,
+    kindOverride?: 'launching' | 'switching' | 'resetting',
+    projectLabel?: string
   ) => {
+    const wasDocked = isDocked;
     setExamStatusMsg(null);
+    setOfficeActivity({
+      kind: kindOverride ?? (reset ? 'resetting' : 'launching'),
+      subject: project.subject,
+      projectLabel,
+      autoSplit,
+    });
+    if (autoSplit && isTauriDesktop()) {
+      setIsDocked(true);
+    }
     try {
       const path = await prepareAndOpenProject(
         project.id,
@@ -209,24 +305,36 @@ export default function App() {
         });
       }
     } catch (err) {
+      if (autoSplit && !wasDocked) {
+        setIsDocked(false);
+      }
       setExamStatusMsg(String(err));
+    } finally {
+      setOfficeActivity(null);
     }
   };
 
   const startSession = async (
     projects: ExamProject[],
     fullExam: boolean,
-    durationMinutes: number
+    durationMinutes: number,
+    options?: {
+      initialTaskIdx?: number;
+      packMeta?: { id: string | null; titleVi: string; titleEn: string } | null;
+    }
   ) => {
     setSessionProjects(projects);
     setCurrentProjectIdx(0);
     setIsFullExam(fullExam);
+    setActivePackMeta(options?.packMeta ?? null);
     setSecondsLeft(durationMinutes * 60);
     setTimerPaused(false);
     autoSubmittedRef.current = false;
-    setExamTaskTab(0);
+    setExamTaskTab(options?.initialTaskIdx ?? 0);
     setCompletedTasks({});
     setFlaggedTasks({});
+    setStruckClauses({});
+    setProjectSeconds({});
     setShowHint(false);
     setProjectReports({});
     setTaskResults({});
@@ -245,15 +353,212 @@ export default function App() {
 
     // On Windows desktop, automatically launch Project 1 in Office & Win32 Auto-Split like GMetrix!
     if (isTauriDesktop() && projects[0]) {
-      await launchProjectInOffice(projects[0], fullExam, true);
+      await launchProjectInOffice(projects[0], fullExam, true, 'launching');
     }
   };
+
+  const buildCurrentDraft = (): SavedExamDraft | null => {
+    if (sessionProjects.length === 0 || fullExamReport) return null;
+    const first = sessionProjects[0];
+    return {
+      packId: activePackMeta?.id ?? first.packId ?? null,
+      titleVi: activePackMeta?.titleVi ?? first.titleVi,
+      titleEn: activePackMeta?.titleEn ?? first.titleEn,
+      subject: first.subject,
+      projectIds: sessionProjects.map((p) => p.id),
+      isFullExam,
+      examMode,
+      currentProjectIdx,
+      currentTaskIdx: typeof examTaskTab === 'number' ? examTaskTab : 0,
+      secondsLeft,
+      completedTasks,
+      flaggedTasks,
+      workingPaths,
+      projectSeconds,
+      savedAt: new Date().toISOString(),
+    };
+  };
+
+  const buildCurrentDraftRef = useRef<() => SavedExamDraft | null>(() => null);
+  buildCurrentDraftRef.current = buildCurrentDraft;
+
+  const activeSessionCloseRef = useRef<{ subject: MosSubject; files: string[] } | null>(null);
+  activeSessionCloseRef.current =
+    sessionProjects.length > 0 && !fullExamReport
+      ? {
+          subject: sessionProjects[0].subject,
+          files: sessionProjects.map((p) => p.templateFilename),
+        }
+      : null;
+
+  // Auto-save exam draft every 30s cleanly using refs (not reset every 1s tick)
+  const hasActiveExamSession = sessionProjects.length > 0 && !fullExamReport;
+  useEffect(() => {
+    if (!hasActiveExamSession) return;
+    const id = window.setInterval(() => {
+      const draft = buildCurrentDraftRef.current();
+      if (draft) {
+        updateProgress({ ...progressRef.current, savedExamDraft: draft });
+      }
+    }, 30000);
+    return () => window.clearInterval(id);
+  }, [hasActiveExamSession]);
+
+  // Auto-save draft & close Office session cleanly when closing via X / Alt+F4
+  useEffect(() => {
+    let unlisten: (() => void) | null = null;
+    let active = true;
+
+    subscribeWindowCloseRequested(async () => {
+      const draft = buildCurrentDraftRef.current();
+      if (draft) {
+        const nextState = { ...progressRef.current, savedExamDraft: draft };
+        progressRef.current = nextState;
+        try {
+          localStorage.setItem('mos_studio_progress_v1', JSON.stringify(nextState));
+        } catch {
+          // Ignore quota error
+        }
+        await persistProgress(nextState);
+      }
+      const closeTarget = activeSessionCloseRef.current;
+      if (closeTarget) {
+        await Promise.race([
+          closeOfficeSession(closeTarget.subject, closeTarget.files).catch(() => {}),
+          new Promise<void>((resolve) => window.setTimeout(resolve, 900)),
+        ]);
+      }
+    })
+      .then((fn) => {
+        if (active) {
+          unlisten = fn;
+        } else {
+          fn();
+        }
+      })
+      .catch(() => {});
+
+    const onBeforeUnload = () => {
+      const draft = buildCurrentDraftRef.current();
+      if (draft) {
+        const nextState = { ...progressRef.current, savedExamDraft: draft };
+        try {
+          localStorage.setItem('mos_studio_progress_v1', JSON.stringify(nextState));
+        } catch {
+          // Ignore quota error
+        }
+      }
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+
+    return () => {
+      active = false;
+      if (unlisten) unlisten();
+      window.removeEventListener('beforeunload', onBeforeUnload);
+    };
+  }, []);
 
   const handleStartFullExam = async (pack: FullMockExamPack) => {
     const projects = pack.projectIds
       .map((id) => EXAM_PROJECTS.find((p) => p.id === id))
       .filter((p): p is ExamProject => Boolean(p));
-    await startSession(projects, true, pack.durationMinutes);
+    await startSession(projects, true, pack.durationMinutes, {
+      packMeta: { id: pack.id, titleVi: pack.titleVi, titleEn: pack.titleEn },
+    });
+  };
+
+  const handleStartCustomSession = async (
+    projects: ExamProject[],
+    opts: {
+      isFullExam: boolean;
+      examMode?: 'training' | 'testing';
+      initialTaskIdx?: number;
+      titleVi?: string;
+      titleEn?: string;
+    }
+  ) => {
+    if (projects.length === 0) return;
+    if (opts.examMode) setExamMode(opts.examMode);
+    setSubjectFilter(projects[0].subject);
+    setActiveTab('exam');
+    const totalMins = opts.isFullExam
+      ? Math.min(60, Math.max(20, projects.length * 8))
+      : projects[0].durationMinutes;
+    await startSession(projects, opts.isFullExam, totalMins, {
+      initialTaskIdx: opts.initialTaskIdx ?? 0,
+      packMeta: opts.titleVi
+        ? { id: null, titleVi: opts.titleVi, titleEn: opts.titleEn ?? opts.titleVi }
+        : null,
+    });
+  };
+
+  const handleStartDomainDrill = async (subject: MosSubject, domainId: string) => {
+    const picks = buildCustomMockProjects(subject, 'domain', {
+      count: 5,
+      version,
+      targetDomainId: domainId,
+      missedTasks: progressRef.current.missedTasks,
+      domainStats: progressRef.current.domainStats,
+    });
+    if (picks.length === 0) return;
+    const domMeta = OFFICIAL_DOMAINS.find((d) => d.domainId === domainId);
+    await handleStartCustomSession(picks, {
+      isFullExam: picks.length > 1,
+      examMode: 'training',
+      titleVi: `Luyện ${domMeta?.nameVi ?? domainId}`,
+      titleEn: `Domain Drill - ${domMeta?.nameEn ?? domainId}`,
+    });
+  };
+
+  const handleResumeSavedDraft = async () => {
+    const draft = progressRef.current.savedExamDraft;
+    if (!draft) return;
+    const restoredProjects = draft.projectIds
+      .map((id) => EXAM_PROJECTS.find((p) => p.id === id))
+      .filter((p): p is ExamProject => Boolean(p));
+    if (restoredProjects.length === 0) {
+      updateProgress({ ...progressRef.current, savedExamDraft: null });
+      return;
+    }
+    const safeProjIdx = Math.min(
+      Math.max(0, draft.currentProjectIdx),
+      restoredProjects.length - 1
+    );
+    setExamMode(draft.examMode);
+    setSubjectFilter(draft.subject);
+    setActiveTab('exam');
+    setSessionProjects(restoredProjects);
+    setCurrentProjectIdx(safeProjIdx);
+    setIsFullExam(draft.isFullExam);
+    setActivePackMeta({ id: draft.packId, titleVi: draft.titleVi, titleEn: draft.titleEn });
+    setSecondsLeft(Math.max(60, draft.secondsLeft));
+    setTimerPaused(false);
+    autoSubmittedRef.current = false;
+    setExamTaskTab(draft.currentTaskIdx ?? 0);
+    setCompletedTasks(draft.completedTasks ?? {});
+    setFlaggedTasks(draft.flaggedTasks ?? {});
+    setStruckClauses({});
+    setProjectSeconds(draft.projectSeconds ?? {});
+    setWorkingPaths(draft.workingPaths ?? {});
+    setShowHint(false);
+    setProjectReports({});
+    setTaskResults({});
+    setFullExamReport(null);
+    setExamStatusMsg(null);
+
+    if (isTauriDesktop() && restoredProjects[safeProjIdx]) {
+      await launchProjectInOffice(restoredProjects[safeProjIdx], false, true, 'launching');
+    }
+  };
+
+  const handleDiscardSavedDraft = () => {
+    updateProgress({ ...progressRef.current, savedExamDraft: null });
+  };
+
+  const handleDismissMistake = (taskId: string) => {
+    const nextMissed = { ...(progressRef.current.missedTasks ?? {}) };
+    delete nextMissed[taskId];
+    updateProgress({ ...progressRef.current, missedTasks: nextMissed });
   };
 
   const handleQuickStartMock = async (subject: MosSubject) => {
@@ -275,12 +580,19 @@ export default function App() {
   };
 
   const handleSwitchProject = async (nextIdx: number, targetTaskIdx: number = 0) => {
-    if (nextIdx < 0 || nextIdx >= sessionProjects.length) return;
+    if (nextIdx < 0 || nextIdx >= sessionProjects.length || officeActivity) return;
     const prevProject = sessionProjects[currentProjectIdx];
     const nextProject = sessionProjects[nextIdx];
+    const nextLabel = `Project ${nextIdx + 1}`;
 
     // Silently auto-save & close previous Office file via COM before opening next Project!
     if (isTauriDesktop() && prevProject && prevProject.id !== nextProject.id) {
+      setOfficeActivity({
+        kind: 'switching',
+        subject: nextProject.subject,
+        projectLabel: nextLabel,
+        autoSplit: isDocked,
+      });
       const prevPath = workingPaths[prevProject.id];
       if (prevPath) {
         await saveOfficeViaCom(prevProject.subject, prevPath, true).catch(() => {});
@@ -293,7 +605,9 @@ export default function App() {
     setExamStatusMsg(null);
 
     if (isTauriDesktop()) {
-      await launchProjectInOffice(nextProject, false, isDocked);
+      await launchProjectInOffice(nextProject, false, isDocked, 'switching', nextLabel);
+    } else {
+      setOfficeActivity(null);
     }
   };
 
@@ -333,10 +647,43 @@ export default function App() {
     details?: {
       singleReport?: ProjectGradeReport;
       fullReport?: FullExamGradeReport;
+      projectDurationsSec?: Record<string, number>;
+      clearDraft?: boolean;
     }
   ) => {
+    let curState = progressRef.current;
+    const reportsToApply = details?.fullReport
+      ? details.fullReport.projects
+      : details?.singleReport
+        ? [details.singleReport]
+        : [];
+    const nextPassedSet = new Set<string>(curState.passedProjectIds ?? []);
+    for (const rep of reportsToApply) {
+      if (rep.passed || rep.score >= 700) {
+        nextPassedSet.add(rep.projectId);
+      }
+      const outcomes = applyTaskGradeOutcomes(curState, subject, rep.projectId, rep.tasks, gradedAt);
+      curState = {
+        ...curState,
+        missedTasks: outcomes.missedTasks,
+        domainStats: outcomes.domainStats,
+      };
+    }
+    if (reportsToApply.length === 0 && (passed || score >= 700)) {
+      const matchedPack = FULL_MOCK_EXAMS.find((m) => m.id === projectId);
+      if (matchedPack) {
+        for (const pid of matchedPack.projectIds) {
+          nextPassedSet.add(pid);
+        }
+      } else {
+        nextPassedSet.add(projectId);
+      }
+    }
+
     updateProgress({
-      ...progress,
+      ...curState,
+      passedProjectIds: Array.from(nextPassedSet),
+      savedExamDraft: details?.clearDraft ? null : curState.savedExamDraft,
       scoreHistory: [
         {
           id: `${projectId}_${Date.now()}`,
@@ -349,10 +696,11 @@ export default function App() {
           passedTasks,
           totalTasks,
           gradedAt,
+          projectDurationsSec: details?.projectDurationsSec,
           singleReport: details?.singleReport,
           fullReport: details?.fullReport,
         },
-        ...progress.scoreHistory,
+        ...curState.scoreHistory,
       ].slice(0, 40),
     });
   };
@@ -402,6 +750,17 @@ export default function App() {
       if (res.passed) {
         setCompletedTasks((prev) => ({ ...prev, [taskId]: true }));
       }
+      const outcomes = applyTaskGradeOutcomes(
+        progressRef.current,
+        activeProject.subject,
+        activeProject.id,
+        [res]
+      );
+      updateProgress({
+        ...progressRef.current,
+        missedTasks: outcomes.missedTasks,
+        domainStats: outcomes.domainStats,
+      });
     } catch (err) {
       setExamStatusMsg(String(err));
     } finally {
@@ -453,6 +812,7 @@ export default function App() {
       return;
     }
     setGrading(true);
+    setOfficeActivity({ kind: 'grading', subject: activeProject.subject });
     setExamStatusMsg(null);
     try {
       const targetPath =
@@ -485,12 +845,18 @@ export default function App() {
         report.passedTasks,
         report.totalTasks,
         report.gradedAt,
-        { singleReport: report }
+        {
+          singleReport: report,
+          projectDurationsSec: {
+            [activeProject.id]: projectSecondsRef.current[activeProject.id] ?? 0,
+          },
+        }
       );
     } catch (err) {
       setExamStatusMsg(String(err));
     } finally {
       setGrading(false);
+      setOfficeActivity(null);
     }
   };
 
@@ -506,12 +872,16 @@ export default function App() {
         await handleDockToggle(false);
       }
       recordScoreInHistory(
-        pack?.id ?? `guided_${sessionProjects[0].subject}`,
-        pack
+        activePackMeta?.id ?? pack?.id ?? `guided_${sessionProjects[0].subject}`,
+        activePackMeta
           ? lang === 'vi'
-            ? pack.titleVi
-            : pack.titleEn
-          : `Guided Practice - ${sessionProjects[0].subject.toUpperCase()}`,
+            ? activePackMeta.titleVi
+            : activePackMeta.titleEn
+          : pack
+            ? lang === 'vi'
+              ? pack.titleVi
+              : pack.titleEn
+            : `Guided Practice - ${sessionProjects[0].subject.toUpperCase()}`,
         sessionProjects[0].subject,
         score,
         score >= 700,
@@ -526,6 +896,7 @@ export default function App() {
     }
 
     setGrading(true);
+    setOfficeActivity({ kind: 'gradingFull', subject: sessionProjects[0].subject });
     setExamStatusMsg(null);
     try {
       const items = await Promise.all(
@@ -547,24 +918,33 @@ export default function App() {
       setFullExamReport(report);
 
       recordScoreInHistory(
-        pack?.id ?? `full_${subject}`,
-        pack
+        activePackMeta?.id ?? pack?.id ?? `full_${subject}`,
+        activePackMeta
           ? lang === 'vi'
-            ? pack.titleVi
-            : pack.titleEn
-          : `Full Mock Exam - ${subject.toUpperCase()}`,
+            ? activePackMeta.titleVi
+            : activePackMeta.titleEn
+          : pack
+            ? lang === 'vi'
+              ? pack.titleVi
+              : pack.titleEn
+            : `Full Mock Exam - ${subject.toUpperCase()}`,
         subject,
         report.score,
         report.passed,
         report.passedTasks,
         report.totalTasks,
         report.gradedAt,
-        { fullReport: report }
+        {
+          fullReport: report,
+          projectDurationsSec: { ...projectSecondsRef.current },
+          clearDraft: true,
+        }
       );
     } catch (err) {
       setExamStatusMsg(String(err));
     } finally {
       setGrading(false);
+      setOfficeActivity(null);
     }
   };
 
@@ -589,23 +969,39 @@ export default function App() {
     }
   }, [examMode, sessionProjects.length, fullExamReport, grading, secondsLeft, isFullExam, lang]);
 
-  const handleExitSession = async () => {
+  const handleSaveAndExitSession = () => {
+    const draft = buildCurrentDraft();
+    if (draft) {
+      updateProgress({ ...progressRef.current, savedExamDraft: draft });
+    }
+    handleExitSession();
+  };
+
+  const handleExitSession = () => {
     const activeSubject = sessionProjects[0]?.subject;
     const sessionFiles = sessionProjects.map((p) => p.templateFilename);
-    await Promise.all([
-      isDocked ? handleDockToggle(false) : Promise.resolve(),
-      activeSubject
-        ? closeOfficeSession(activeSubject, sessionFiles).catch(() => {})
-        : Promise.resolve(),
-    ]);
+    const wasDocked = isDocked;
+
     setSessionProjects([]);
     setCurrentProjectIdx(0);
     setTimerPaused(false);
     autoSubmittedRef.current = false;
+    setCompletedTasks({});
+    setFlaggedTasks({});
+    setStruckClauses({});
+    setProjectSeconds({});
+    setShowHint(false);
     setProjectReports({});
     setTaskResults({});
     setFullExamReport(null);
     setExamStatusMsg(null);
+
+    if (wasDocked) {
+      void handleDockToggle(false);
+    }
+    if (activeSubject) {
+      void closeOfficeSession(activeSubject, sessionFiles).catch(() => {});
+    }
   };
 
   const handleToggleMastered = (cardId: string) => {
@@ -655,9 +1051,11 @@ export default function App() {
           activeTab={examTaskTab}
           completedTasks={completedTasks}
           flaggedTasks={flaggedTasks}
+          struckClauses={struckClauses}
           showHint={showHint}
           grading={grading}
           checkingTask={checkingTask}
+          officeActivity={officeActivity}
           listSeparator={envInfo.listSeparator || ','}
           projectReports={projectReports}
           taskResults={taskResults}
@@ -676,6 +1074,9 @@ export default function App() {
           onToggleFlag={(id) =>
             setFlaggedTasks((prev) => ({ ...prev, [id]: !prev[id] }))
           }
+          onToggleStrikeClause={(key) =>
+            setStruckClauses((prev) => ({ ...prev, [key]: !prev[key] }))
+          }
           onToggleHint={() => setShowHint((h) => !h)}
           onCheckTask={handleCheckSingleTask}
           onFocusSheet={handleFocusExcelSheet}
@@ -686,52 +1087,71 @@ export default function App() {
           onFinishExam={handleFinishFullExam}
           onExpandFull={() => handleDockToggle(false)}
           onExit={handleExitSession}
+          onSaveAndExit={handleSaveAndExitSession}
         />
       </LanguageContext.Provider>
     );
   }
 
-  // Full Desktop Application Layout
+  // Full Desktop Application Layout (auto Focus Exam Mode when inside an exam or viewing its score report)
+  const isExamFocusMode =
+    activeTab === 'exam' && (sessionProjects.length > 0 || Boolean(fullExamReport));
+
   return (
     <LanguageContext.Provider value={ctxValue}>
-      <div className="flex h-[100dvh] w-full overflow-hidden bg-[var(--surface-canvas)] text-[var(--text-primary)]">
-        <Sidebar
-          activeTab={activeTab}
-          onSelectTab={setActiveTab}
-          version={version}
-          envInfo={envInfo}
-          mobileOpen={mobileNavOpen}
-          onCloseMobile={() => setMobileNavOpen(false)}
-        />
+      <div className="print-flow flex h-[100dvh] w-full overflow-hidden bg-[var(--surface-canvas)] text-[var(--text-primary)]">
+        {!isExamFocusMode && (
+          <div className="h-full print:hidden">
+            <Sidebar
+              activeTab={activeTab}
+              onSelectTab={setActiveTab}
+              version={version}
+              envInfo={envInfo}
+              hasAvailableUpdate={Boolean(updateInfo?.hasUpdate)}
+              mobileOpen={mobileNavOpen}
+              onCloseMobile={() => setMobileNavOpen(false)}
+            />
+          </div>
+        )}
 
-        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-          <TopBar
-            version={version}
-            onChangeVersion={setVersion}
-            subjectFilter={subjectFilter}
-            onChangeSubject={setSubjectFilter}
-            theme={theme}
-            onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-            onOpenMobileMenu={() => setMobileNavOpen(true)}
-          />
+        <div className="print-flow flex min-w-0 flex-1 flex-col overflow-hidden">
+          <div className="print:hidden">
+            <TopBar
+              version={version}
+              onChangeVersion={setVersion}
+              subjectFilter={subjectFilter}
+              onChangeSubject={setSubjectFilter}
+              theme={theme}
+              onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+              focusMode={isExamFocusMode}
+              onOpenMobileMenu={isExamFocusMode ? undefined : () => setMobileNavOpen(true)}
+            />
+          </div>
 
-          <main className="flex-1 overflow-y-auto">
-            {activeTab === 'dashboard' && (
-              <DashboardView
-                version={version}
-                subjectFilter={subjectFilter}
-                progress={progress}
-                onNavigate={setActiveTab}
-                onOpenFlashcards={() => {
-                  setDrillSubTab('flashcard');
-                  setActiveTab('drill');
-                }}
-                onSelectSubject={setSubjectFilter}
-                onQuickStartMock={handleQuickStartMock}
-                onRetakeHistory={handleRetakeFromHistory}
-                onDeleteHistory={handleDeleteHistoryEntry}
-              />
-            )}
+          <main className="print-flow flex-1 overflow-y-auto">
+            {activeTab === 'dashboard' &&
+              (initialLoading ? (
+                <DashboardSkeleton />
+              ) : (
+                <div className="mos-fade-in">
+                  <DashboardView
+                    version={version}
+                    subjectFilter={subjectFilter}
+                    progress={progress}
+                    onNavigate={setActiveTab}
+                    onOpenFlashcards={() => {
+                      setDrillSubTab('flashcard');
+                      setActiveTab('drill');
+                    }}
+                    onSelectSubject={setSubjectFilter}
+                    onQuickStartMock={handleQuickStartMock}
+                    onRetakeHistory={handleRetakeFromHistory}
+                    onDeleteHistory={handleDeleteHistoryEntry}
+                    onResumeDraft={handleResumeSavedDraft}
+                    onDiscardDraft={handleDiscardSavedDraft}
+                  />
+                </div>
+              ))}
 
             {activeTab === 'curriculum' && (
               <CurriculumView
@@ -758,20 +1178,34 @@ export default function App() {
                 activeTab={examTaskTab}
                 completedTasks={completedTasks}
                 flaggedTasks={flaggedTasks}
+                struckClauses={struckClauses}
                 showHint={showHint}
                 workingPath={activeProject ? workingPaths[activeProject.id] ?? '' : ''}
                 grading={grading}
                 checkingTask={checkingTask}
+                officeActivity={officeActivity}
                 listSeparator={envInfo.listSeparator || ','}
+                usesMetricUnits={envInfo.usesMetricUnits}
+                officeUiLang={envInfo.officeUiLang}
                 scoreHistory={progress.scoreHistory}
-                officeReady={{
-                  hasWord: envInfo.hasWord,
-                  hasExcel: envInfo.hasExcel,
-                  hasPowerpoint: envInfo.hasPowerpoint,
-                }}
+                savedDraft={progress.savedExamDraft}
+                missedTasks={progress.missedTasks}
+                domainStats={progress.domainStats}
+                initialBankTab={examBankInitialTab}
+                onConsumeInitialBankTab={() => setExamBankInitialTab(null)}
+                officeReady={
+                  envReady
+                    ? {
+                        hasWord: envInfo.hasWord,
+                        hasExcel: envInfo.hasExcel,
+                        hasPowerpoint: envInfo.hasPowerpoint,
+                      }
+                    : undefined
+                }
                 projectReports={projectReports}
                 taskResults={taskResults}
                 fullExamReport={fullExamReport}
+                projectDurationsSec={projectSeconds}
                 statusMsg={examStatusMsg}
                 onChangeMode={setExamMode}
                 onTogglePause={() => setTimerPaused((p) => !p)}
@@ -781,6 +1215,11 @@ export default function App() {
                 onStartSingleProject={handleStartSingleProject}
                 onSwitchProject={handleSwitchProject}
                 onExitSession={handleExitSession}
+                onSaveAndExitSession={handleSaveAndExitSession}
+                onResumeDraft={handleResumeSavedDraft}
+                onDiscardDraft={handleDiscardSavedDraft}
+                onStartCustomSession={handleStartCustomSession}
+                onDismissMistake={handleDismissMistake}
                 onSelectTab={(tb) => {
                   setExamTaskTab(tb);
                   setShowHint(false);
@@ -790,6 +1229,9 @@ export default function App() {
                 }
                 onToggleFlag={(id) =>
                   setFlaggedTasks((prev) => ({ ...prev, [id]: !prev[id] }))
+                }
+                onToggleStrikeClause={(key) =>
+                  setStruckClauses((prev) => ({ ...prev, [key]: !prev[key] }))
                 }
                 onToggleHint={() => setShowHint((h) => !h)}
                 onCheckTask={handleCheckSingleTask}
@@ -804,6 +1246,20 @@ export default function App() {
                 onDismissFullReport={() => {
                   setFullExamReport(null);
                   setSessionProjects([]);
+                }}
+              />
+            )}
+
+            {activeTab === 'analytics' && (
+              <AnalyticsView
+                version={version}
+                subjectFilter={subjectFilter}
+                progress={progress}
+                onSelectSubject={setSubjectFilter}
+                onPracticeDomain={handleStartDomainDrill}
+                onOpenMistakes={() => {
+                  setExamBankInitialTab('mistakes');
+                  setActiveTab('exam');
                 }}
               />
             )}
@@ -827,6 +1283,11 @@ export default function App() {
                 mode={activeTab}
                 version={version}
                 envInfo={envInfo}
+                envReady={envReady}
+                progress={progress}
+                updateInfo={updateInfo}
+                onUpdateInfoChange={setUpdateInfo}
+                onImportProgress={updateProgress}
                 onOpenPrivacyPage={() => setActiveTab('privacy')}
                 onResetProgress={async () => {
                   const fresh = await resetAllProgress();

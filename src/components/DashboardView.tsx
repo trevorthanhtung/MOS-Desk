@@ -3,10 +3,10 @@ import {
   ArrowRight,
   ChevronDown,
   ChevronRight,
-  Timer,
 } from './AppIcons';
 import { useTranslation } from '../locales';
-import type { ScoreHistoryEntry, UserProgressState } from '../lib/storage';
+import { computeSubjectScorePrediction } from '../lib/examAnalytics';
+import { isFullExamScoreEntry, type ScoreHistoryEntry, type UserProgressState } from '../lib/storage';
 import { isCardDue } from '../lib/fsrs';
 import { EXAM_PROJECTS, FULL_MOCK_EXAMS } from '../data/exams';
 import { FLASHCARDS } from '../data/drills';
@@ -36,6 +36,8 @@ interface DashboardViewProps {
   onQuickStartMock: (subject: MosSubject) => void;
   onRetakeHistory: (entry: ScoreHistoryEntry) => void;
   onDeleteHistory: (entryId: string) => void;
+  onResumeDraft: () => void;
+  onDiscardDraft: () => void;
 }
 
 const SUBJECT_META: Record<
@@ -139,11 +141,27 @@ export function DashboardView({
   onQuickStartMock,
   onRetakeHistory,
   onDeleteHistory,
+  onResumeDraft,
+  onDiscardDraft,
 }: DashboardViewProps) {
   const { lang, t } = useTranslation();
   const [mockMenuOpen, setMockMenuOpen] = useState(false);
   const [selectedHistory, setSelectedHistory] = useState<ScoreHistoryEntry | null>(null);
+  const [confirmDiscardDraft, setConfirmDiscardDraft] = useState(false);
+  const [selectedReadinessSubject, setSelectedReadinessSubject] = useState<MosSubject | null>(null);
   const mockMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!confirmDiscardDraft) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setConfirmDiscardDraft(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [confirmDiscardDraft]);
 
   useEffect(() => {
     if (!selectedHistory) return;
@@ -174,7 +192,9 @@ export function DashboardView({
 
   const passedProjectIds = useMemo(() => {
     const validIds = new Set(EXAM_PROJECTS.map((p) => p.id));
-    const passed = new Set<string>();
+    const passed = new Set<string>(
+      (progress.passedProjectIds ?? []).filter((id) => validIds.has(id))
+    );
     for (const entry of progress.scoreHistory) {
       if (entry.fullReport?.projects?.length) {
         for (const p of entry.fullReport.projects) {
@@ -198,15 +218,37 @@ export function DashboardView({
       }
     }
     return passed;
-  }, [progress.scoreHistory]);
+  }, [progress.passedProjectIds, progress.scoreHistory]);
+
+  const fullExamScores = useMemo(
+    () => progress.scoreHistory.filter(isFullExamScoreEntry),
+    [progress.scoreHistory]
+  );
 
   const totalProjects = EXAM_PROJECTS.length;
   const projectsDone = passedProjectIds.size;
   const projectsPct = totalProjects ? Math.round((projectsDone / totalProjects) * 100) : 0;
-  const examsPassed = progress.scoreHistory.filter((s) => s.passed).length;
-  const totalAttempts = progress.scoreHistory.length;
-  const bestScore = progress.scoreHistory.reduce((acc, s) => Math.max(acc, s.score), 0);
-  const bestScorePct = Math.min(100, Math.round((bestScore / 1000) * 100));
+  const examsPassed = fullExamScores.filter((s) => s.passed || s.score >= 700).length;
+  const totalAttempts = fullExamScores.length;
+  const subjectPredictions = useMemo(
+    () => ({
+      word: computeSubjectScorePrediction(progress, 'word'),
+      excel: computeSubjectScorePrediction(progress, 'excel'),
+      powerpoint: computeSubjectScorePrediction(progress, 'powerpoint'),
+    }),
+    [progress]
+  );
+  const defaultReadinessSubject: MosSubject = useMemo(() => {
+    const latestWithData = [...progress.scoreHistory]
+      .sort((a, b) => new Date(b.gradedAt).getTime() - new Date(a.gradedAt).getTime())
+      .find((entry) => subjectPredictions[entry.subject]?.hasData);
+    if (latestWithData) return latestWithData.subject;
+    return (['word', 'excel', 'powerpoint'] as const).find((s) => subjectPredictions[s].hasData) ?? 'word';
+  }, [progress.scoreHistory, subjectPredictions]);
+  const readinessSubject: MosSubject = selectedReadinessSubject ?? defaultReadinessSubject;
+  const activePred = subjectPredictions[readinessSubject];
+  const readinessScore = activePred.hasData ? activePred.projectedScore : 0;
+  const readinessPct = Math.min(100, Math.round((readinessScore / 1000) * 100));
   const flashcardsMastered = progress.masteredFlashcards.length;
   const dueFlashcardsCount = useMemo(() => {
     const now = new Date();
@@ -237,13 +279,14 @@ export function DashboardView({
       : buildLegacyReport(selectedHistory);
 
     return (
-      <div className="mx-auto w-full max-w-[1160px] px-4 py-5 sm:px-7">
+      <div className="mx-auto w-full max-w-[1380px] px-4 pt-3 pb-10 sm:px-7">
         <CertiportScoreReport
           subject={selectedHistory.subject}
           version={selectedHistory.version}
           candidateName={progress.partnerName}
           fullReport={resolved.fullReport}
           singleReport={resolved.singleReport}
+          projectDurationsSec={selectedHistory.projectDurationsSec}
           fullPage
           defaultOnlyFailed={selectedHistory.passedTasks < selectedHistory.totalTasks}
           backLabel={lang === 'vi' ? 'Quay lại Tổng quan' : 'Back to Overview'}
@@ -273,14 +316,12 @@ export function DashboardView({
     const projects = EXAM_PROJECTS.filter((p) => p.subject === sub);
     const done = projects.filter((p) => passedProjectIds.has(p.id)).length;
     const pct = projects.length ? Math.round((done / projects.length) * 100) : 0;
-    const subScores = progress.scoreHistory.filter((s) => s.subject === sub);
-    const subBest = subScores.reduce((acc, s) => Math.max(acc, s.score), 0);
     return {
       subject: sub,
       done,
       total: projects.length,
       pct,
-      best: subScores.length > 0 ? subBest : null,
+      pred: subjectPredictions[sub],
       ...SUBJECT_META[sub],
     };
   });
@@ -299,6 +340,11 @@ export function DashboardView({
       tab: 'drill',
       title: t.dashboard.actionDrillTitle,
       desc: t.dashboard.actionDrillDesc,
+    },
+    {
+      tab: 'analytics',
+      title: t.dashboard.actionAnalyticsTitle,
+      desc: t.dashboard.actionAnalyticsDesc,
     },
   ];
 
@@ -340,7 +386,6 @@ export function DashboardView({
                 aria-expanded={subjectFilter === 'all' ? mockMenuOpen : undefined}
                 className="cta-cobalt inline-flex h-10 items-center gap-2 rounded-full px-5 text-[13px] font-medium transition-colors duration-150 active:scale-[0.98]"
               >
-                <Timer className="h-3.5 w-3.5" strokeWidth={1.75} />
                 <span>
                   {subjectFilter === 'all'
                     ? t.dashboard.quickMockBtn
@@ -489,31 +534,34 @@ export function DashboardView({
                   {t.dashboard.readinessTitle}
                 </h2>
                 <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                  {t.dashboard.scoreScaleLabel} - MOS {version}
+                  {`${SUBJECT_META[readinessSubject].label} - ${t.dashboard.scoreScaleLabel}`}
                 </p>
               </div>
 
               <div className="text-left sm:text-right">
                 <div className="flex items-baseline gap-1 sm:justify-end">
                   <span className="text-[26px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[var(--text-primary)]">
-                    {bestScore}
+                    {readinessScore}
                   </span>
-                  <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
+                  <span className="text-xs font-medium tabular-nums text-[var(--text-muted)]">
                     / 1000
                   </span>
                 </div>
-                <div className="mt-1 text-[11.5px] tabular-nums">
-                  {bestScore >= 700 ? (
-                    <span className="font-medium text-emerald-700 dark:text-emerald-400">
-                      {examsPassed} {t.dashboard.passedMeta} (≥ 700)
-                    </span>
-                  ) : bestScore > 0 ? (
+                <div className="mt-1 text-xs tabular-nums">
+                  {activePred.hasData ? (
                     <span className="text-[var(--text-secondary)]">
-                      {t.dashboard.pointsAwayPrefix}{' '}
-                      <span className="font-mono font-medium text-[var(--text-primary)]">
-                        {700 - bestScore}
-                      </span>{' '}
-                      {t.dashboard.pointsAwaySuffix}
+                      {t.dashboard.passProbLabel}:{' '}
+                      <span
+                        className={`font-semibold ${
+                          activePred.passProbability >= 70
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : activePred.passProbability >= 40
+                              ? 'text-amber-600 dark:text-amber-400'
+                              : 'text-[var(--text-primary)]'
+                        }`}
+                      >
+                        {activePred.passProbability}%
+                      </span>
                     </span>
                   ) : (
                     <span className="text-[var(--text-muted)]">{t.dashboard.needPassScore}</span>
@@ -530,13 +578,15 @@ export function DashboardView({
                   aria-hidden="true"
                   className="absolute inset-y-0 right-0 w-[30%] bg-[#2563eb]/[0.11] dark:bg-[#3b82f6]/[0.16]"
                 />
-                {/* Active score fill */}
-                {bestScorePct > 0 && (
+                {/* Active projected score fill */}
+                {readinessPct > 0 && (
                   <div
                     className={`relative h-full rounded-full transition-[width] duration-300 ${
-                      bestScore >= 700 ? 'bg-emerald-600 dark:bg-emerald-500' : 'bg-[#2563eb] dark:bg-[#3b82f6]'
+                      readinessScore >= 700
+                        ? 'bg-emerald-600 dark:bg-emerald-500'
+                        : 'bg-[#2563eb] dark:bg-[#3b82f6]'
                     }`}
-                    style={{ width: `${bestScorePct}%` }}
+                    style={{ width: `${readinessPct}%` }}
                   />
                 )}
                 {/* Subtle intermediate ruler tick at 500 */}
@@ -551,7 +601,7 @@ export function DashboardView({
                 />
               </div>
 
-              <div className="relative mt-1.5 flex items-center justify-between font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+              <div className="relative mt-1.5 flex items-center justify-between text-[11px] tabular-nums text-[var(--text-muted)]">
                 <span>0</span>
                 <span className="absolute left-1/2 -translate-x-1/2 opacity-70">500</span>
                 <span className="absolute left-[70%] -translate-x-1/2 font-medium text-[#2563eb] dark:text-[#60a5fa]">
@@ -564,59 +614,60 @@ export function DashboardView({
 
           {/* Bottom: 3 Tactile Office Subject Tiles */}
           <div className="border-t border-[var(--border-hairline)] pt-4">
-            <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="mb-3">
               <span className="text-xs font-medium text-[var(--text-secondary)]">
                 {t.dashboard.subjectProgress}
-              </span>
-              <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
-                {projectsDone}/{totalProjects} {t.dashboard.modulesUnit}
               </span>
             </div>
 
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-              {subjectStats.map((s) => (
-                <div
-                  key={s.subject}
-                  className="flex flex-col justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-3.5"
-                >
-                  <div className="flex min-w-0 items-center gap-2">
-                    <OfficeAppLogo subject={s.subject} className="h-6 w-6" />
-                    <span className="text-[13px] font-semibold text-[var(--text-primary)]">
-                      {s.label}
-                    </span>
-                  </div>
-
-                  <div className="mt-3.5">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span
-                        className={`text-[18px] font-semibold leading-none tracking-[-0.02em] tabular-nums ${
-                          s.pct > 0 ? s.pctText : 'text-[var(--text-primary)]'
-                        }`}
-                      >
-                        {s.pct}%
-                      </span>
-                      <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
-                        {s.done}/{s.total} {t.dashboard.modulesUnit}
+              {subjectStats.map((s) => {
+                const selected = readinessSubject === s.subject;
+                return (
+                  <button
+                    key={s.subject}
+                    type="button"
+                    onClick={() => setSelectedReadinessSubject(s.subject)}
+                    aria-pressed={selected}
+                    className={`flex flex-col justify-between rounded-xl border p-3.5 text-left transition-colors ${
+                      selected
+                        ? 'border-[#2563eb]/50 bg-[var(--surface-card)]'
+                        : 'border-[var(--border-hairline)] bg-[var(--surface-subtle)] hover:border-[var(--border-strong)]'
+                    }`}
+                  >
+                    <div className="flex min-w-0 items-center gap-2">
+                      <OfficeAppLogo subject={s.subject} className="h-6 w-6" />
+                      <span className="text-[13px] font-semibold text-[var(--text-primary)]">
+                        {s.label}
                       </span>
                     </div>
 
-                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
-                      {s.pct > 0 && (
-                        <div
-                          className={`h-full rounded-full transition-[width] duration-300 ${s.bar}`}
-                          style={{ width: `${s.pct}%` }}
-                        />
-                      )}
-                    </div>
-                  </div>
+                    <div className="mt-3.5">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span
+                          className={`text-[18px] font-semibold leading-none tracking-[-0.02em] tabular-nums ${
+                            s.pct > 0 ? s.pctText : 'text-[var(--text-primary)]'
+                          }`}
+                        >
+                          {s.pct}%
+                        </span>
+                        <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
+                          {s.done}/{s.total} {t.dashboard.modulesUnit}
+                        </span>
+                      </div>
 
-                  <div className="mt-2.5 truncate text-[11px] tabular-nums text-[var(--text-muted)]">
-                    {s.best !== null
-                      ? `${t.dashboard.currentBest}: ${s.best}/1000`
-                      : t.dashboard.notTestedYet}
-                  </div>
-                </div>
-              ))}
+                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
+                        {s.pct > 0 && (
+                          <div
+                            className={`h-full rounded-full transition-[width] duration-300 ${s.bar}`}
+                            style={{ width: `${s.pct}%` }}
+                          />
+                        )}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -669,11 +720,62 @@ export function DashboardView({
         </section>
       </div>
 
-      {/* Row 2B (Final Bottom Row): Full-width Graded Score Log */}
+      {/* Saved Exam Draft Resume Banner */}
+      {progress.savedExamDraft && (
+        <section className="surface-card flex flex-col justify-between gap-3 rounded-2xl border-l-4 border-l-[#2563eb] p-4 sm:flex-row sm:items-center">
+          <div className="min-w-0 space-y-1">
+            <div className="flex items-center gap-2">
+              <SubjectBadge subject={progress.savedExamDraft.subject} compact />
+              <span className="text-xs font-semibold text-[#2563eb] dark:text-[#60a5fa]">
+                {t.dashboard.resumeBannerTitle}
+              </span>
+            </div>
+            <div className="truncate text-[13.5px] font-semibold text-[var(--text-primary)]">
+              {lang === 'vi' ? progress.savedExamDraft.titleVi : progress.savedExamDraft.titleEn}
+            </div>
+            <div className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+              Project {progress.savedExamDraft.currentProjectIdx + 1}/
+              {progress.savedExamDraft.projectIds.length} -{' '}
+              {Math.floor(progress.savedExamDraft.secondsLeft / 60)}:
+              {String(progress.savedExamDraft.secondsLeft % 60).padStart(2, '0')}
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setConfirmDiscardDraft(true)}
+              className="inline-flex h-8 items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-rose-500/40 hover:text-rose-600 dark:hover:text-rose-400"
+            >
+              {t.dashboard.discardDraftBtn}
+            </button>
+            <button
+              type="button"
+              onClick={onResumeDraft}
+              className="cta-cobalt inline-flex h-8 items-center rounded-lg px-4 text-xs font-medium"
+            >
+              {t.dashboard.resumeBtn}
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* Row 2B (Final Bottom Row): Compact Recent Score Log */}
       <section className="surface-card flex min-w-0 flex-col rounded-2xl p-5">
-        <h2 className="text-[15px] font-semibold text-[var(--text-primary)]">
-          {t.dashboard.recentScores}
-        </h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-[15px] font-semibold text-[var(--text-primary)]">
+            {t.dashboard.recentScores}
+          </h2>
+          {filteredScores.length > 4 && (
+            <button
+              type="button"
+              onClick={() => onNavigate('analytics')}
+              className="text-xs font-medium text-[#2563eb] hover:underline dark:text-[#60a5fa]"
+            >
+              {lang === 'vi' ? 'Xem toàn bộ' : 'View all'}
+            </button>
+          )}
+        </div>
 
         {filteredScores.length === 0 ? (
           <div className="mt-3.5 flex flex-col items-start justify-between gap-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-4 sm:flex-row sm:items-center">
@@ -691,45 +793,92 @@ export function DashboardView({
           </div>
         ) : (
           <div className="mt-3 divide-y divide-[var(--border-hairline)]">
-            {filteredScores.slice(0, 8).map((entry) => (
-              <button
-                key={entry.id}
-                type="button"
-                onClick={() => setSelectedHistory(entry)}
-                className="group -mx-2 flex w-[calc(100%+16px)] items-center justify-between gap-3 rounded-xl px-2.5 py-2.5 text-left transition-colors duration-150 first:mt-0 hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <SubjectBadge subject={entry.subject} compact />
-                    <span className="truncate text-[13px] font-medium text-[var(--text-primary)]">
-                      {entry.projectTitle}
+            {filteredScores.slice(0, 4).map((entry) => {
+              const isFull = isFullExamScoreEntry(entry);
+              const pct = entry.totalTasks > 0
+                ? Math.round((entry.passedTasks / entry.totalTasks) * 100)
+                : 0;
+              return (
+                <button
+                  key={entry.id}
+                  type="button"
+                  onClick={() => setSelectedHistory(entry)}
+                  className="group -mx-2 flex w-[calc(100%+16px)] items-center justify-between gap-3 rounded-xl px-2.5 py-2.5 text-left transition-colors duration-150 first:mt-0 hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <SubjectBadge subject={entry.subject} compact />
+                      <span className="truncate text-[13px] font-medium text-[var(--text-primary)]">
+                        {entry.projectTitle}
+                      </span>
+                    </div>
+                    <div className="mt-1 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+                      {!isFull && <span>{t.dashboard.singleProjectLabel} - </span>}
+                      MOS {entry.version} - {entry.passedTasks}/{entry.totalTasks} -{' '}
+                      {formatDateDDMMYYYY(entry.gradedAt)}
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span
+                      className={`font-mono text-xs font-semibold tabular-nums ${
+                        entry.passed
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      {isFull ? `${entry.score}/1000` : `${pct}%`}
                     </span>
+                    <ChevronRight
+                      className="h-3.5 w-3.5 text-[var(--text-muted)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--text-primary)]"
+                      strokeWidth={1.65}
+                    />
                   </div>
-                  <div className="mt-1 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
-                    MOS {entry.version} - {entry.passedTasks}/{entry.totalTasks} -{' '}
-                    {formatDateDDMMYYYY(entry.gradedAt)}
-                  </div>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <span
-                    className={`font-mono text-xs font-semibold tabular-nums ${
-                      entry.passed
-                        ? 'text-emerald-700 dark:text-emerald-400'
-                        : 'text-[var(--text-secondary)]'
-                    }`}
-                  >
-                    {entry.score}/1000
-                  </span>
-                  <ChevronRight
-                    className="h-3.5 w-3.5 text-[var(--text-muted)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--text-primary)]"
-                    strokeWidth={1.65}
-                  />
-                </div>
-              </button>
-            ))}
+                </button>
+              );
+            })}
           </div>
         )}
       </section>
+
+      {confirmDiscardDraft && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="dash-discard-draft-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 px-4 backdrop-blur-[1px] dark:bg-black/55"
+        >
+          <div className="surface-card w-full max-w-[420px] rounded-2xl p-5 shadow-xl">
+            <h3
+              id="dash-discard-draft-title"
+              className="text-[15px] font-semibold text-[var(--text-primary)]"
+            >
+              {t.dashboard.confirmDiscardDraftTitle}
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+              {t.dashboard.confirmDiscardDraftDesc}
+            </p>
+            <div className="mt-4 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmDiscardDraft(false)}
+                className="inline-flex h-8 items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+              >
+                {t.exam.cancelAction}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmDiscardDraft(false);
+                  onDiscardDraft();
+                }}
+                className="inline-flex h-8 items-center rounded-lg bg-rose-600 px-3.5 text-xs font-medium text-white transition-colors hover:bg-rose-700"
+              >
+                {t.dashboard.discardDraftBtn}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

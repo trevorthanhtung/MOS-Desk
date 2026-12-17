@@ -47,6 +47,28 @@
     color: var(--text-primary);
   }
 
+  html,
+  body {
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: default;
+  }
+
+  input,
+  textarea,
+  [contenteditable="true"],
+  .select-text {
+    user-select: text;
+    -webkit-user-select: text;
+    cursor: text;
+  }
+
+  img,
+  svg,
+  a {
+    -webkit-user-drag: none;
+  }
+
   code,
   pre,
   .font-mono {

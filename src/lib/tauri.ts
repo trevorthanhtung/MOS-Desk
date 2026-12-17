@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { open as openNativeDialog } from '@tauri-apps/plugin-dialog';
+import { open as openNativeDialog, save as saveNativeDialog } from '@tauri-apps/plugin-dialog';
 
 export type MosVersion = '2016' | '2019' | '365';
 export type MosSubject = 'word' | 'excel' | 'powerpoint';
@@ -11,6 +11,8 @@ export interface EnvironmentInfo {
   hasPowerpoint: boolean;
   hasUnrar: boolean;
   listSeparator: string;
+  usesMetricUnits: boolean;
+  officeUiLang: string;
   workspaceDir: string;
   detectedVaultDir: string | null;
 }
@@ -100,6 +102,33 @@ export interface FullExamGradeReport {
   domains: DomainScoreBreakdown[];
 }
 
+export interface ExpectedCheckSpec {
+  checkType: string;
+  desc: string;
+  sheet: string | null;
+  cell: string | null;
+  range: string | null;
+  name: string | null;
+  slide: number | null;
+  rows: number | null;
+  cols: number | null;
+  formulaTokens: string[];
+  expectedTokens: string[];
+  colorFamily: string | null;
+  legendPos: string | null;
+  chartType: string | null;
+  extraBadges: string[];
+}
+
+export interface TaskExpectedSpec {
+  projectId: string;
+  taskId: string;
+  subject: string;
+  domainId: string;
+  checks: ExpectedCheckSpec[];
+  solutionFilePath: string | null;
+}
+
 export interface VaultItem {
   id: string;
   subject: MosSubject;
@@ -133,6 +162,8 @@ export async function getEnvironmentInfo(): Promise<EnvironmentInfo> {
       hasPowerpoint: false,
       hasUnrar: true,
       listSeparator: ',',
+      usesMetricUnits: false,
+      officeUiLang: '',
       workspaceDir: 'Browser Preview Mode',
       detectedVaultDir: null,
     };
@@ -347,6 +378,17 @@ export async function extractAndListRar(rarPath: string): Promise<ExtractedFile[
   return invoke<ExtractedFile[]>('extract_and_list_rar', { rarPath });
 }
 
+export async function getTaskExpectedSpec(
+  projectId: string,
+  taskId: string
+): Promise<TaskExpectedSpec | null> {
+  if (!isTauriDesktop()) return null;
+  return invoke<TaskExpectedSpec | null>('get_task_expected_spec', {
+    projectId,
+    taskId,
+  });
+}
+
 export async function loadUserStateNative(): Promise<string | null> {
   if (!isTauriDesktop()) return null;
   return invoke<string | null>('load_user_state');
@@ -355,6 +397,100 @@ export async function loadUserStateNative(): Promise<string | null> {
 export async function saveUserStateNative(stateJson: string): Promise<void> {
   if (!isTauriDesktop()) return;
   await invoke('save_user_state', { stateJson });
+}
+
+export async function exportProgressJsonNative(
+  stateJson: string,
+  defaultFilename: string
+): Promise<'saved' | 'cancelled'> {
+  if (!isTauriDesktop()) {
+    const blob = new Blob([stateJson], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = defaultFilename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return 'saved';
+  }
+  const selected = await saveNativeDialog({
+    defaultPath: defaultFilename,
+    filters: [{ name: 'MOS Desk Backup', extensions: ['json'] }],
+  });
+  if (!selected) return 'cancelled';
+  await invoke('export_progress_file', { filePath: selected, stateJson });
+  return 'saved';
+}
+
+export async function importProgressJsonNative(): Promise<string | null> {
+  if (!isTauriDesktop()) {
+    return new Promise((resolve) => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.json,application/json';
+      let settled = false;
+      const done = (val: string | null) => {
+        if (settled) return;
+        settled = true;
+        resolve(val);
+      };
+      input.onchange = async () => {
+        const file = input.files?.[0];
+        if (!file) {
+          done(null);
+          return;
+        }
+        try {
+          done(await file.text());
+        } catch {
+          done(null);
+        }
+      };
+      input.oncancel = () => done(null);
+      input.click();
+    });
+  }
+  const selected = await openNativeDialog({
+    multiple: false,
+    directory: false,
+    filters: [{ name: 'MOS Desk Backup', extensions: ['json'] }],
+  });
+  if (typeof selected !== 'string' || !selected) return null;
+  return invoke<string>('import_progress_file', { filePath: selected });
+}
+
+export interface UpdateCheckResult {
+  currentVersion: string;
+  latestVersion: string;
+  hasUpdate: boolean;
+  downloadUrl: string;
+  notesVi: string;
+  notesEn: string;
+  sha256?: string | null;
+}
+
+export async function checkForUpdate(manifestUrl?: string): Promise<UpdateCheckResult> {
+  if (!isTauriDesktop()) {
+    throw new Error('Desktop app required to check for updates.');
+  }
+  return invoke<UpdateCheckResult>('check_for_update', {
+    manifestUrl: manifestUrl?.trim() ? manifestUrl.trim() : null,
+  });
+}
+
+export async function downloadAndRunUpdate(
+  downloadUrl: string,
+  expectedSha256?: string | null
+): Promise<void> {
+  if (!isTauriDesktop()) {
+    throw new Error('Desktop app required to install updates.');
+  }
+  await invoke('download_and_run_update', {
+    downloadUrl,
+    expectedSha256: expectedSha256 ?? null,
+  });
 }
 
 export async function minimizeAppWindow(): Promise<void> {
@@ -387,5 +523,25 @@ export async function subscribeWindowMaximized(
   onChange(await win.isMaximized().catch(() => false));
   return win.onResized(async () => {
     onChange(await win.isMaximized().catch(() => false));
+  });
+}
+
+export async function subscribeWindowCloseRequested(
+  onClose: () => Promise<void> | void
+): Promise<() => void> {
+  if (!isTauriDesktop()) return () => {};
+  const win = getCurrentWindow();
+  let handled = false;
+  return win.onCloseRequested(async () => {
+    if (handled) return;
+    handled = true;
+    try {
+      await Promise.race([
+        Promise.resolve(onClose()),
+        new Promise<void>((resolve) => window.setTimeout(resolve, 1200)),
+      ]);
+    } catch {
+      // Never block window destruction on close cleanup errors
+    }
   });
 }

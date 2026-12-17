@@ -21,6 +21,9 @@ import type { MosVersion, ProjectGradeReport, TaskGradeResult } from '../lib/tau
 import { adaptFormulaHintSeparator, PromptText } from './PromptText';
 import { getTaskVersionCompat } from '../lib/versionCompat';
 import { OfficeAppLogo } from './SubjectBadge';
+import type { OfficeActivity } from '../App';
+import { ExamDockSkeleton } from './Skeletons';
+import { VisualSolutionCard } from './VisualSolutionCard';
 
 interface ExamDockBarProps {
   version: MosVersion;
@@ -36,9 +39,11 @@ interface ExamDockBarProps {
   activeTab: 'overview' | number;
   completedTasks: Record<string, boolean>;
   flaggedTasks: Record<string, boolean>;
+  struckClauses?: Record<string, boolean>;
   showHint: boolean;
   grading: boolean;
   checkingTask: boolean;
+  officeActivity?: OfficeActivity | null;
   listSeparator: string;
   projectReports: Record<string, ProjectGradeReport>;
   taskResults: Record<string, TaskGradeResult>;
@@ -50,6 +55,7 @@ interface ExamDockBarProps {
   onSwitchProject: (projIdx: number, targetTaskIdx?: number) => void;
   onToggleComplete: (taskId: string) => void;
   onToggleFlag: (taskId: string) => void;
+  onToggleStrikeClause?: (clauseKey: string) => void;
   onToggleHint: () => void;
   onCheckTask: (taskId: string) => void;
   onFocusSheet: (sheetName: string) => void;
@@ -60,6 +66,7 @@ interface ExamDockBarProps {
   onFinishExam: () => void;
   onExpandFull: () => void;
   onExit: () => void;
+  onSaveAndExit?: () => void;
 }
 
 function formatTimer(secs: number): string {
@@ -70,6 +77,34 @@ function formatTimer(secs: number): string {
 
 function cleanProjectTitle(raw: string): string {
   return raw.replace(/^Project\s*\d+\s*:\s*/i, '').trim();
+}
+
+const SUBJECT_DISPLAY: Record<OfficeActivity['subject'], string> = {
+  word: 'Word',
+  excel: 'Excel',
+  powerpoint: 'PowerPoint',
+};
+
+function formatOfficeActivity(
+  activity: OfficeActivity,
+  examT: ReturnType<typeof useTranslation>['t']['exam']
+): string {
+  const subjectLabel = SUBJECT_DISPLAY[activity.subject];
+  if (activity.kind === 'launching') {
+    return `${examT.activityLaunching} Microsoft ${subjectLabel}${
+      activity.autoSplit ? ` - ${examT.activitySplitHint}` : ''
+    }...`;
+  }
+  if (activity.kind === 'switching') {
+    return `${examT.activitySwitching} ${activity.projectLabel ?? `Microsoft ${subjectLabel}`}...`;
+  }
+  if (activity.kind === 'resetting') {
+    return `${examT.activityResetting} Microsoft ${subjectLabel}...`;
+  }
+  if (activity.kind === 'gradingFull') {
+    return examT.activityGradingFull;
+  }
+  return examT.activityGradingProject;
 }
 
 function getTaskStateClass(
@@ -87,6 +122,20 @@ function getTaskStateClass(
   return '';
 }
 
+function getTaskUnderlineClass(
+  passed: boolean | undefined,
+  done: boolean | undefined,
+  flag: boolean | undefined
+): string {
+  if (passed !== undefined) {
+    if (passed) return 'bg-emerald-500';
+    return 'bg-rose-500';
+  }
+  if (done) return 'bg-emerald-500';
+  if (flag) return 'bg-amber-500';
+  return 'bg-[#2563eb] dark:bg-[#60a5fa]';
+}
+
 export function ExamDockBar({
   version,
   projects,
@@ -101,9 +150,11 @@ export function ExamDockBar({
   activeTab,
   completedTasks,
   flaggedTasks,
+  struckClauses,
   showHint,
   grading,
   checkingTask,
+  officeActivity = null,
   listSeparator,
   projectReports,
   taskResults,
@@ -115,6 +166,7 @@ export function ExamDockBar({
   onSwitchProject,
   onToggleComplete,
   onToggleFlag,
+  onToggleStrikeClause,
   onToggleHint,
   onCheckTask,
   onFocusSheet,
@@ -125,10 +177,12 @@ export function ExamDockBar({
   onFinishExam,
   onExpandFull,
   onExit,
+  onSaveAndExit,
 }: ExamDockBarProps) {
   const { lang, setLang, t } = useTranslation();
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<'reset' | 'finish' | 'exit' | null>(null);
+  const [showVisual, setShowVisual] = useState(false);
 
   useEffect(() => {
     if (!pendingAction) return;
@@ -143,6 +197,12 @@ export function ExamDockBar({
   }, [pendingAction]);
 
   const project = projects[currentProjectIdx];
+  const isOfficeBusy = Boolean(
+    officeActivity &&
+      (officeActivity.kind === 'launching' ||
+        officeActivity.kind === 'switching' ||
+        officeActivity.kind === 'resetting')
+  );
   const currentReport = projectReports[project.id];
   const task = typeof activeTab === 'number' ? project.tasks[activeTab] : null;
   const taskResult = task
@@ -203,8 +263,15 @@ export function ExamDockBar({
           ? {
               title: t.exam.confirmExitTitle,
               desc: t.exam.confirmExitDesc,
-              confirmLabel: t.exam.confirmExitAction,
+              confirmLabel: onSaveAndExit ? t.exam.exitWithoutSave : t.exam.confirmExitAction,
+              saveLabel: onSaveAndExit ? t.exam.saveAndExit : undefined,
               destructive: true,
+              onSaveAndConfirm: onSaveAndExit
+                ? () => {
+                    setPendingAction(null);
+                    onSaveAndExit();
+                  }
+                : undefined,
               onConfirm: () => {
                 setPendingAction(null);
                 onExit();
@@ -217,8 +284,14 @@ export function ExamDockBar({
       {/* Unified Top Control Bar — draggable on desktop */}
       <header
         data-tauri-drag-region
-        className="flex h-11 shrink-0 items-center justify-between gap-3 border-b border-[var(--border-hairline)] bg-[var(--surface-sidebar)] px-3.5"
+        className="relative flex h-11 shrink-0 items-center justify-between gap-3 border-b border-[var(--border-hairline)] bg-[var(--surface-sidebar)] px-3.5"
       >
+        {(officeActivity || checkingTask) && (
+          <div
+            aria-hidden="true"
+            className="progress-bar-indeterminate absolute inset-x-0 bottom-0 z-10"
+          />
+        )}
         {/* Left: Subject, Project index, concise title, timer, score */}
         <div className="flex min-w-0 items-center gap-2.5">
           <OfficeAppLogo subject={project.subject} className="h-4 w-4" />
@@ -263,7 +336,7 @@ export function ExamDockBar({
             <>
               <span className="h-3.5 w-px shrink-0 bg-[var(--border-hairline)]" aria-hidden="true" />
               <span
-                className={`shrink-0 font-mono text-xs font-medium tabular-nums ${
+                className={`shrink-0 text-xs font-medium tabular-nums ${
                   currentReport.passed
                     ? 'text-emerald-700 dark:text-emerald-400'
                     : 'text-[var(--text-secondary)]'
@@ -283,9 +356,10 @@ export function ExamDockBar({
             <button
               type="button"
               onClick={() => onOpenOffice(false)}
+              disabled={isOfficeBusy || grading}
               title={t.exam.openOffice}
               aria-label={t.exam.openOffice}
-              className="inline-flex h-6 w-7 items-center justify-center rounded text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-card)] hover:text-[var(--text-primary)]"
+              className="inline-flex h-6 w-7 items-center justify-center rounded text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-card)] hover:text-[var(--text-primary)] disabled:opacity-50"
             >
               <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.6} />
             </button>
@@ -315,9 +389,10 @@ export function ExamDockBar({
             <button
               type="button"
               onClick={() => setPendingAction('reset')}
+              disabled={isOfficeBusy || grading}
               title={t.exam.resetFile}
               aria-label={t.exam.resetFile}
-              className="inline-flex h-6 w-7 items-center justify-center rounded text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-card)] hover:text-[var(--text-primary)]"
+              className="inline-flex h-6 w-7 items-center justify-center rounded text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-card)] hover:text-[var(--text-primary)] disabled:opacity-50"
             >
               <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.6} />
             </button>
@@ -353,7 +428,15 @@ export function ExamDockBar({
               }`}
             >
               {grading && <Loader2 className="h-3 w-3 animate-spin" />}
-              <span>{grading ? t.exam.grading : lang === 'vi' ? 'Chấm Project' : 'Grade'}</span>
+              <span>
+                {grading
+                  ? lang === 'vi'
+                    ? 'Đang chấm...'
+                    : 'Grading...'
+                  : lang === 'vi'
+                    ? 'Chấm Project'
+                    : 'Grade'}
+              </span>
             </button>
           )}
 
@@ -401,7 +484,11 @@ export function ExamDockBar({
       </header>
 
       {/* Clean Underline Task Strip */}
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--surface-card)] px-4">
+      <div
+        className={`flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 transition-opacity ${
+          isOfficeBusy ? 'pointer-events-none opacity-60' : ''
+        }`}
+      >
         <div className="flex items-stretch gap-2 overflow-x-auto" role="tablist">
           <button
             type="button"
@@ -453,7 +540,11 @@ export function ExamDockBar({
                 {isCurrent && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-1 bottom-0 h-[2px] bg-[#2563eb] dark:bg-[#60a5fa]"
+                    className={`absolute inset-x-1 bottom-0 h-[2px] ${getTaskUnderlineClass(
+                      res?.passed,
+                      completedTasks[tk.id],
+                      flaggedTasks[tk.id]
+                    )}`}
                   />
                 )}
               </button>
@@ -465,7 +556,7 @@ export function ExamDockBar({
           <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
-              disabled={currentProjectIdx === 0}
+              disabled={currentProjectIdx === 0 || isOfficeBusy || grading}
               onClick={() => onSwitchProject(currentProjectIdx - 1, 0)}
               className="inline-flex h-6 items-center gap-0.5 rounded-md px-2 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-black/[0.04] hover:text-[var(--text-primary)] disabled:opacity-35 dark:hover:bg-white/[0.05]"
             >
@@ -474,7 +565,7 @@ export function ExamDockBar({
             </button>
             <button
               type="button"
-              disabled={currentProjectIdx === projects.length - 1}
+              disabled={currentProjectIdx === projects.length - 1 || isOfficeBusy || grading}
               onClick={() => onSwitchProject(currentProjectIdx + 1, 0)}
               className="inline-flex h-6 items-center gap-0.5 rounded-md px-2 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-black/[0.04] hover:text-[var(--text-primary)] disabled:opacity-35 dark:hover:bg-white/[0.05]"
             >
@@ -485,130 +576,168 @@ export function ExamDockBar({
         )}
       </div>
 
+      {officeActivity &&
+        officeActivity.kind !== 'grading' &&
+        officeActivity.kind !== 'gradingFull' && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex shrink-0 items-center border-b border-[var(--border-hairline)] bg-[#2563eb]/[0.06] px-5 py-1.5 text-xs font-medium text-[var(--text-primary)] dark:bg-[#60a5fa]/[0.10]"
+          >
+            <span>{formatOfficeActivity(officeActivity, t.exam)}</span>
+          </div>
+        )}
+
       {/* Main Dock Instruction Pane */}
       <div className="flex-1 overflow-y-auto px-5 py-3.5">
-        {activeTab === 'overview' ? (
-          <div className="max-w-4xl space-y-1.5">
-            <div className="text-[13.5px] font-semibold text-[var(--text-primary)]">
-              {projectTitle}
-            </div>
-            <p
-              style={{ fontSize: `${promptFontSize}px` }}
-              className="leading-relaxed text-[var(--text-secondary)]"
-            >
-              {lang === 'vi' ? project.scenarioVi : project.scenarioEn}
-            </p>
-          </div>
+        {isOfficeBusy ? (
+          <ExamDockSkeleton />
         ) : (
-          task && (
-            <div className="max-w-4xl space-y-2.5">
-              <div className="text-[13.5px] font-semibold text-[var(--text-primary)]">
-                {(() => {
-                  const rawTitle = (lang === 'vi' ? task.titleVi : task.titleEn).trim();
-                  const label = `${t.exam.taskLabel} ${(activeTab as number) + 1}`;
-                  return !rawTitle || /^Task\s*\d+$/i.test(rawTitle) ? label : `${label}: ${rawTitle}`;
-                })()}
+          <div className="mos-fade-in">
+            {activeTab === 'overview' ? (
+              <div className="max-w-4xl space-y-1.5">
+                <div className="text-[13.5px] font-semibold text-[var(--text-primary)]">
+                  {projectTitle}
+                </div>
+                <p
+                  style={{ fontSize: `${promptFontSize}px` }}
+                  className="leading-relaxed text-[var(--text-secondary)]"
+                >
+                  {lang === 'vi' ? project.scenarioVi : project.scenarioEn}
+                </p>
               </div>
-
-              <p
-                style={{ fontSize: `${promptFontSize}px` }}
-                className="leading-relaxed text-[var(--text-primary)]"
-              >
-                <PromptText
-                  text={lang === 'vi' ? task.instructionVi : task.instructionEn}
-                  copyable={examMode === 'training'}
-                />
-              </p>
-
-              {(() => {
-                const taskCompat = getTaskVersionCompat(task, project.subject, version);
-                if (!taskCompat) return null;
-                return (
-                  <div className="flex items-start gap-2 border-l-2 border-sky-500/80 pl-2.5 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
-                    <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-600 dark:text-sky-400" strokeWidth={1.7} />
-                    <div>
-                      <span className="mr-1.5 inline-block rounded bg-sky-500/12 px-1.5 py-0.5 font-medium text-sky-700 dark:text-sky-300">
-                        {taskCompat.minVersion === '365' ? t.exam.compatBadge365 : t.exam.compatBadge2019}
-                      </span>
-                      <span>{lang === 'vi' ? taskCompat.noteVi : taskCompat.noteEn}</span>
-                    </div>
+            ) : (
+              task && (
+                <div className="max-w-4xl space-y-2.5">
+                  <div className="text-[13.5px] font-semibold text-[var(--text-primary)]">
+                    {(() => {
+                      const rawTitle = (lang === 'vi' ? task.titleVi : task.titleEn).trim();
+                      const label = `${t.exam.taskLabel} ${(activeTab as number) + 1}`;
+                      const cleanedTitle = rawTitle.replace(/^(?:Task|Nhiệm vụ|Câu)\s*\d+\s*[:.-]?\s*/i, '').trim();
+                      return !cleanedTitle ? label : `${label}: ${cleanedTitle}`;
+                    })()}
                   </div>
-                );
-              })()}
 
-              {examMode === 'training' &&
-                project.subject === 'excel' &&
-                listSeparator === ';' &&
-                task.domainId === 'E_D4' && (
-                  <div className="border-l-2 border-amber-500/80 pl-2.5 text-[11.5px] text-amber-700 dark:text-amber-400">
-                    {t.exam.listSepWarn}
-                  </div>
-                )}
+                  <p
+                    style={{ fontSize: `${promptFontSize}px` }}
+                    className="leading-relaxed text-[var(--text-primary)]"
+                  >
+                    <PromptText
+                      text={lang === 'vi' ? task.instructionVi : task.instructionEn}
+                      copyable={examMode === 'training'}
+                      taskKey={task.id}
+                      struckClauses={struckClauses}
+                      onToggleStrike={onToggleStrikeClause}
+                    />
+                  </p>
 
-              {(examMode === 'training' || project.gradingMode === 'guided') && showHint && (
-                <div className="space-y-2 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  {(lang === 'vi' ? task.hintVi : task.hintEn) && (
-                    <div>
-                      <span className="font-medium text-[var(--text-primary)]">
-                        {lang === 'vi' ? 'Gợi ý: ' : 'Hint: '}
-                      </span>
-                      <span>
-                        {adaptFormulaHintSeparator(
-                          (lang === 'vi' ? task.hintVi : task.hintEn).replace(/\s*->\s*/g, ' → '),
-                          project.subject === 'excel' ? listSeparator : ','
-                        )}
-                      </span>
-                      {project.subject === 'excel' && task.domainId === 'E_D4' && (
-                        <span className="ml-2 font-mono text-[11px] text-[var(--text-muted)]">
-                          ({t.exam.listSepHint}: &quot;{listSeparator}&quot;)
-                        </span>
+                  {(() => {
+                    const taskCompat = getTaskVersionCompat(task, project.subject, version);
+                    if (!taskCompat) return null;
+                    return (
+                      <div className="flex items-start gap-2 border-l-2 border-sky-500/80 pl-2.5 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-600 dark:text-sky-400" strokeWidth={1.7} />
+                        <div>
+                          <span className="mr-1.5 inline-block rounded bg-sky-500/12 px-1.5 py-0.5 font-medium text-sky-700 dark:text-sky-300">
+                            {taskCompat.minVersion === '365' ? t.exam.compatBadge365 : t.exam.compatBadge2019}
+                          </span>
+                          <span>{lang === 'vi' ? taskCompat.noteVi : taskCompat.noteEn}</span>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {examMode === 'training' &&
+                    project.subject === 'excel' &&
+                    listSeparator === ';' &&
+                    task.domainId === 'E_D4' && (
+                      <div className="border-l-2 border-amber-500/80 pl-2.5 text-[11.5px] text-amber-700 dark:text-amber-400">
+                        {t.exam.listSepWarn}
+                      </div>
+                    )}
+
+                  {(examMode === 'training' || project.gradingMode === 'guided') && showHint && (
+                    <div className="space-y-2 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                      {(lang === 'vi' ? task.hintVi : task.hintEn) && (
+                        <div>
+                          <span className="font-medium text-[var(--text-primary)]">
+                            {lang === 'vi' ? 'Gợi ý: ' : 'Hint: '}
+                          </span>
+                          <span>
+                            {adaptFormulaHintSeparator(
+                              (lang === 'vi' ? task.hintVi : task.hintEn).replace(/\s*->\s*/g, ' → '),
+                              project.subject === 'excel' ? listSeparator : ','
+                            )}
+                          </span>
+                          {project.subject === 'excel' && task.domainId === 'E_D4' && (
+                            <span className="ml-2 font-mono text-[11px] text-[var(--text-muted)]">
+                              ({t.exam.listSepHint}: &quot;{listSeparator}&quot;)
+                            </span>
+                          )}
+                        </div>
+                      )}
+                      {((lang === 'vi' ? task.stepsVi : task.stepsEn) ?? task.stepsVi)?.length ? (
+                        <ol className="list-decimal space-y-0.5 border-t border-[var(--border-hairline)] pt-1.5 pl-4">
+                          {((lang === 'vi' ? task.stepsVi : task.stepsEn) ?? task.stepsVi ?? []).map((st, sIdx) => (
+                            <li key={sIdx}>
+                              {project.subject === 'excel'
+                                ? adaptFormulaHintSeparator(st, listSeparator)
+                                : st}
+                            </li>
+                          ))}
+                        </ol>
+                      ) : null}
+                      {(lang === 'vi' ? task.verifyVi : task.verifyEn || task.verifyVi) && (
+                        <div className="text-emerald-700 dark:text-emerald-400">
+                          <span className="font-medium">{t.exam.verifyTitle}: </span>
+                          <span>{lang === 'vi' ? task.verifyVi : task.verifyEn || task.verifyVi}</span>
+                        </div>
+                      )}
+                      {(lang === 'vi' ? task.noteVi : task.noteEn || task.noteVi) && (
+                        <div className="text-amber-700 dark:text-amber-400">
+                          <span className="font-medium">{t.exam.trapNoteTitle}: </span>
+                          <span>{lang === 'vi' ? task.noteVi : task.noteEn || task.noteVi}</span>
+                        </div>
                       )}
                     </div>
                   )}
-                  {((lang === 'vi' ? task.stepsVi : task.stepsEn) ?? task.stepsVi)?.length ? (
-                    <ol className="list-decimal space-y-0.5 border-t border-[var(--border-hairline)] pt-1.5 pl-4">
-                      {((lang === 'vi' ? task.stepsVi : task.stepsEn) ?? task.stepsVi ?? []).map((st, sIdx) => (
-                        <li key={sIdx}>
-                          {project.subject === 'excel'
-                            ? adaptFormulaHintSeparator(st, listSeparator)
-                            : st}
-                        </li>
-                      ))}
-                    </ol>
-                  ) : null}
-                  {(lang === 'vi' ? task.verifyVi : task.verifyEn || task.verifyVi) && (
-                    <div className="text-emerald-700 dark:text-emerald-400">
-                      <span className="font-medium">{t.exam.verifyTitle}: </span>
-                      <span>{lang === 'vi' ? task.verifyVi : task.verifyEn || task.verifyVi}</span>
-                    </div>
-                  )}
-                  {(lang === 'vi' ? task.noteVi : task.noteEn || task.noteVi) && (
-                    <div className="text-amber-700 dark:text-amber-400">
-                      <span className="font-medium">{t.exam.trapNoteTitle}: </span>
-                      <span>{lang === 'vi' ? task.noteVi : task.noteEn || task.noteVi}</span>
-                    </div>
-                  )}
-                </div>
+
+                  {(examMode === 'training' || project.gradingMode === 'guided') && showVisual && (
+                <VisualSolutionCard
+                  projectId={project.id}
+                  taskId={task.id}
+                  subject={project.subject}
+                  listSeparator={listSeparator}
+                  fallbackVerify={lang === 'vi' ? task.verifyVi : task.verifyEn || task.verifyVi}
+                  fallbackRibbon={task.ribbonPath}
+                  compact
+                />
               )}
 
               {taskResult && (
-                <div
-                  className={`border-l-2 pl-3 text-xs font-medium ${
-                    taskResult.passed
-                      ? 'border-emerald-600 text-emerald-700 dark:border-emerald-500 dark:text-emerald-400'
-                      : 'border-rose-600 text-rose-700 dark:border-rose-500 dark:text-rose-400'
-                  }`}
-                >
-                  {lang === 'vi' ? taskResult.detailVi : taskResult.detailEn}
+                    <div
+                      className={`border-l-2 pl-3 text-xs font-medium ${
+                        taskResult.passed
+                          ? 'border-emerald-600 text-emerald-700 dark:border-emerald-500 dark:text-emerald-400'
+                          : 'border-rose-600 text-rose-700 dark:border-rose-500 dark:text-rose-400'
+                      }`}
+                    >
+                      {lang === 'vi' ? taskResult.detailVi : taskResult.detailEn}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          )
+              )
+            )}
+          </div>
         )}
       </div>
 
       {/* Bottom Action Footer */}
-      <footer className="flex h-10 shrink-0 items-center justify-between gap-3 border-t border-[var(--border-hairline)] bg-[var(--surface-card)] px-4">
+      <footer
+        className={`flex h-10 shrink-0 items-center justify-between gap-3 border-t border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 transition-opacity ${
+          isOfficeBusy ? 'pointer-events-none opacity-55' : ''
+        }`}
+      >
         <div className="flex items-center gap-2">
           {task && (
             <>
@@ -649,6 +778,20 @@ export function ExamDockBar({
                   >
                     <span>{showHint ? t.exam.hideHint : t.exam.showHint}</span>
                   </button>
+
+                  {project.gradingMode !== 'guided' && (
+                    <button
+                      type="button"
+                      onClick={() => setShowVisual((v) => !v)}
+                      className={`inline-flex h-7 items-center rounded-md px-3 text-xs font-medium transition-colors ${
+                        showVisual
+                          ? 'border border-transparent bg-emerald-700 text-white hover:bg-emerald-800'
+                          : 'border border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      <span>{showVisual ? t.exam.hideVisualSolutionBtn : t.exam.visualSolutionBtn}</span>
+                    </button>
+                  )}
 
                   {project.subject === 'excel' && task.targetSheet && (
                     <button
@@ -859,7 +1002,7 @@ export function ExamDockBar({
                 <button
                   type="button"
                   onClick={() => setPendingAction(null)}
-                  className="inline-flex h-7 items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                  className="inline-flex h-7 items-center rounded-lg px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-black/[0.04] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.06]"
                 >
                   {t.exam.cancelAction}
                 </button>
@@ -868,12 +1011,21 @@ export function ExamDockBar({
                   onClick={confirmConfig.onConfirm}
                   className={`inline-flex h-7 items-center rounded-lg px-3 text-xs font-medium transition-colors ${
                     confirmConfig.destructive
-                      ? 'bg-rose-600 text-white hover:bg-rose-700'
-                      : 'cta-cobalt'
+                      ? 'bg-[#dc2626] text-white hover:bg-[#b91c1c]'
+                      : 'bg-[#2563eb] text-white hover:bg-[#1d4ed8]'
                   }`}
                 >
                   {confirmConfig.confirmLabel}
                 </button>
+                {'saveLabel' in confirmConfig && confirmConfig.saveLabel && confirmConfig.onSaveAndConfirm && (
+                  <button
+                    type="button"
+                    onClick={confirmConfig.onSaveAndConfirm}
+                    className="inline-flex h-7 items-center rounded-lg bg-[#2563eb] px-3 text-xs font-medium text-white transition-colors hover:bg-[#1d4ed8]"
+                  >
+                    {confirmConfig.saveLabel}
+                  </button>
+                )}
               </div>
             </div>
           </div>

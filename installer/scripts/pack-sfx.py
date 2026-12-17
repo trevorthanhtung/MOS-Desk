@@ -1,3 +1,5 @@
+import hashlib
+import json
 import os
 import shutil
 import tempfile
@@ -72,6 +74,29 @@ def main() -> None:
 
         size_mib = OUTPUT_EXE.stat().st_size / (1024 * 1024)
         print(f"Packed {file_count} files into {OUTPUT_EXE} ({size_mib:.2f} MiB)")
+
+        # Generate release/latest.json manifest alongside the SFX installer
+        tauri_conf_path = ROOT / "src-tauri" / "tauri.conf.json"
+        app_version = "1.0.0"
+        if tauri_conf_path.exists():
+            conf = json.loads(tauri_conf_path.read_text(encoding="utf-8"))
+            app_version = str(conf.get("version", "1.0.0"))
+
+        sha = hashlib.sha256()
+        with open(OUTPUT_EXE, "rb") as f:
+            while chunk := f.read(1024 * 1024):
+                sha.update(chunk)
+
+        manifest_path = OUTPUT_EXE.parent / "latest.json"
+        manifest = {
+            "version": app_version,
+            "downloadUrl": "https://github.com/trevorthanhtung/MOS-Desk-Releases/releases/latest/download/MOS-Desk-Setup-x64.exe",
+            "notesVi": f"Bản cập nhật MOS Desk v{app_version}.",
+            "notesEn": f"MOS Desk v{app_version} release.",
+            "sha256": sha.hexdigest(),
+        }
+        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"Wrote update manifest to {manifest_path}")
     finally:
         if tmp_zip.exists():
             tmp_zip.unlink()

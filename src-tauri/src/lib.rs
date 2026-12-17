@@ -8,7 +8,8 @@ use grader::{
 };
 use office_bridge::{
     apply_split_screen, com_close_office_session, com_focus_excel_sheet, com_save_office_document,
-    detect_windows_list_separator, ComFocusResult, ComSaveResult, SplitSnapResult,
+    detect_office_ui_language, detect_windows_list_separator, detect_windows_uses_metric,
+    ComFocusResult, ComSaveResult, SplitSnapResult,
 };
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -30,6 +31,8 @@ pub struct EnvironmentInfo {
     pub has_powerpoint: bool,
     pub has_unrar: bool,
     pub list_separator: String,
+    pub uses_metric_units: bool,
+    pub office_ui_lang: String,
     pub workspace_dir: String,
     pub detected_vault_dir: Option<String>,
 }
@@ -327,6 +330,8 @@ fn get_environment_info(app: AppHandle) -> EnvironmentInfo {
         has_powerpoint: find_office_binary("POWERPNT.EXE"),
         has_unrar: true,
         list_separator: detect_windows_list_separator(),
+        uses_metric_units: detect_windows_uses_metric(),
+        office_ui_lang: detect_office_ui_language(),
         workspace_dir: workspace_root().to_string_lossy().to_string(),
         detected_vault_dir: detect_default_vault_dir(Some(&app))
             .map(|p| p.to_string_lossy().to_string()),
@@ -476,22 +481,45 @@ fn prepare_and_open_project(
 }
 
 #[tauri::command]
-fn save_office_via_com(
+async fn save_office_via_com(
     subject: String,
     file_path: String,
     close_after: bool,
 ) -> ComSaveResult {
-    com_save_office_document(&subject, Path::new(&file_path), close_after)
+    tauri::async_runtime::spawn_blocking(move || {
+        com_save_office_document(&subject, Path::new(&file_path), close_after)
+    })
+    .await
+    .unwrap_or_else(|e| ComSaveResult {
+        saved: false,
+        closed: false,
+        detail: e.to_string(),
+    })
 }
 
 #[tauri::command]
-fn close_office_session(subject: String, filenames: Vec<String>) -> ComSaveResult {
-    com_close_office_session(&subject, &filenames)
+async fn close_office_session(subject: String, filenames: Vec<String>) -> ComSaveResult {
+    tauri::async_runtime::spawn_blocking(move || com_close_office_session(&subject, &filenames))
+        .await
+        .unwrap_or_else(|e| ComSaveResult {
+            saved: false,
+            closed: false,
+            detail: e.to_string(),
+        })
 }
 
 #[tauri::command]
-fn focus_excel_sheet(file_path: String, sheet_name: String) -> ComFocusResult {
-    com_focus_excel_sheet(Path::new(&file_path), &sheet_name)
+async fn focus_excel_sheet(file_path: String, sheet_name: String) -> ComFocusResult {
+    let sheet_copy = sheet_name.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        com_focus_excel_sheet(Path::new(&file_path), &sheet_name)
+    })
+    .await
+    .unwrap_or_else(|e| ComFocusResult {
+        focused: false,
+        sheet_name: sheet_copy,
+        detail: e.to_string(),
+    })
 }
 
 #[tauri::command]
@@ -528,47 +556,59 @@ fn open_project_folder(project_id: String) -> Result<(), String> {
 /// Auto-saves the active Office document via COM first (forcing Excel recalculation),
 /// then grades a single task immediately for Training Mode instant feedback!
 #[tauri::command]
-fn grade_single_task_file(
+async fn grade_single_task_file(
     project_id: String,
     task_id: String,
     subject: String,
     file_path: String,
 ) -> Result<TaskGradeResult, String> {
-    let path = Path::new(&file_path);
-    let _ = com_save_office_document(&subject, path, false);
-    grade_single_task(&project_id, &task_id, path)
+    tauri::async_runtime::spawn_blocking(move || {
+        let path = Path::new(&file_path);
+        let _ = com_save_office_document(&subject, path, false);
+        grade_single_task(&project_id, &task_id, path)
+    })
+    .await
+    .map_err(|e| format!("Task join error: {}", e))?
 }
 
 /// Auto-saves the active Office document via COM first, then grades its OpenXML deterministically in Rust!
 #[tauri::command]
-fn grade_project_file(
+async fn grade_project_file(
     project_id: String,
     subject: String,
     file_path: String,
 ) -> Result<ProjectGradeReport, String> {
-    let path = Path::new(&file_path);
-    let _ = com_save_office_document(&subject, path, false);
-    grade_project(&project_id, path)
+    tauri::async_runtime::spawn_blocking(move || {
+        let path = Path::new(&file_path);
+        let _ = com_save_office_document(&subject, path, false);
+        grade_project(&project_id, path)
+    })
+    .await
+    .map_err(|e| format!("Task join error: {}", e))?
 }
 
 /// Auto-saves and closes all open Office projects for this Full Mock Exam via COM,
 /// then computes the complete Certiport 1000-point report + Official Objective Domain breakdown!
 #[tauri::command]
-fn grade_full_mock_exam(
+async fn grade_full_mock_exam(
     subject: String,
     items: Vec<ExamGradeItemInput>,
     close_after: bool,
 ) -> Result<FullExamGradeReport, String> {
-    for item in &items {
-        let p = Path::new(&item.file_path);
-        if p.exists() {
-            let _ = com_save_office_document(&subject, p, close_after);
+    tauri::async_runtime::spawn_blocking(move || {
+        for item in &items {
+            let p = Path::new(&item.file_path);
+            if p.exists() {
+                let _ = com_save_office_document(&subject, p, close_after);
+            }
         }
-    }
-    if close_after {
-        let _ = com_close_office_session(&subject, &[]);
-    }
-    grade_full_exam(&subject, &items)
+        if close_after {
+            let _ = com_close_office_session(&subject, &[]);
+        }
+        grade_full_exam(&subject, &items)
+    })
+    .await
+    .map_err(|e| format!("Task join error: {}", e))?
 }
 
 #[tauri::command]
@@ -825,6 +865,25 @@ fn extract_and_list_rar(rar_path: String) -> Result<Vec<ExtractedFile>, String> 
 }
 
 #[tauri::command]
+fn get_task_expected_spec(
+    app: AppHandle,
+    project_id: String,
+    task_id: String,
+) -> Option<rule_grader::TaskExpectedSpec> {
+    let mut spec = rule_grader::get_task_expected_spec_from_rules(&project_id, &task_id)?;
+    for ext in ["xlsx", "docx", "pptx"] {
+        let rel = format!("solutions/{}.{}", project_id, ext);
+        if let Ok(resolved) = resolve_resource_path(&app, &rel) {
+            if resolved.is_file() {
+                spec.solution_file_path = Some(resolved.to_string_lossy().to_string());
+                break;
+            }
+        }
+    }
+    Some(spec)
+}
+
+#[tauri::command]
 fn load_user_state() -> Result<Option<String>, String> {
     let path = app_data_root().join("progress.json");
     if !path.exists() {
@@ -840,10 +899,246 @@ fn save_user_state(state_json: String) -> Result<(), String> {
     fs::write(&path, state_json).map_err(|e| e.to_string())
 }
 
+const DEFAULT_UPDATE_MANIFEST_URL: &str =
+    "https://github.com/trevorthanhtung/MOS-Desk-Releases/releases/latest/download/latest.json";
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateCheckResult {
+    pub current_version: String,
+    pub latest_version: String,
+    pub has_update: bool,
+    pub download_url: String,
+    pub notes_vi: String,
+    pub notes_en: String,
+    pub sha256: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct UpdateManifestPayload {
+    version: String,
+    download_url: String,
+    #[serde(default)]
+    notes_vi: String,
+    #[serde(default)]
+    notes_en: String,
+    #[serde(default)]
+    sha256: Option<String>,
+}
+
+fn validate_json_backup_path(file_path: &str) -> Result<PathBuf, String> {
+    let trimmed = file_path.trim();
+    if trimmed.is_empty() {
+        return Err("Đường dẫn tệp trống.".to_string());
+    }
+    let p = PathBuf::from(trimmed);
+    let is_json = p
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(|e| e.eq_ignore_ascii_case("json"))
+        .unwrap_or(false);
+    if !is_json {
+        return Err("Chỉ hỗ trợ tệp định dạng .json.".to_string());
+    }
+    Ok(p)
+}
+
+#[tauri::command]
+fn export_progress_file(file_path: String, state_json: String) -> Result<(), String> {
+    let path = validate_json_backup_path(&file_path)?;
+    let parsed: serde_json::Value =
+        serde_json::from_str(&state_json).map_err(|_| "Dữ liệu sao lưu không phải JSON hợp lệ.".to_string())?;
+    if !parsed.is_object() {
+        return Err("Dữ liệu sao lưu phải là một đối tượng JSON.".to_string());
+    }
+    fs::write(&path, state_json).map_err(|e| format!("Không thể ghi file sao lưu: {}", e))
+}
+
+#[tauri::command]
+fn import_progress_file(file_path: String) -> Result<String, String> {
+    let path = validate_json_backup_path(&file_path)?;
+    let meta = fs::metadata(&path).map_err(|_| "Không tìm thấy tệp sao lưu.".to_string())?;
+    if !meta.is_file() {
+        return Err("Đường dẫn không phải là một tệp hợp lệ.".to_string());
+    }
+    if meta.len() > 10 * 1024 * 1024 {
+        return Err("Tệp sao lưu vượt quá giới hạn 10 MB.".to_string());
+    }
+    let content = fs::read_to_string(&path).map_err(|_| "Không thể đọc tệp sao lưu UTF-8.".to_string())?;
+    let parsed: serde_json::Value =
+        serde_json::from_str(&content).map_err(|_| "Tệp không phải định dạng JSON hợp lệ.".to_string())?;
+    if !parsed.is_object() {
+        return Err("Cấu trúc tệp sao lưu không hợp lệ.".to_string());
+    }
+    Ok(content)
+}
+
+fn parse_semver_tuple(raw: &str) -> Option<(u64, u64, u64)> {
+    let cleaned = raw.trim().trim_start_matches(['v', 'V']);
+    let core = cleaned.split(['-', '+']).next()?.trim();
+    if core.is_empty() {
+        return None;
+    }
+    let mut parts = core.split('.');
+    let major = parts.next()?.parse::<u64>().ok()?;
+    let minor = parts.next()?.parse::<u64>().ok()?;
+    let patch = match parts.next() {
+        Some(p) => p.parse::<u64>().ok()?,
+        None => 0,
+    };
+    if parts.next().is_some() {
+        return None;
+    }
+    Some((major, minor, patch))
+}
+
+fn is_newer_version(current: &str, latest: &str) -> bool {
+    match (parse_semver_tuple(current), parse_semver_tuple(latest)) {
+        (Some(cur), Some(lat)) => lat > cur,
+        _ => false,
+    }
+}
+
+fn validate_https_url(raw: &str) -> Result<String, String> {
+    let trimmed = raw.trim();
+    if !trimmed.starts_with("https://") || trimmed.len() <= 8 || trimmed.len() > 512 {
+        return Err("URL cập nhật phải sử dụng giao thức HTTPS hợp lệ.".to_string());
+    }
+    let rest = &trimmed[8..];
+    let host = rest.split('/').next().unwrap_or("");
+    if host.is_empty() || !host.contains('.') {
+        return Err("Tên miền cập nhật không hợp lệ.".to_string());
+    }
+    if trimmed
+        .chars()
+        .any(|c| c.is_control() || c.is_whitespace() || matches!(c, '"' | '\'' | '$' | '`'))
+    {
+        return Err("URL cập nhật chứa ký tự không hợp lệ.".to_string());
+    }
+    Ok(trimmed.to_string())
+}
+
+#[tauri::command]
+async fn check_for_update(manifest_url: Option<String>) -> Result<UpdateCheckResult, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let target_url = manifest_url
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or(DEFAULT_UPDATE_MANIFEST_URL);
+        let validated_url = validate_https_url(target_url)?;
+
+        let mut cmd = Command::new("powershell");
+        cmd.args([
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $ProgressPreference = 'SilentlyContinue'; try { $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 10 -Uri $env:MOS_UPDATE_URL; [Console]::OutputEncoding = [System.Text.Encoding]::UTF8; Write-Output $r.Content } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }",
+        ])
+        .env("MOS_UPDATE_URL", &validated_url);
+        #[cfg(target_os = "windows")]
+        cmd.creation_flags(CREATE_NO_WINDOW);
+
+        let output = cmd
+            .output()
+            .map_err(|_| "Không thể khởi chạy tiến trình kiểm tra cập nhật.".to_string())?;
+        if !output.status.success() {
+            return Err("Không thể kết nối máy chủ cập nhật.".to_string());
+        }
+
+        let raw_json = String::from_utf8_lossy(&output.stdout).trim().to_string();
+        let manifest: UpdateManifestPayload = serde_json::from_str(&raw_json)
+            .map_err(|_| "Dữ liệu thông tin bản cập nhật không hợp lệ.".to_string())?;
+        let download_url = validate_https_url(&manifest.download_url)?;
+        let current_version = env!("CARGO_PKG_VERSION").to_string();
+        let has_update = is_newer_version(&current_version, &manifest.version);
+
+        Ok(UpdateCheckResult {
+            current_version,
+            latest_version: manifest.version.trim().trim_start_matches(['v', 'V']).to_string(),
+            has_update,
+            download_url,
+            notes_vi: manifest.notes_vi,
+            notes_en: manifest.notes_en,
+            sha256: manifest.sha256.filter(|s| !s.trim().is_empty()),
+        })
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn download_and_run_update(
+    download_url: String,
+    expected_sha256: Option<String>,
+) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let validated_url = validate_https_url(&download_url)?;
+        let normalized_sha = match expected_sha256.as_deref().map(str::trim) {
+            Some(s) if !s.is_empty() => {
+                if s.len() != 64 || !s.bytes().all(|b| b.is_ascii_hexdigit()) {
+                    return Err("Mã kiểm tra SHA-256 không hợp lệ.".to_string());
+                }
+                s.to_ascii_lowercase()
+            }
+            _ => String::new(),
+        };
+
+        let dest = std::env::temp_dir().join("MOS-Desk-Setup-Update.exe");
+        let _ = fs::remove_file(&dest);
+
+        let mut cmd = Command::new("powershell");
+        cmd.args([
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $ProgressPreference = 'SilentlyContinue'; try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 180 -Uri $env:MOS_DL_URL -OutFile $env:MOS_DL_OUT; if ($env:MOS_DL_SHA) { $h = (Get-FileHash -Path $env:MOS_DL_OUT -Algorithm SHA256).Hash.ToLowerInvariant(); if ($h -ne $env:MOS_DL_SHA) { Remove-Item -Force $env:MOS_DL_OUT -ErrorAction SilentlyContinue; throw 'SHA256 mismatch' } } } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }",
+        ])
+        .env("MOS_DL_URL", &validated_url)
+        .env("MOS_DL_OUT", &dest)
+        .env("MOS_DL_SHA", &normalized_sha);
+        #[cfg(target_os = "windows")]
+        cmd.creation_flags(CREATE_NO_WINDOW);
+
+        let output = cmd
+            .output()
+            .map_err(|_| "Không thể tải bộ cài cập nhật.".to_string())?;
+        if !output.status.success() {
+            let _ = fs::remove_file(&dest);
+            return Err("Tải bộ cài cập nhật thất bại hoặc sai mã kiểm tra SHA-256.".to_string());
+        }
+
+        // Verify PE executable header ("MZ") before executing
+        let mut magic = [0u8; 2];
+        let is_valid_pe = fs::File::open(&dest)
+            .and_then(|mut f| std::io::Read::read_exact(&mut f, &mut magic))
+            .map(|_| &magic == b"MZ")
+            .unwrap_or(false);
+        if !is_valid_pe {
+            let _ = fs::remove_file(&dest);
+            return Err("Tệp cập nhật tải về không phải bộ cài đặt hợp lệ.".to_string());
+        }
+
+        Command::new(&dest)
+            .spawn()
+            .map_err(|_| "Không thể khởi chạy bộ cài cập nhật.".to_string())?;
+        Ok(())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
+            if let Some(win) = app.get_webview_window("main") {
+                office_bridge::fit_window_to_work_area(&win, 1280.0, 820.0);
+            }
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             get_environment_info,
             check_office_health,
@@ -863,8 +1158,13 @@ pub fn run() {
             open_local_file,
             open_external_url,
             extract_and_list_rar,
+            get_task_expected_spec,
             load_user_state,
-            save_user_state
+            save_user_state,
+            export_progress_file,
+            import_progress_file,
+            check_for_update,
+            download_and_run_update
         ])
         .run(tauri::generate_context!())
         .expect("error while running MOS Studio");
@@ -894,5 +1194,25 @@ mod lib_tests {
     fn windows_list_separator_is_non_empty() {
         let sep = detect_windows_list_separator();
         assert!(!sep.is_empty(), "List separator must not be empty");
+    }
+
+    #[test]
+    fn semver_comparison_detects_newer_versions() {
+        assert!(is_newer_version("1.0.0", "1.0.1"));
+        assert!(is_newer_version("1.0.0", "v1.1.0"));
+        assert!(is_newer_version("1.0.0", "2.0.0"));
+        assert!(!is_newer_version("1.0.0", "1.0.0"));
+        assert!(!is_newer_version("1.2.0", "1.1.9"));
+        assert!(!is_newer_version("1.0.0", "invalid"));
+    }
+
+    #[test]
+    fn validate_https_url_blocks_unsafe_inputs() {
+        assert!(validate_https_url("https://github.com/trevorthanhtung/MOS-Desk-Releases/releases/latest/download/latest.json").is_ok());
+        assert!(validate_https_url("http://example.com/latest.json").is_err());
+        assert!(validate_https_url("https://example.com/bad url").is_err());
+        assert!(validate_https_url("https://example.com/a;rm").is_ok());
+        assert!(validate_https_url("https://example.com/$(whoami)").is_err());
+        assert!(validate_https_url("https://nohost").is_err());
     }
 }

@@ -4,7 +4,7 @@ use crate::grader::{
     ProjectGradeReport, TaskGradeResult,
 };
 use roxmltree::{Document, Node};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -52,6 +52,167 @@ fn rule_bank() -> &'static RuleBank {
             }
         }
         bank
+    })
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExpectedCheckSpec {
+    pub check_type: String,
+    pub desc: String,
+    pub sheet: Option<String>,
+    pub cell: Option<String>,
+    pub range: Option<String>,
+    pub name: Option<String>,
+    pub slide: Option<u32>,
+    pub rows: Option<u32>,
+    pub cols: Option<u32>,
+    pub formula_tokens: Vec<String>,
+    pub expected_tokens: Vec<String>,
+    pub color_family: Option<String>,
+    pub legend_pos: Option<String>,
+    pub chart_type: Option<String>,
+    pub extra_badges: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TaskExpectedSpec {
+    pub project_id: String,
+    pub task_id: String,
+    pub subject: String,
+    pub domain_id: String,
+    pub checks: Vec<ExpectedCheckSpec>,
+    pub solution_file_path: Option<String>,
+}
+
+fn value_string(val: &Value, keys: &[&str]) -> Option<String> {
+    for k in keys {
+        if let Some(s) = val.get(*k).and_then(|v| v.as_str()) {
+            let trimmed = s.trim();
+            if !trimmed.is_empty() {
+                return Some(trimmed.to_string());
+            }
+        }
+    }
+    None
+}
+
+fn value_u32(val: &Value, keys: &[&str]) -> Option<u32> {
+    for k in keys {
+        if let Some(n) = val.get(*k).and_then(|v| v.as_u64()) {
+            return u32::try_from(n).ok();
+        }
+    }
+    None
+}
+
+fn value_string_list(val: &Value, keys: &[&str]) -> Vec<String> {
+    let mut out = Vec::new();
+    for k in keys {
+        if let Some(v) = val.get(*k) {
+            if let Some(s) = v.as_str() {
+                let t = s.trim();
+                if !t.is_empty() && !out.iter().any(|x| x == t) {
+                    out.push(t.to_string());
+                }
+            } else if let Some(arr) = v.as_array() {
+                for item in arr {
+                    if let Some(s) = item.as_str() {
+                        let t = s.trim();
+                        if !t.is_empty() && !out.iter().any(|x| x == t) {
+                            out.push(t.to_string());
+                        }
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+pub(crate) fn get_task_expected_spec_from_rules(
+    project_id: &str,
+    task_id: &str,
+) -> Option<TaskExpectedSpec> {
+    let spec = rule_bank().get(project_id)?;
+    let task = spec
+        .tasks
+        .iter()
+        .find(|t| t.task_id == task_id)
+        .or_else(|| {
+            spec.tasks
+                .iter()
+                .find(|t| t.task_id.eq_ignore_ascii_case(task_id))
+        })?;
+
+    let checks = task
+        .checks
+        .iter()
+        .map(|ch| {
+            let mut extra_badges = Vec::new();
+            for (key, label) in [
+                ("val", "Style"),
+                ("orientation", "Orientation"),
+                ("watermark", "Watermark"),
+                ("columns", "Cols"),
+            ] {
+                if let Some(v) = ch.get(key) {
+                    if let Some(s) = v.as_str() {
+                        extra_badges.push(format!("{}: {}", label, s));
+                    } else if let Some(n) = v.as_u64() {
+                        extra_badges.push(format!("{}: {}", label, n));
+                    } else if v.as_bool() == Some(true) {
+                        extra_badges.push(label.to_string());
+                    }
+                }
+            }
+            if let Some(sz) = ch.get("sz").and_then(|v| v.as_u64()) {
+                extra_badges.push(format!("{:.1}pt", sz as f64 / 8.0));
+            }
+            for (key, label) in [
+                ("aligned", "Aligned"),
+                ("no_properties", "Clean Properties"),
+                ("no_comments", "No Comments"),
+            ] {
+                if ch.get(key).and_then(|v| v.as_bool()) == Some(true) {
+                    extra_badges.push(label.to_string());
+                }
+            }
+
+            ExpectedCheckSpec {
+                check_type: value_string(ch, &["type"]).unwrap_or_else(|| "check".to_string()),
+                desc: value_string(ch, &["desc"]).unwrap_or_default(),
+                sheet: value_string(ch, &["sheet", "sheet_name"]),
+                cell: value_string(ch, &["cell", "cell_ref"]),
+                range: value_string(ch, &["range"]),
+                name: value_string(ch, &["name"]),
+                slide: value_u32(ch, &["slide", "slide_index"]),
+                rows: value_u32(ch, &["exact_rows", "min_rows"]),
+                cols: value_u32(ch, &["exact_cols", "min_cols"]),
+                formula_tokens: value_string_list(
+                    ch,
+                    &["formula", "formula_contains", "any_formula", "must_contain", "tokens"],
+                ),
+                expected_tokens: value_string_list(
+                    ch,
+                    &["expected_tokens", "contains", "contains_all", "needle"],
+                ),
+                color_family: value_string(ch, &["color_family"]),
+                legend_pos: value_string(ch, &["legend_pos"]),
+                chart_type: value_string(ch, &["chart_type"]),
+                extra_badges,
+            }
+        })
+        .collect();
+
+    Some(TaskExpectedSpec {
+        project_id: project_id.to_string(),
+        task_id: task.task_id.clone(),
+        subject: spec.subject.clone(),
+        domain_id: task.domain_id.clone(),
+        checks,
+        solution_file_path: None,
     })
 }
 
@@ -136,10 +297,14 @@ fn evaluate_task_with_excel(
             format!("Passed: {}", summary),
         )
     } else {
-        let summary = fail_msgs.join(" | ");
+        let summary = fail_msgs
+            .iter()
+            .map(|m| localize_grade_msg_vi(m))
+            .collect::<Vec<_>>()
+            .join(" | ");
         (
             format!("Chưa đạt: {}", summary),
-            format!("Not passed: {}", summary),
+            format!("Not passed: {}", fail_msgs.join(" | ")),
         )
     };
     make_task(&tk.task_id, &tk.domain_id, all_ok, vi, en)
@@ -172,10 +337,14 @@ fn evaluate_task_office(
             format!("Passed: {}", summary),
         )
     } else {
-        let summary = fail_msgs.join(" | ");
+        let summary = fail_msgs
+            .iter()
+            .map(|m| localize_grade_msg_vi(m))
+            .collect::<Vec<_>>()
+            .join(" | ");
         (
             format!("Chưa đạt: {}", summary),
-            format!("Not passed: {}", summary),
+            format!("Not passed: {}", fail_msgs.join(" | ")),
         )
     };
     make_task(&tk.task_id, &tk.domain_id, all_ok, vi, en)
@@ -184,6 +353,87 @@ fn evaluate_task_office(
 // =========================================================================
 // SHARED XML / COORDINATE HELPERS
 // =========================================================================
+
+fn fmt_opt_str(val: &Option<String>) -> String {
+    match val.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        Some(s) => s.to_string(),
+        None => "(none)".to_string(),
+    }
+}
+
+fn fmt_opt_f64(val: Option<f64>) -> String {
+    match val {
+        Some(v) => {
+            if (v - v.round()).abs() < 1e-6 {
+                format!("{}", v.round() as i64)
+            } else {
+                format!("{:.2}", v)
+                    .trim_end_matches('0')
+                    .trim_end_matches('.')
+                    .to_string()
+            }
+        }
+        None => "(none)".to_string(),
+    }
+}
+
+fn localize_grade_msg_vi(msg: &str) -> String {
+    let mut out = msg.to_string();
+    for (en, vi) in [
+        (" does not contain a formula (found: ", " chưa có công thức (giá trị hiện tại: "),
+        (" does not contain a formula.", " chưa có công thức."),
+        (" evaluated to Excel error ", " bị lỗi công thức Excel "),
+        (" evaluated to ", " cho kết quả "),
+        (" still has formula '", " vẫn còn công thức '"),
+        (" is missing expected function.", " thiếu hàm đúng theo yêu cầu."),
+        (" must include '", " cần chứa '"),
+        ("Worksheet '", "Trang tính '"),
+        ("Cannot parse worksheet '", "Không đọc được trang tính '"),
+        ("Table '", "Bảng '"),
+        ("Total Row is not enabled on '", "Chưa bật dòng tổng (Total Row) trên '"),
+        ("Total Row ", "Dòng tổng (Total Row) "),
+        ("Column ", "Cột "),
+        (" width on '", " độ rộng trên '"),
+        ("Row ", "Hàng "),
+        (" height is ", " chiều cao hiện tại là "),
+        ("chart type is '", "loại biểu đồ là '"),
+        ("chart grouping is '", "kiểu nhóm biểu đồ là '"),
+        ("chart 3-D is ", "chế độ 3-D biểu đồ là "),
+        ("legend position is '", "vị trí chú giải là '"),
+        ("legend is still visible, expected removed", "chú giải vẫn đang hiển thị, cần ẩn bỏ"),
+        ("Chart Data Table is not displayed", "Chưa bật bảng dữ liệu (Data Table) trên biểu đồ"),
+        ("Percentage Data Labels are not enabled", "Chưa bật nhãn phần trăm (Data Labels) trên biểu đồ"),
+        ("Wrap Text not enabled on ", "Chưa bật Wrap Text tại "),
+        ("Freeze Panes on '", "Freeze Panes trên '"),
+        ("Workbook property '", "Thuộc tính sổ tính '"),
+        ("Properties still present: ", "Vẫn còn thuộc tính chưa xóa: "),
+        ("Comments still exist on '", "Vẫn còn ghi chú (Comment) trên '"),
+        ("Show Formulas on '", "Chế độ Show Formulas trên '"),
+        ("Range ", "Vùng "),
+        (" is not merged on '", " chưa được gộp ô (Merge) trên '"),
+        (" text rotation is ", " góc xoay chữ hiện là "),
+        (" missing column '", " thiếu cột '"),
+        (" still exists on '", " vẫn còn tồn tại trên '"),
+        (" not found on '", " không tìm thấy trên '"),
+        (" not found.", " không tìm thấy."),
+        (" style mismatch ", " sai kiểu style "),
+        (" style is '", " đang dùng kiểu '"),
+        (" is empty.", " đang trống."),
+        (", expected [", ", cần nằm trong khoảng ["),
+        (", expected '", ", cần là '"),
+        (", expected ", ", cần là "),
+        (" (expected ", " (cần là "),
+        (" is '", " đang là '"),
+        (" is ", " đang là "),
+        ("'(none)'", "(chưa đặt)"),
+        ("(none)", "(trống)"),
+    ] {
+        if out.contains(en) {
+            out = out.replace(en, vi);
+        }
+    }
+    out
+}
 
 fn norm_ws(s: &str) -> String {
     s.split_whitespace().collect::<Vec<_>>().join(" ")
@@ -945,7 +1195,11 @@ fn match_chart_spec(charts: &[ParsedChart], spec: &Value) -> (bool, String) {
                 .eq_ignore_ascii_case(gr)
             {
                 ok = false;
-                err.push(format!("chart grouping is '{:?}', expected '{}'", ch.grouping, gr));
+                err.push(format!(
+                    "chart grouping is '{}', expected '{}'",
+                    fmt_opt_str(&ch.grouping),
+                    gr
+                ));
             }
         }
         if let Some(is3d) = spec.get("is_3d").and_then(|v| v.as_bool()) {
@@ -999,7 +1253,11 @@ fn match_chart_spec(charts: &[ParsedChart], spec: &Value) -> (bool, String) {
         if let Some(lp) = spec.get("legend_pos").and_then(|v| v.as_str()) {
             if ch.legend_pos.as_deref() != Some(lp) {
                 ok = false;
-                err.push(format!("legend position is '{:?}', expected '{}'", ch.legend_pos, lp));
+                err.push(format!(
+                    "legend position is '{}', expected '{}'",
+                    fmt_opt_str(&ch.legend_pos),
+                    lp
+                ));
             }
         }
         if spec.get("legend_absent").and_then(|v| v.as_bool()).unwrap_or(false) && ch.legend_pos.is_some()
@@ -1331,8 +1589,10 @@ fn check_formula_strings_and_val(
     };
     let Some(ref raw) = cell.formula else {
         return Err(format!(
-            "{}!{} does not contain a formula (found: {:?}).",
-            sheet, coord, cell.value
+            "{}!{} does not contain a formula (found: {}).",
+            sheet,
+            coord,
+            fmt_opt_str(&cell.value)
         ));
     };
     let raw_u = format!("={}", raw).to_uppercase();
@@ -1365,8 +1625,10 @@ fn check_formula_strings_and_val(
     }
     if cell.is_error {
         return Err(format!(
-            "{}!{} evaluated to Excel error {:?}.",
-            sheet, coord, cell.value
+            "{}!{} evaluated to Excel error {}.",
+            sheet,
+            coord,
+            fmt_opt_str(&cell.value)
         ));
     }
     if let Some(exp) = expected_val {
@@ -1678,12 +1940,12 @@ fn eval_excel_check(
                 if let Some(arr) = exp_vals {
                     if let Some(exp) = arr.get(i).and_then(val_to_f64) {
                         if got.map(|g| (g - exp).abs() > tol).unwrap_or(true) {
-                            return (false, format!("{}!{} is {:?}, expected {}.", s, coord, got, exp));
+                            return (false, format!("{}!{} is {}, expected {}.", s, coord, fmt_opt_f64(got), exp));
                         }
                     }
                 } else if let (Some(lo), Some(hi)) = (low, high) {
                     if got.map(|g| g < lo || g > hi).unwrap_or(true) {
-                        return (false, format!("{}!{} is {:?}, expected [{}, {}].", s, coord, got, lo, hi));
+                        return (false, format!("{}!{} is {}, expected [{}, {}].", s, coord, fmt_opt_f64(got), lo, hi));
                     }
                 }
             }
@@ -1744,7 +2006,10 @@ fn eval_excel_check(
                     .unwrap_or("")
                     .eq_ignore_ascii_case(sn)
                 {
-                    return (false, format!("Table '{}' style is '{:?}', expected '{}'.", name, tbl.style_name, sn));
+                    return (
+                        false,
+                        format!("Table '{}' style is '{}', expected '{}'.", name, fmt_opt_str(&tbl.style_name), sn),
+                    );
                 }
             }
             if spec.get("first_column").and_then(|v| v.as_bool()).unwrap_or(false) && !tbl.first_col {
@@ -1817,7 +2082,7 @@ fn eval_excel_check(
                     .and_then(|c| c.value.as_deref())
                     .and_then(to_f64_clean);
                 if got.map(|g| (g - exp).abs() > tol).unwrap_or(true) {
-                    return (false, format!("Total Row {}!{} = {:?}, expected {}.", s, coord, got, exp));
+                    return (false, format!("Total Row {}!{} = {}, expected {}.", s, coord, fmt_opt_f64(got), exp));
                 }
             }
             (true, format!("Total Row on '{}' verified.", name))
@@ -2150,7 +2415,7 @@ fn eval_excel_check(
                         .and_then(|n| find_attr_ci(n, attr))
                         .and_then(|v| v.parse::<f64>().ok());
                     if got.map(|g| (g - exp_m).abs() > tol).unwrap_or(true) {
-                        return (false, format!("{} on '{}' is {:?}, expected {}.", attr, s, got, exp_m));
+                        return (false, format!("{} on '{}' is {}, expected {}.", attr, s, fmt_opt_f64(got), exp_m));
                     }
                 }
             }
@@ -2244,7 +2509,7 @@ fn eval_excel_check(
             if found_w.map(|w| (w - exp_w).abs() <= tol).unwrap_or(false) {
                 (true, format!("Column {} width verified.", col_letter))
             } else {
-                (false, format!("Column {} width on '{}' is {:?}, expected {}.", col_letter, s, found_w, exp_w))
+                (false, format!("Column {} width on '{}' is {}, expected {}.", col_letter, s, fmt_opt_f64(found_w), exp_w))
             }
         }
         "freeze_panes" => {
@@ -2395,7 +2660,7 @@ fn eval_excel_check(
             if row_ht.map(|h| (h - exp_h).abs() <= tol).unwrap_or(false) {
                 (true, format!("Merged {} and Row {} height verified.", exp_m, target_row))
             } else {
-                (false, format!("Row {} height is {:?}, expected {}.", target_row, row_ht, exp_h))
+                (false, format!("Row {} height is {}, expected {}.", target_row, fmt_opt_f64(row_ht), exp_h))
             }
         }
         "text_rotation" => {
@@ -5792,5 +6057,39 @@ mod tests {
             Path::new("test.pptx"),
         );
         assert!(p_ok, "Expected ppt_theme_color pass: {}", p_msg);
+    }
+
+    #[test]
+    fn expected_spec_works_across_all_banks() {
+        let sd = get_task_expected_spec_from_rules("sd_e1_p1", "sd_e1_p1_T1")
+            .expect("SheetDrill spec missing");
+        assert!(!sd.checks.is_empty());
+        assert_eq!(sd.checks[0].sheet.as_deref(), Some("Imported"));
+
+        let wd = get_task_expected_spec_from_rules("word_gm_08", "word_gm_08_t3")
+            .expect("GMetrix Word spec missing");
+        assert!(!wd.checks.is_empty());
+        assert_eq!(wd.checks[0].rows, Some(6));
+        assert_eq!(wd.checks[0].cols, Some(3));
+
+        let ppt = get_task_expected_spec_from_rules("ppt_gm_08", "ppt_gm_08_t3")
+            .expect("GMetrix PPT spec missing");
+        assert!(!ppt.checks.is_empty());
+        assert_eq!(ppt.checks[0].legend_pos.as_deref(), Some("t"));
+
+        let tdtu = get_task_expected_spec_from_rules("tdtu_word_02", "tdtu_word_02_t1")
+            .expect("TDTU Word spec missing");
+        assert!(!tdtu.checks.is_empty());
+    }
+
+    #[test]
+    fn localize_grade_msg_vi_cleans_and_translates() {
+        assert_eq!(fmt_opt_str(&None), "(none)");
+        assert_eq!(fmt_opt_f64(Some(12.0)), "12");
+        assert_eq!(fmt_opt_f64(None), "(none)");
+        let msg = localize_grade_msg_vi("Summary!D12 does not contain a formula (found: (none)).");
+        assert!(msg.contains("chưa có công thức"));
+        assert!(msg.contains("(trống)"));
+        assert!(!msg.contains("Some("));
     }
 }

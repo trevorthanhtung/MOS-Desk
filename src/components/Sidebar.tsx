@@ -8,6 +8,7 @@ export type NavTab =
   | 'dashboard'
   | 'curriculum'
   | 'exam'
+  | 'analytics'
   | 'drill'
   | 'donate'
   | 'feedback'
@@ -20,6 +21,7 @@ interface SidebarProps {
   onSelectTab: (tab: NavTab) => void;
   version: MosVersion;
   envInfo: EnvironmentInfo;
+  hasAvailableUpdate?: boolean;
   mobileOpen?: boolean;
   onCloseMobile?: () => void;
 }
@@ -138,6 +140,16 @@ function SidebarNavIcon({ tab, active }: { tab: NavTab; active: boolean }) {
     );
   }
 
+  if (tab === 'analytics') {
+    return (
+      <svg viewBox="0 0 20 20" fill="none" className={cls} aria-hidden="true">
+        <rect x="3.2" y="10.2" width="3.2" height="6.3" rx="1.1" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth="1.6" />
+        <rect x="8.4" y="6.6" width="3.2" height="9.9" rx="1.1" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth="1.6" />
+        <rect x="13.6" y="3.5" width="3.2" height="13" rx="1.1" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth="1.6" />
+      </svg>
+    );
+  }
+
   if (tab === 'donate') {
     return (
       <svg viewBox="0 0 20 20" fill="none" className={cls} aria-hidden="true">
@@ -187,22 +199,10 @@ function SidebarNavIcon({ tab, active }: { tab: NavTab; active: boolean }) {
 
   return (
     <svg viewBox="0 0 20 20" fill="none" className={cls} aria-hidden="true">
-      <path
-        d="M10 2.9L15.8 5.2V9.6C15.8 13.15 13.3 15.95 10 17.1C6.7 15.95 4.2 13.15 4.2 9.6V5.2L10 2.9Z"
-        fill="currentColor"
-        fillOpacity={fillOpacity}
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M7.9 10L9.35 11.45L12.35 8.45"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <path d="M3.25 6.5H10.5M14.5 6.5H16.75" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="12.5" cy="6.5" r="2.1" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth="1.6" />
+      <path d="M3.25 13.5H5.5M9.5 13.5H16.75" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="7.5" cy="13.5" r="2.1" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth="1.6" />
     </svg>
   );
 }
@@ -344,6 +344,7 @@ export function Sidebar({
   onSelectTab,
   version: _version,
   envInfo: _envInfo,
+  hasAvailableUpdate = false,
   mobileOpen = false,
   onCloseMobile,
 }: SidebarProps) {
@@ -365,6 +366,7 @@ export function Sidebar({
     { id: 'curriculum', label: t.nav.curriculum },
     { id: 'drill', label: t.nav.drill },
     { id: 'exam', label: t.nav.exam },
+    { id: 'analytics', label: t.nav.analytics },
   ];
 
   const handleSelect = (tab: NavTab) => {
@@ -528,8 +530,8 @@ export function Sidebar({
               aria-current={activeTab === 'privacy' ? 'page' : undefined}
               title={isCollapsed ? t.trust.privacyBtn : undefined}
               aria-label={isCollapsed ? t.trust.privacyBtn : undefined}
-              className={`group flex w-full items-center rounded-[10px] text-left font-medium transition-colors duration-150 ${
-                isCollapsed ? 'h-9 justify-center px-0' : 'h-8 px-2.5 text-[12.5px]'
+              className={`group relative flex w-full items-center rounded-[10px] text-left font-medium transition-colors duration-150 ${
+                isCollapsed ? 'h-9 justify-center px-0' : 'h-8 justify-between px-2.5 text-[12.5px]'
               } ${
                 activeTab === 'privacy'
                   ? 'nav-pill-active'
@@ -537,9 +539,25 @@ export function Sidebar({
               }`}
             >
               {isCollapsed ? (
-                <SidebarNavIcon tab="privacy" active={activeTab === 'privacy'} />
+                <>
+                  <SidebarNavIcon tab="privacy" active={activeTab === 'privacy'} />
+                  {hasAvailableUpdate && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#2563eb] dark:bg-[#60a5fa]"
+                    />
+                  )}
+                </>
               ) : (
-                <span className="truncate">{t.trust.privacyBtn}</span>
+                <>
+                  <span className="truncate">{t.trust.privacyBtn}</span>
+                  {hasAvailableUpdate && (
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563eb] dark:bg-[#60a5fa]"
+                    />
+                  )}
+                </>
               )}
             </button>
 

@@ -48,6 +48,28 @@
     color: var(--text-primary);
   }
 
+  html,
+  body {
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: default;
+  }
+
+  input,
+  textarea,
+  [contenteditable="true"],
+  .select-text {
+    user-select: text;
+    -webkit-user-select: text;
+    cursor: text;
+  }
+
+  img,
+  svg,
+  a {
+    -webkit-user-drag: none;
+  }
+
   code,
   pre,
   .font-mono {
@@ -143,47 +165,47 @@
   transition: none !important;
 }
 
-/* Task status fills for ExamDockBar (solid & half-half split) */
+/* Task status fills for ExamDockBar & ExamCenterView (calm solid & half-half split) */
 .task-state-done {
-  background-color: rgba(16, 185, 129, 0.15);
+  background-color: rgba(16, 185, 129, 0.12);
   color: #065f46;
 }
 .dark .task-state-done {
-  background-color: rgba(16, 185, 129, 0.22);
+  background-color: rgba(16, 185, 129, 0.14);
   color: #6ee7b7;
 }
 
 .task-state-flag {
-  background-color: rgba(245, 158, 11, 0.18);
+  background-color: rgba(245, 158, 11, 0.13);
   color: #92400e;
 }
 .dark .task-state-flag {
-  background-color: rgba(245, 158, 11, 0.24);
+  background-color: rgba(245, 158, 11, 0.15);
   color: #fcd34d;
 }
 
 .task-state-fail {
-  background-color: rgba(225, 29, 72, 0.13);
+  background-color: rgba(225, 29, 72, 0.11);
   color: #9f1239;
 }
 .dark .task-state-fail {
-  background-color: rgba(244, 63, 94, 0.22);
+  background-color: rgba(244, 63, 94, 0.14);
   color: #fda4af;
 }
 
 .task-state-done-flag {
   background: linear-gradient(
     90deg,
-    rgba(16, 185, 129, 0.17) 50%,
-    rgba(245, 158, 11, 0.21) 50%
+    rgba(16, 185, 129, 0.12) 50%,
+    rgba(245, 158, 11, 0.14) 50%
   );
   color: #0f172a;
 }
 .dark .task-state-done-flag {
   background: linear-gradient(
     90deg,
-    rgba(16, 185, 129, 0.25) 50%,
-    rgba(245, 158, 11, 0.27) 50%
+    rgba(16, 185, 129, 0.15) 50%,
+    rgba(245, 158, 11, 0.16) 50%
   );
   color: #f1f5f9;
 }
@@ -191,18 +213,96 @@
 .task-state-fail-flag {
   background: linear-gradient(
     90deg,
-    rgba(225, 29, 72, 0.15) 50%,
-    rgba(245, 158, 11, 0.21) 50%
+    rgba(225, 29, 72, 0.11) 50%,
+    rgba(245, 158, 11, 0.14) 50%
   );
   color: #0f172a;
 }
 .dark .task-state-fail-flag {
   background: linear-gradient(
     90deg,
-    rgba(244, 63, 94, 0.23) 50%,
-    rgba(245, 158, 11, 0.27) 50%
+    rgba(244, 63, 94, 0.14) 50%,
+    rgba(245, 158, 11, 0.16) 50%
   );
   color: #f1f5f9;
+}
+
+/* Subtle shimmer & hairline indeterminate progress */
+@keyframes mos-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -140% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    rgba(15, 23, 42, 0.065) 0%,
+    rgba(37, 99, 235, 0.12) 45%,
+    rgba(15, 23, 42, 0.065) 90%
+  );
+  background-size: 240% 100%;
+  animation: mos-shimmer 1.4s ease-in-out infinite;
+}
+
+.dark .skeleton-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.09) 0%,
+    rgba(148, 163, 184, 0.24) 45%,
+    rgba(148, 163, 184, 0.09) 90%
+  );
+}
+
+@keyframes mos-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mos-fade-in {
+  animation: mos-fade-in 180ms var(--ease-ui) both;
+}
+
+@keyframes mos-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+.progress-bar-indeterminate {
+  height: 2px;
+  overflow: hidden;
+  background-color: rgba(37, 99, 235, 0.1);
+}
+
+.dark .progress-bar-indeterminate {
+  background-color: rgba(96, 165, 250, 0.14);
+}
+
+.progress-bar-indeterminate::after {
+  content: '';
+  display: block;
+  height: 100%;
+  width: 35%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, #3b82f6 35%, #2563eb 65%, transparent);
+  animation: mos-indeterminate 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.dark .progress-bar-indeterminate::after {
+  background: linear-gradient(90deg, transparent, #60a5fa 35%, #3b82f6 65%, transparent);
 }
 
 /* Subtle custom scrollbars for desktop study app */

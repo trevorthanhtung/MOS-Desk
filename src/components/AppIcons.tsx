@@ -187,6 +187,17 @@ export function Maximize2(props: AppIconProps) {
   );
 }
 
+export function Minimize2(props: AppIconProps) {
+  return (
+    <svg {...baseProps(props)}>
+      <path d="M3.5 12.2h4.3v4.3" />
+      <path d="M3.8 16.2l4.7-4.7" />
+      <path d="M16.5 7.8h-4.3V3.5" />
+      <path d="M16.2 3.8 11.5 8.5" />
+    </svg>
+  );
+}
+
 export function Menu(props: AppIconProps) {
   return (
     <svg {...baseProps(props)}>

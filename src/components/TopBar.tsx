@@ -19,6 +19,7 @@ interface TopBarProps {
   onChangeSubject: (s: MosSubject | 'all') => void;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
+  focusMode?: boolean;
   onOpenMobileMenu?: () => void;
 }
 
@@ -31,6 +32,7 @@ export function TopBar({
   onChangeSubject,
   theme,
   onToggleTheme,
+  focusMode = false,
   onOpenMobileMenu,
 }: TopBarProps) {
   const { lang, setLang, t } = useTranslation();
@@ -64,77 +66,93 @@ export function TopBar({
         isDesktop ? 'pr-2.5' : 'pr-4 sm:pr-7'
       }`}
     >
-      <div
-        onDoubleClick={(e) => e.stopPropagation()}
-        className="flex min-w-0 items-center gap-3"
-      >
-        {onOpenMobileMenu && (
-          <button
-            type="button"
-            onClick={onOpenMobileMenu}
-            aria-label={t.topbar.openMenu}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-black/[0.05] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.07] lg:hidden"
+      {focusMode ? (
+        <div
+          data-tauri-drag-region={isDesktop ? true : undefined}
+          className="flex min-w-0 items-center gap-2.5"
+        >
+          <img
+            src="/logo-mark.png"
+            alt={t.app.name}
+            className="pointer-events-none h-6 w-6 shrink-0 rounded-md object-contain"
+          />
+          <span className="pointer-events-none truncate text-[14px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+            {t.app.name}
+          </span>
+        </div>
+      ) : (
+        <div
+          onDoubleClick={(e) => e.stopPropagation()}
+          className="flex min-w-0 items-center gap-3"
+        >
+          {onOpenMobileMenu && (
+            <button
+              type="button"
+              onClick={onOpenMobileMenu}
+              aria-label={t.topbar.openMenu}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-black/[0.05] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.07] lg:hidden"
+            >
+              <Menu className="h-4 w-4" strokeWidth={1.6} />
+            </button>
+          )}
+
+          {/* MOS Version Switcher — clean recessed segmented control (no glowing underline) */}
+          <div
+            role="group"
+            aria-label={t.topbar.versionLabel}
+            className="inline-flex shrink-0 items-center gap-0.5 rounded-[10px] border border-[var(--border-hairline)] bg-black/[0.035] p-[3px] dark:bg-white/[0.04]"
           >
-            <Menu className="h-4 w-4" strokeWidth={1.6} />
-          </button>
-        )}
+            {VERSIONS.map((v) => {
+              const active = version === v;
+              return (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => onChangeVersion(v)}
+                  aria-pressed={active}
+                  className={`h-7 whitespace-nowrap rounded-[7px] px-2.5 text-[12.5px] font-medium tabular-nums transition-colors duration-150 sm:px-3 ${
+                    active
+                      ? 'surface-raised-active text-[var(--text-primary)]'
+                      : 'border border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <span className="hidden sm:inline">MOS </span>
+                  {v}
+                </button>
+              );
+            })}
+          </div>
 
-        {/* MOS Version Switcher — clean recessed segmented control (no glowing underline) */}
-        <div
-          role="group"
-          aria-label={t.topbar.versionLabel}
-          className="inline-flex shrink-0 items-center gap-0.5 rounded-[10px] border border-[var(--border-hairline)] bg-black/[0.035] p-[3px] dark:bg-white/[0.04]"
-        >
-          {VERSIONS.map((v) => {
-            const active = version === v;
-            return (
-              <button
-                key={v}
-                type="button"
-                onClick={() => onChangeVersion(v)}
-                aria-pressed={active}
-                className={`h-7 whitespace-nowrap rounded-[7px] px-2.5 text-[12.5px] font-medium tabular-nums transition-colors duration-150 sm:px-3 ${
-                  active
-                    ? 'surface-raised-active text-[var(--text-primary)]'
-                    : 'border border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <span className="hidden sm:inline">MOS </span>
-                {v}
-              </button>
-            );
-          })}
+          {/* Subject Filter — real Office app marks in quiet desktop toolbar toggles */}
+          <div
+            className="hidden items-center gap-1 md:flex"
+            role="group"
+            aria-label={t.topbar.subjectAll}
+          >
+            <span aria-hidden="true" className="mr-1.5 h-3.5 w-px bg-[var(--border-hairline)]" />
+            {subjects.map((s) => {
+              const active = subjectFilter === s.id;
+              const dimmed = subjectFilter !== 'all' && !active;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => onChangeSubject(active ? 'all' : s.id)}
+                  aria-pressed={active}
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] font-medium transition-[background-color,color,opacity,border-color] duration-150 ${
+                    active
+                      ? 'surface-raised-active text-[var(--text-primary)]'
+                      : 'border border-transparent text-[var(--text-secondary)] hover:bg-black/[0.045] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.06]'
+                  } ${dimmed ? 'opacity-55 hover:opacity-100' : ''}`}
+                >
+                  <OfficeAppLogo subject={s.id} className="h-[15px] w-[15px]" />
+                  <span>{s.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-
-        {/* Subject Filter — real Office app marks in quiet desktop toolbar toggles */}
-        <div
-          className="hidden items-center gap-1 md:flex"
-          role="group"
-          aria-label={t.topbar.subjectAll}
-        >
-          <span aria-hidden="true" className="mr-1.5 h-3.5 w-px bg-[var(--border-hairline)]" />
-          {subjects.map((s) => {
-            const active = subjectFilter === s.id;
-            const dimmed = subjectFilter !== 'all' && !active;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => onChangeSubject(active ? 'all' : s.id)}
-                aria-pressed={active}
-                className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] font-medium transition-[background-color,color,opacity,border-color] duration-150 ${
-                  active
-                    ? 'surface-raised-active text-[var(--text-primary)]'
-                    : 'border border-transparent text-[var(--text-secondary)] hover:bg-black/[0.045] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.06]'
-                } ${dimmed ? 'opacity-55 hover:opacity-100' : ''}`}
-              >
-                <OfficeAppLogo subject={s.id} className="h-[15px] w-[15px]" />
-                <span>{s.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      )}
 
       {/* Empty center drag handle */}
       <div

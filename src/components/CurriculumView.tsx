@@ -358,12 +358,6 @@ export function CurriculumView({
               )}
             </button>
           </div>
-
-          {subTab === 'diff' && (
-            <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
-              MOS {version}
-            </span>
-          )}
         </div>
 
         {subTab === 'syllabus' ? (
@@ -456,9 +450,6 @@ export function CurriculumView({
                             {t.curriculum.versionNote} (MOS {version}):{' '}
                           </span>
                           <span className="text-[var(--text-secondary)]">{upgrade}</span>
-                          <span className="ml-2 font-mono text-[11px] text-[var(--text-muted)]">
-                            ({lang === 'vi' ? mod.weekLabel : mod.weekLabelEn})
-                          </span>
                         </div>
 
                         <div className="grid gap-6 lg:grid-cols-12">

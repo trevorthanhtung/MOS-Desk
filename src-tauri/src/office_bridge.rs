@@ -66,14 +66,94 @@ pub fn detect_windows_list_separator() -> String {
     ",".to_string()
 }
 
+/// Detects whether Windows uses Metric measurement units (`true` = cm/mm, `false` = US/inches).
+pub fn detect_windows_uses_metric() -> bool {
+    #[cfg(target_os = "windows")]
+    {
+        use windows_sys::Win32::Globalization::{GetLocaleInfoW, LOCALE_USER_DEFAULT};
+        const LOCALE_IMEASURE_TYPE: u32 = 0x0000_000D;
+        let mut buf = [0u16; 8];
+        let len = unsafe {
+            GetLocaleInfoW(
+                LOCALE_USER_DEFAULT,
+                LOCALE_IMEASURE_TYPE,
+                buf.as_mut_ptr(),
+                buf.len() as i32,
+            )
+        };
+        if len > 1 {
+            let s = String::from_utf16_lossy(&buf[..(len as usize - 1)]);
+            return s.trim() == "0";
+        }
+    }
+    false
+}
+
+/// Detects Microsoft Office UI display language ("vi", "en", or "") from HKCU registry.
+pub fn detect_office_ui_language() -> String {
+    #[cfg(target_os = "windows")]
+    {
+        for key in [
+            r"HKCU\Software\Microsoft\Office\16.0\Common\LanguageResources",
+            r"HKCU\Software\Microsoft\Office\15.0\Common\LanguageResources",
+        ] {
+            let mut cmd = Command::new("reg");
+            cmd.args(["query", key, "/v", "UILanguage"])
+                .creation_flags(CREATE_NO_WINDOW);
+            if let Ok(out) = cmd.output() {
+                if out.status.success() {
+                    let stdout = String::from_utf8_lossy(&out.stdout).to_lowercase();
+                    if stdout.contains("0x42a") || stdout.contains("1066") {
+                        return "vi".to_string();
+                    }
+                    if stdout.contains("0x409") || stdout.contains("1033") {
+                        return "en".to_string();
+                    }
+                }
+            }
+        }
+    }
+    String::new()
+}
+
+/// Resizes and centers the desktop window cleanly inside the current monitor work area
+/// so 14" 150%-DPI (1280x720) and 1366x768 laptops never overflow below the taskbar.
+pub fn fit_window_to_work_area(window: &WebviewWindow, preferred_w: f64, preferred_h: f64) -> (i32, i32) {
+    let min_w = 960.0_f64;
+    let min_h = 620.0_f64;
+    let _ = window.set_min_size(Some(LogicalSize::new(min_w, min_h)));
+
+    #[cfg(target_os = "windows")]
+    let (target_w, target_h) = {
+        let rect = win32_split::get_work_area();
+        let scale = window.scale_factor().unwrap_or(1.0).max(0.5);
+        let work_w = ((rect.right - rect.left).max(800) as f64) / scale;
+        let work_h = ((rect.bottom - rect.top).max(600) as f64) / scale;
+        let max_w = (work_w - 32.0).max(min_w);
+        let max_h = (work_h - 32.0).max(min_h);
+        (preferred_w.min(max_w).max(min_w), preferred_h.min(max_h).max(min_h))
+    };
+
+    #[cfg(not(target_os = "windows"))]
+    let (target_w, target_h) = (preferred_w.max(min_w), preferred_h.max(min_h));
+
+    let _ = window.set_size(LogicalSize::new(target_w, target_h));
+    let _ = window.center();
+    (target_w.round() as i32, target_h.round() as i32)
+}
+
 #[cfg(target_os = "windows")]
 mod win32_split {
     use windows_sys::core::BOOL;
     use windows_sys::Win32::Foundation::{HWND, LPARAM, RECT};
+    use windows_sys::Win32::Graphics::Dwm::{
+        DwmGetWindowAttribute, DwmSetWindowAttribute, DWMWCP_DEFAULT, DWMWCP_DONOTROUND,
+        DWMWA_EXTENDED_FRAME_BOUNDS, DWMWA_WINDOW_CORNER_PREFERENCE,
+    };
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        EnumWindows, GetClassNameW, GetWindowTextW, IsWindowVisible, SetForegroundWindow,
-        SetWindowPos, ShowWindow, SystemParametersInfoW, HWND_TOP, HWND_TOPMOST, SPI_GETWORKAREA,
-        SWP_SHOWWINDOW, SW_RESTORE,
+        EnumWindows, GetClassNameW, GetWindowRect, GetWindowTextW, IsWindowVisible,
+        SetForegroundWindow, SetWindowPos, ShowWindow, SystemParametersInfoW, HWND_TOP,
+        HWND_TOPMOST, SPI_GETWORKAREA, SWP_SHOWWINDOW, SW_RESTORE,
     };
 
     pub fn get_work_area() -> RECT {
@@ -137,6 +217,36 @@ mod win32_split {
         }
     }
 
+    unsafe fn dwm_frame_insets(hwnd: HWND) -> (i32, i32, i32, i32) {
+        let mut win_rect = RECT {
+            left: 0,
+            top: 0,
+            right: 0,
+            bottom: 0,
+        };
+        let mut vis_rect = RECT {
+            left: 0,
+            top: 0,
+            right: 0,
+            bottom: 0,
+        };
+        let ok_win = GetWindowRect(hwnd, &mut win_rect) != 0;
+        let hr_vis = DwmGetWindowAttribute(
+            hwnd,
+            DWMWA_EXTENDED_FRAME_BOUNDS as u32,
+            &mut vis_rect as *mut RECT as *mut _,
+            std::mem::size_of::<RECT>() as u32,
+        );
+        if ok_win && hr_vis == 0 {
+            let left = (vis_rect.left - win_rect.left).clamp(0, 24);
+            let top = (vis_rect.top - win_rect.top).clamp(0, 24);
+            let right = (win_rect.right - vis_rect.right).clamp(0, 24);
+            let bottom = (win_rect.bottom - vis_rect.bottom).clamp(0, 24);
+            return (left, top, right, bottom);
+        }
+        (7, 0, 7, 7)
+    }
+
     pub fn snap_office_window(
         subject: &str,
         title_hint: &str,
@@ -157,6 +267,16 @@ mod win32_split {
             if let Some(hwnd) = target {
                 ShowWindow(hwnd, SW_RESTORE);
                 SetWindowPos(hwnd, HWND_TOP, x, y, w, h, SWP_SHOWWINDOW);
+                let (pl, pt, pr, pb) = dwm_frame_insets(hwnd);
+                SetWindowPos(
+                    hwnd,
+                    HWND_TOP,
+                    x - pl,
+                    y - pt,
+                    w + pl + pr,
+                    h + pt + pb + 2,
+                    SWP_SHOWWINDOW,
+                );
                 let _ = SetForegroundWindow(hwnd);
                 return true;
             }
@@ -164,9 +284,37 @@ mod win32_split {
         false
     }
 
+    pub fn set_window_corner_preference(hwnd: HWND, rounded: bool) {
+        let pref: u32 = if rounded {
+            DWMWCP_DEFAULT as u32
+        } else {
+            DWMWCP_DONOTROUND as u32
+        };
+        unsafe {
+            let _ = DwmSetWindowAttribute(
+                hwnd,
+                DWMWA_WINDOW_CORNER_PREFERENCE as u32,
+                &pref as *const u32 as *const _,
+                std::mem::size_of::<u32>() as u32,
+            );
+        }
+    }
+
     pub fn pin_dock_over_taskbar(hwnd: HWND, x: i32, y: i32, w: i32, h: i32) {
         unsafe {
+            set_window_corner_preference(hwnd, false);
+            ShowWindow(hwnd, SW_RESTORE);
             SetWindowPos(hwnd, HWND_TOPMOST, x, y, w, h, SWP_SHOWWINDOW);
+            let (pl, pt, pr, pb) = dwm_frame_insets(hwnd);
+            SetWindowPos(
+                hwnd,
+                HWND_TOPMOST,
+                x - pl,
+                y - pt,
+                w + pl + pr,
+                h + pt + pb,
+                SWP_SHOWWINDOW,
+            );
         }
     }
 
@@ -197,27 +345,30 @@ pub fn apply_split_screen(
     wait_for_office_ms: u64,
 ) -> Result<SplitSnapResult, String> {
     if !docked {
+        #[cfg(target_os = "windows")]
+        if let Ok(raw_hwnd) = window.hwnd() {
+            win32_split::set_window_corner_preference(raw_hwnd.0 as _, true);
+        }
         window
             .set_always_on_top(false)
             .map_err(|e| e.to_string())?;
         let _ = window.set_resizable(true);
         let _ = window.set_maximizable(true);
-        let _ = window.set_min_size(Some(LogicalSize::new(1280.0, 820.0)));
-        window
-            .set_size(LogicalSize::new(1280.0, 820.0))
-            .map_err(|e| e.to_string())?;
-        let _ = window.center();
+        let (fitted_w, fitted_h) = fit_window_to_work_area(window, 1280.0, 820.0);
         return Ok(SplitSnapResult {
             docked: false,
             office_snapped: false,
-            work_width: 1280,
-            work_height: 820,
+            work_width: fitted_w,
+            work_height: fitted_h,
             top_height: 0,
             dock_height: 0,
         });
     }
 
-    let _ = window.unmaximize();
+    if window.is_maximized().unwrap_or(false) {
+        let _ = window.unmaximize();
+        thread::sleep(Duration::from_millis(60));
+    }
     let _ = window.set_resizable(true);
     let _ = window.set_min_size(Some(LogicalSize::new(720.0, 220.0)));
 
@@ -250,7 +401,7 @@ pub fn apply_split_screen(
         let scale = window.scale_factor().unwrap_or(1.0);
 
         // Certiport Compass ratio: bottom 29% across full monitor height (including taskbar)
-        let logical_dock = ((mon_h as f64 / scale) * 0.29).clamp(244.0, 310.0);
+        let logical_dock = ((mon_h as f64 / scale) * 0.29).clamp(216.0, 310.0);
         let dock_h = (logical_dock * scale).round() as i32;
         let top_h = (mon_h - dock_h).max(320);
         let actual_dock_h = (mon_h - top_h).max(dock_h);
@@ -266,6 +417,15 @@ pub fn apply_split_screen(
             .set_always_on_top(true)
             .map_err(|e| e.to_string())?;
         let _ = window.set_resizable(false);
+        if let Ok(raw_hwnd) = window.hwnd() {
+            win32_split::pin_dock_over_taskbar(
+                raw_hwnd.0 as _,
+                mon_left,
+                mon_top + top_h,
+                mon_w,
+                actual_dock_h,
+            );
+        }
 
         // Snap Microsoft Word / Excel / PowerPoint strictly into top 71%
         let mut office_snapped = false;
@@ -375,21 +535,42 @@ try {
     $app = [Runtime.InteropServices.Marshal]::GetActiveObject('Excel.Application')
     if ($app) {
       $prevAlerts = $app.DisplayAlerts
-      $app.DisplayAlerts = $false
+      try { $app.DisplayAlerts = $false } catch {}
       foreach ($wb in @($app.Workbooks)) {
         if ($wb.Name -ieq $fname) {
-          try { $app.CalculateFull() } catch {}
-          $wb.Save()
-          $saved = $true
-          $msg = 'SavedExcel'
-          if ($closeAfter) {
-            $wb.Close($false)
-            $closed = $true
+          $doneSave = $false
+          for ($attempt = 0; $attempt -lt 2; $attempt++) {
+            try {
+              $app.CalculateFull()
+              $wb.Save()
+              $doneSave = $true
+              break
+            } catch {
+              if ($attempt -eq 0) {
+                try {
+                  $ws = New-Object -ComObject WScript.Shell
+                  [void]$ws.AppActivate($wb.Name)
+                  Start-Sleep -Milliseconds 120
+                  $ws.SendKeys('{ENTER}')
+                  Start-Sleep -Milliseconds 220
+                  try { $app.DisplayAlerts = $false } catch {}
+                } catch {}
+              } else {
+                $msg = $_.Exception.Message
+              }
+            }
+          }
+          if ($doneSave) {
+            $saved = $true
+            $msg = 'SavedExcel'
+            if ($closeAfter) {
+              try { $wb.Close($false); $closed = $true } catch {}
+            }
           }
           break
         }
       }
-      $app.DisplayAlerts = $prevAlerts
+      try { $app.DisplayAlerts = $prevAlerts } catch {}
     }
   } elseif ($sub -eq 'powerpoint') {
     $app = [Runtime.InteropServices.Marshal]::GetActiveObject('PowerPoint.Application')
@@ -490,7 +671,7 @@ try {
         $dFull = ''
         try { $dName = ([string]$doc.Name).ToLowerInvariant() } catch {}
         try { $dFull = [string]$doc.FullName } catch {}
-        if (($targets -contains $dName) -or ($dFull -like '*MOS_Workspace*')) {
+        if (($targets -contains $dName) -or ($dFull -like '*MOS Desk\workspace*')) {
           try { $doc.Save(); $saved = $true } catch {}
           try { $doc.Close(0); $closed = $true } catch {}
         }
@@ -512,7 +693,7 @@ try {
         $wFull = ''
         try { $wName = ([string]$wb.Name).ToLowerInvariant() } catch {}
         try { $wFull = [string]$wb.FullName } catch {}
-        if (($targets -contains $wName) -or ($wFull -like '*MOS_Workspace*')) {
+        if (($targets -contains $wName) -or ($wFull -like '*MOS Desk\workspace*')) {
           try { $wb.Save(); $saved = $true } catch {}
           try { $wb.Close($false); $closed = $true } catch {}
         }
@@ -533,7 +714,7 @@ try {
         $pFull = ''
         try { $pName = ([string]$prs.Name).ToLowerInvariant() } catch {}
         try { $pFull = [string]$prs.FullName } catch {}
-        if (($targets -contains $pName) -or ($pFull -like '*MOS_Workspace*')) {
+        if (($targets -contains $pName) -or ($pFull -like '*MOS Desk\workspace*')) {
           try { $prs.Save(); $saved = $true } catch {}
           try { $prs.Close(); $closed = $true } catch {}
         }
