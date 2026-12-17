@@ -1,0 +1,16 @@
+[package]
+name = "mos-sfx-boot"
+version = "1.0.0"
+description = "MOS Desk SFX Bootstrapper"
+authors = ["MOS Desk"]
+edition = "2021"
+
+[dependencies]
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

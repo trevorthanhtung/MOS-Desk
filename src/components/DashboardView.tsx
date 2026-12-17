@@ -3,7 +3,6 @@ import {
   ArrowRight,
   ChevronDown,
   ChevronRight,
-  Play,
   Timer,
 } from './AppIcons';
 import { useTranslation } from '../locales';
@@ -334,23 +333,14 @@ export function DashboardView({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => onNavigate('exam')}
-              className="cta-cobalt inline-flex h-10 items-center gap-2 rounded-full px-5 text-[13px] font-medium transition-colors duration-150 active:scale-[0.98]"
-            >
-              <Play className="h-3.5 w-3.5 fill-current" strokeWidth={1.75} />
-              <span>{t.dashboard.actionExamTitle}</span>
-            </button>
-
             <div ref={mockMenuRef} className="relative">
               <button
                 type="button"
                 onClick={handleQuickMockTrigger}
                 aria-expanded={subjectFilter === 'all' ? mockMenuOpen : undefined}
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 text-[13px] font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--surface-raised)] active:scale-[0.98]"
+                className="cta-cobalt inline-flex h-10 items-center gap-2 rounded-full px-5 text-[13px] font-medium transition-colors duration-150 active:scale-[0.98]"
               >
-                <Timer className="h-3.5 w-3.5 text-[var(--text-secondary)]" strokeWidth={1.6} />
+                <Timer className="h-3.5 w-3.5" strokeWidth={1.75} />
                 <span>
                   {subjectFilter === 'all'
                     ? t.dashboard.quickMockBtn
@@ -358,7 +348,7 @@ export function DashboardView({
                 </span>
                 {subjectFilter === 'all' && (
                   <ChevronDown
-                    className={`h-3.5 w-3.5 text-[var(--text-muted)] transition-transform duration-150 ${
+                    className={`h-3.5 w-3.5 text-white/80 transition-transform duration-150 ${
                       mockMenuOpen ? 'rotate-180' : ''
                     }`}
                     strokeWidth={1.75}
@@ -369,7 +359,7 @@ export function DashboardView({
               {mockMenuOpen && subjectFilter === 'all' && (
                 <div
                   role="menu"
-                  className="surface-card absolute right-0 z-30 mt-2 w-[210px] rounded-xl p-1.5 shadow-[0_14px_36px_rgba(0,0,0,0.22)]"
+                  className="surface-card absolute left-0 z-30 mt-2 w-[210px] rounded-xl p-1.5 shadow-[0_14px_36px_rgba(0,0,0,0.22)]"
                 >
                   <div className="mb-1 border-b border-[var(--border-hairline)] px-2.5 pt-1 pb-2">
                     <span className="text-[11px] font-medium text-[var(--text-muted)]">
@@ -396,6 +386,14 @@ export function DashboardView({
                 </div>
               )}
             </div>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('exam')}
+              className="inline-flex h-10 items-center rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 text-[13px] font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--surface-raised)] active:scale-[0.98]"
+            >
+              {t.dashboard.browseAllExamsBtn}
+            </button>
           </div>
         </div>
       </header>

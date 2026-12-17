@@ -3,7 +3,6 @@ import {
   ArrowUpRight,
   Check,
   Copy,
-  FolderOpen,
   X,
 } from './AppIcons';
 import { useTranslation } from '../locales';
@@ -11,7 +10,6 @@ import {
   checkOfficeHealth,
   isTauriDesktop,
   openExternalUrl,
-  openWorkspaceFolder,
   type EnvironmentInfo,
   type MosSubject,
   type MosVersion,
@@ -653,39 +651,16 @@ export function TrustCenterView({
   return (
     <div className="mx-auto w-full max-w-[1380px] space-y-5 px-4 pt-3 pb-10 sm:px-7">
       {/* Page Header */}
-      <header className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="h-6 w-[3px] shrink-0 rounded-full bg-[#3b82f6]" />
-            <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)] sm:text-[26px]">
-              {t.trust.privacyPageTitle}
-            </h1>
-          </div>
-          <p className="pl-3.5 text-[13px] text-[var(--text-secondary)]">
-            {t.trust.privacyBadge}
-          </p>
+      <header className="space-y-1.5">
+        <div className="flex items-center gap-3">
+          <span aria-hidden="true" className="h-6 w-[3px] shrink-0 rounded-full bg-[#3b82f6]" />
+          <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)] sm:text-[26px]">
+            {t.trust.privacyPageTitle}
+          </h1>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {isDesktop && (
-            <button
-              type="button"
-              onClick={() => openWorkspaceFolder().catch(() => {})}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-            >
-              <FolderOpen className="h-3.5 w-3.5" strokeWidth={1.6} />
-              <span>{t.trust.aboutOpenFolder}</span>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => openExternalUrl(AUTHOR_SITE_URL).catch(() => {})}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
-          >
-            <span>thanhtungg.</span>
-            <ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-muted)]" strokeWidth={1.65} />
-          </button>
-        </div>
+        <p className="pl-3.5 text-[13px] text-[var(--text-secondary)]">
+          {t.trust.privacyBadge}
+        </p>
       </header>
 
       {/* Balanced 2-Column Workspace (items-start eliminates empty card voids) */}

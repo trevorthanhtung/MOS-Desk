@@ -62,11 +62,24 @@ pub struct ExtractedFile {
 }
 
 fn app_data_root() -> PathBuf {
-    let base = dirs::data_local_dir()
+    let base = dirs::data_dir()
+        .or_else(dirs::data_local_dir)
         .or_else(dirs::home_dir)
         .unwrap_or_else(|| PathBuf::from("."));
-    let root = base.join("MOSStudio");
+    let root = base.join("MOS Desk");
     let _ = fs::create_dir_all(&root);
+
+    // Non-destructive one-time migration from legacy %LOCALAPPDATA%\MOSStudio\progress.json
+    let new_progress = root.join("progress.json");
+    if !new_progress.exists() {
+        if let Some(local_base) = dirs::data_local_dir() {
+            let legacy_progress = local_base.join("MOSStudio").join("progress.json");
+            if legacy_progress.exists() {
+                let _ = fs::copy(legacy_progress, &new_progress);
+            }
+        }
+    }
+
     root
 }
 
