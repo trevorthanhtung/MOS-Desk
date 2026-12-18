@@ -292,12 +292,6 @@ export const en: TranslationKeys = {
     customMockSummaryMatches: 'matching projects',
     customMockStart: 'Build & Start',
     practiceFailedBtn: 'Drill Failed Projects',
-    visualSolutionBtn: 'Visual Result',
-    hideVisualSolutionBtn: 'Hide Result',
-    visualSolutionTitle: 'Expected Result Preview',
-    openSolutionFile: 'Open Solution File',
-    expectedCriteriaTitle: 'OpenXML Grading Criteria',
-    noVisualSpec: 'Visual expected-result preview unavailable in browser mode.',
   },
   vault: {
     title: 'Study Materials',

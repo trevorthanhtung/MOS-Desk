@@ -23,7 +23,6 @@ import { getTaskVersionCompat } from '../lib/versionCompat';
 import { OfficeAppLogo } from './SubjectBadge';
 import type { OfficeActivity } from '../App';
 import { ExamDockSkeleton } from './Skeletons';
-import { VisualSolutionCard } from './VisualSolutionCard';
 
 interface ExamDockBarProps {
   version: MosVersion;
@@ -182,7 +181,6 @@ export function ExamDockBar({
   const { lang, setLang, t } = useTranslation();
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<'reset' | 'finish' | 'exit' | null>(null);
-  const [showVisual, setShowVisual] = useState(false);
 
   useEffect(() => {
     if (!pendingAction) return;
@@ -702,18 +700,6 @@ export function ExamDockBar({
                     </div>
                   )}
 
-                  {(examMode === 'training' || project.gradingMode === 'guided') && showVisual && (
-                <VisualSolutionCard
-                  projectId={project.id}
-                  taskId={task.id}
-                  subject={project.subject}
-                  listSeparator={listSeparator}
-                  fallbackVerify={lang === 'vi' ? task.verifyVi : task.verifyEn || task.verifyVi}
-                  fallbackRibbon={task.ribbonPath}
-                  compact
-                />
-              )}
-
               {taskResult && (
                     <div
                       className={`border-l-2 pl-3 text-xs font-medium ${
@@ -778,20 +764,6 @@ export function ExamDockBar({
                   >
                     <span>{showHint ? t.exam.hideHint : t.exam.showHint}</span>
                   </button>
-
-                  {project.gradingMode !== 'guided' && (
-                    <button
-                      type="button"
-                      onClick={() => setShowVisual((v) => !v)}
-                      className={`inline-flex h-7 items-center rounded-md px-3 text-xs font-medium transition-colors ${
-                        showVisual
-                          ? 'border border-transparent bg-emerald-700 text-white hover:bg-emerald-800'
-                          : 'border border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
-                      }`}
-                    >
-                      <span>{showVisual ? t.exam.hideVisualSolutionBtn : t.exam.visualSolutionBtn}</span>
-                    </button>
-                  )}
 
                   {project.subject === 'excel' && task.targetSheet && (
                     <button

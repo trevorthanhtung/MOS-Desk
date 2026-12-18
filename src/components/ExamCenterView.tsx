@@ -38,7 +38,6 @@ import { adaptFormulaHintSeparator, PromptText } from './PromptText';
 import { getTaskVersionCompat } from '../lib/versionCompat';
 import type { DomainStatRecord, MissedTaskRecord, SavedExamDraft, ScoreHistoryEntry } from '../lib/storage';
 import { buildCustomMockProjects, buildMistakeProjects, OFFICIAL_DOMAINS } from '../lib/examAnalytics';
-import { VisualSolutionCard } from './VisualSolutionCard';
 import type { OfficeActivity } from '../App';
 import { ExamWorkspaceSkeleton } from './Skeletons';
 
@@ -311,7 +310,6 @@ export function ExamCenterView({
   const [pendingAction, setPendingAction] = useState<'reset' | 'finish' | 'exit' | null>(null);
   const [examBankTab, setExamBankTab] = useState<'all' | 'gmetrix' | 'sheetdrill' | 'mistakes'>('all');
   const [selectedPackId, setSelectedPackId] = useState<string>('');
-  const [showVisual, setShowVisual] = useState(false);
   const [customModalOpen, setCustomModalOpen] = useState(false);
   const [customSubject, setCustomSubject] = useState<MosSubject>(
     subjectFilter === 'all' ? 'excel' : subjectFilter
@@ -1981,19 +1979,6 @@ export function ExamCenterView({
                       </div>
                     )}
 
-                    {(examMode === 'training' || activeProject.gradingMode === 'guided') &&
-                  activeProject.gradingMode !== 'guided' &&
-                  showVisual && (
-                    <VisualSolutionCard
-                      projectId={activeProject.id}
-                      taskId={task.id}
-                      subject={activeProject.subject}
-                      listSeparator={listSeparator}
-                      fallbackVerify={lang === 'vi' ? task.verifyVi : task.verifyEn || task.verifyVi}
-                      fallbackRibbon={task.ribbonPath}
-                    />
-                  )}
-
                 {taskResult && (
                       <div
                         className={`border-l-2 pl-3 text-xs font-medium ${
@@ -2054,20 +2039,6 @@ export function ExamCenterView({
                     >
                       <span>{showHint ? t.exam.hideHint : t.exam.showHint}</span>
                     </button>
-
-                    {activeProject.gradingMode !== 'guided' && (
-                      <button
-                        type="button"
-                        onClick={() => setShowVisual((v) => !v)}
-                        className={`inline-flex h-7 items-center rounded-md px-3 text-xs font-medium transition-colors ${
-                          showVisual
-                            ? 'border border-transparent bg-emerald-700 text-white hover:bg-emerald-800'
-                            : 'border border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
-                        }`}
-                      >
-                        <span>{showVisual ? t.exam.hideVisualSolutionBtn : t.exam.visualSolutionBtn}</span>
-                      </button>
-                    )}
 
                     {activeProject.subject === 'excel' && task.targetSheet && (
                       <button

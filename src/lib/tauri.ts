@@ -102,33 +102,6 @@ export interface FullExamGradeReport {
   domains: DomainScoreBreakdown[];
 }
 
-export interface ExpectedCheckSpec {
-  checkType: string;
-  desc: string;
-  sheet: string | null;
-  cell: string | null;
-  range: string | null;
-  name: string | null;
-  slide: number | null;
-  rows: number | null;
-  cols: number | null;
-  formulaTokens: string[];
-  expectedTokens: string[];
-  colorFamily: string | null;
-  legendPos: string | null;
-  chartType: string | null;
-  extraBadges: string[];
-}
-
-export interface TaskExpectedSpec {
-  projectId: string;
-  taskId: string;
-  subject: string;
-  domainId: string;
-  checks: ExpectedCheckSpec[];
-  solutionFilePath: string | null;
-}
-
 export interface VaultItem {
   id: string;
   subject: MosSubject;
@@ -376,17 +349,6 @@ export async function openExternalUrl(url: string): Promise<void> {
 export async function extractAndListRar(rarPath: string): Promise<ExtractedFile[]> {
   if (!isTauriDesktop()) return [];
   return invoke<ExtractedFile[]>('extract_and_list_rar', { rarPath });
-}
-
-export async function getTaskExpectedSpec(
-  projectId: string,
-  taskId: string
-): Promise<TaskExpectedSpec | null> {
-  if (!isTauriDesktop()) return null;
-  return invoke<TaskExpectedSpec | null>('get_task_expected_spec', {
-    projectId,
-    taskId,
-  });
 }
 
 export async function loadUserStateNative(): Promise<string | null> {

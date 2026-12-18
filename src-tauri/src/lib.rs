@@ -865,25 +865,6 @@ fn extract_and_list_rar(rar_path: String) -> Result<Vec<ExtractedFile>, String> 
 }
 
 #[tauri::command]
-fn get_task_expected_spec(
-    app: AppHandle,
-    project_id: String,
-    task_id: String,
-) -> Option<rule_grader::TaskExpectedSpec> {
-    let mut spec = rule_grader::get_task_expected_spec_from_rules(&project_id, &task_id)?;
-    for ext in ["xlsx", "docx", "pptx"] {
-        let rel = format!("solutions/{}.{}", project_id, ext);
-        if let Ok(resolved) = resolve_resource_path(&app, &rel) {
-            if resolved.is_file() {
-                spec.solution_file_path = Some(resolved.to_string_lossy().to_string());
-                break;
-            }
-        }
-    }
-    Some(spec)
-}
-
-#[tauri::command]
 fn load_user_state() -> Result<Option<String>, String> {
     let path = app_data_root().join("progress.json");
     if !path.exists() {
@@ -1158,7 +1139,6 @@ pub fn run() {
             open_local_file,
             open_external_url,
             extract_and_list_rar,
-            get_task_expected_spec,
             load_user_state,
             save_user_state,
             export_progress_file,

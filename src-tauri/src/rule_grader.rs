@@ -4,7 +4,7 @@ use crate::grader::{
     ProjectGradeReport, TaskGradeResult,
 };
 use roxmltree::{Document, Node};
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -50,167 +50,6 @@ fn rule_bank() -> &'static RuleBank {
             }
         }
         bank
-    })
-}
-
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ExpectedCheckSpec {
-    pub check_type: String,
-    pub desc: String,
-    pub sheet: Option<String>,
-    pub cell: Option<String>,
-    pub range: Option<String>,
-    pub name: Option<String>,
-    pub slide: Option<u32>,
-    pub rows: Option<u32>,
-    pub cols: Option<u32>,
-    pub formula_tokens: Vec<String>,
-    pub expected_tokens: Vec<String>,
-    pub color_family: Option<String>,
-    pub legend_pos: Option<String>,
-    pub chart_type: Option<String>,
-    pub extra_badges: Vec<String>,
-}
-
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct TaskExpectedSpec {
-    pub project_id: String,
-    pub task_id: String,
-    pub subject: String,
-    pub domain_id: String,
-    pub checks: Vec<ExpectedCheckSpec>,
-    pub solution_file_path: Option<String>,
-}
-
-fn value_string(val: &Value, keys: &[&str]) -> Option<String> {
-    for k in keys {
-        if let Some(s) = val.get(*k).and_then(|v| v.as_str()) {
-            let trimmed = s.trim();
-            if !trimmed.is_empty() {
-                return Some(trimmed.to_string());
-            }
-        }
-    }
-    None
-}
-
-fn value_u32(val: &Value, keys: &[&str]) -> Option<u32> {
-    for k in keys {
-        if let Some(n) = val.get(*k).and_then(|v| v.as_u64()) {
-            return u32::try_from(n).ok();
-        }
-    }
-    None
-}
-
-fn value_string_list(val: &Value, keys: &[&str]) -> Vec<String> {
-    let mut out = Vec::new();
-    for k in keys {
-        if let Some(v) = val.get(*k) {
-            if let Some(s) = v.as_str() {
-                let t = s.trim();
-                if !t.is_empty() && !out.iter().any(|x| x == t) {
-                    out.push(t.to_string());
-                }
-            } else if let Some(arr) = v.as_array() {
-                for item in arr {
-                    if let Some(s) = item.as_str() {
-                        let t = s.trim();
-                        if !t.is_empty() && !out.iter().any(|x| x == t) {
-                            out.push(t.to_string());
-                        }
-                    }
-                }
-            }
-        }
-    }
-    out
-}
-
-pub(crate) fn get_task_expected_spec_from_rules(
-    project_id: &str,
-    task_id: &str,
-) -> Option<TaskExpectedSpec> {
-    let spec = rule_bank().get(project_id)?;
-    let task = spec
-        .tasks
-        .iter()
-        .find(|t| t.task_id == task_id)
-        .or_else(|| {
-            spec.tasks
-                .iter()
-                .find(|t| t.task_id.eq_ignore_ascii_case(task_id))
-        })?;
-
-    let checks = task
-        .checks
-        .iter()
-        .map(|ch| {
-            let mut extra_badges = Vec::new();
-            for (key, label) in [
-                ("val", "Style"),
-                ("orientation", "Orientation"),
-                ("watermark", "Watermark"),
-                ("columns", "Cols"),
-            ] {
-                if let Some(v) = ch.get(key) {
-                    if let Some(s) = v.as_str() {
-                        extra_badges.push(format!("{}: {}", label, s));
-                    } else if let Some(n) = v.as_u64() {
-                        extra_badges.push(format!("{}: {}", label, n));
-                    } else if v.as_bool() == Some(true) {
-                        extra_badges.push(label.to_string());
-                    }
-                }
-            }
-            if let Some(sz) = ch.get("sz").and_then(|v| v.as_u64()) {
-                extra_badges.push(format!("{:.1}pt", sz as f64 / 8.0));
-            }
-            for (key, label) in [
-                ("aligned", "Aligned"),
-                ("no_properties", "Clean Properties"),
-                ("no_comments", "No Comments"),
-            ] {
-                if ch.get(key).and_then(|v| v.as_bool()) == Some(true) {
-                    extra_badges.push(label.to_string());
-                }
-            }
-
-            ExpectedCheckSpec {
-                check_type: value_string(ch, &["type"]).unwrap_or_else(|| "check".to_string()),
-                desc: value_string(ch, &["desc"]).unwrap_or_default(),
-                sheet: value_string(ch, &["sheet", "sheet_name"]),
-                cell: value_string(ch, &["cell", "cell_ref"]),
-                range: value_string(ch, &["range"]),
-                name: value_string(ch, &["name"]),
-                slide: value_u32(ch, &["slide", "slide_index"]),
-                rows: value_u32(ch, &["exact_rows", "min_rows"]),
-                cols: value_u32(ch, &["exact_cols", "min_cols"]),
-                formula_tokens: value_string_list(
-                    ch,
-                    &["formula", "formula_contains", "any_formula", "must_contain", "tokens"],
-                ),
-                expected_tokens: value_string_list(
-                    ch,
-                    &["expected_tokens", "contains", "contains_all", "needle"],
-                ),
-                color_family: value_string(ch, &["color_family"]),
-                legend_pos: value_string(ch, &["legend_pos"]),
-                chart_type: value_string(ch, &["chart_type"]),
-                extra_badges,
-            }
-        })
-        .collect();
-
-    Some(TaskExpectedSpec {
-        project_id: project_id.to_string(),
-        task_id: task.task_id.clone(),
-        subject: spec.subject.clone(),
-        domain_id: task.domain_id.clone(),
-        checks,
-        solution_file_path: None,
     })
 }
 
@@ -375,122 +214,478 @@ fn fmt_opt_f64(val: Option<f64>) -> String {
     }
 }
 
+fn tr_pat(s: &str, pat: &str, vi: &str) -> Option<String> {
+    let parts: Vec<&str> = pat.split("{}").collect();
+    if !s.starts_with(parts[0]) {
+        return None;
+    }
+    let mut pos = parts[0].len();
+    let mut caps: Vec<&str> = Vec::with_capacity(parts.len().saturating_sub(1));
+    for i in 1..parts.len() {
+        let lit = parts[i];
+        if i + 1 == parts.len() {
+            if !s[pos..].ends_with(lit) {
+                return None;
+            }
+            let end = s.len() - lit.len();
+            caps.push(&s[pos..end]);
+            pos = end;
+        } else {
+            let rel = s[pos..].find(lit)?;
+            caps.push(&s[pos..pos + rel]);
+            pos += rel + lit.len();
+        }
+    }
+    let mut out = vi.to_string();
+    for (idx, cap) in caps.iter().enumerate() {
+        let needle = format!("{{{}}}", idx);
+        out = out.replace(&needle, cap);
+    }
+    Some(out)
+}
+
 fn localize_grade_msg_vi(msg: &str) -> String {
-    let mut out = msg.to_string();
-    for (en, vi) in [
-        (" does not contain a formula (found: ", " chưa có công thức (giá trị hiện tại: "),
-        (" does not contain a formula.", " chưa có công thức."),
-        (" evaluated to Excel error ", " bị lỗi công thức Excel "),
-        (" evaluated to ", " cho kết quả "),
-        (" still has formula '", " vẫn còn công thức '"),
-        (" is missing expected function.", " thiếu hàm đúng theo yêu cầu."),
-        (" must include '", " cần chứa '"),
-        ("Worksheet '", "Trang tính '"),
-        ("Cannot parse worksheet '", "Không đọc được trang tính '"),
-        ("Table '", "Bảng '"),
-        ("Total Row is not enabled on '", "Chưa bật dòng tổng (Total Row) trên '"),
-        ("Total Row ", "Dòng tổng (Total Row) "),
-        ("Column ", "Cột "),
-        (" width on '", " độ rộng trên '"),
-        ("Row ", "Hàng "),
-        (" height is ", " chiều cao hiện tại là "),
-        ("chart type is '", "loại biểu đồ là '"),
-        ("chart grouping is '", "kiểu nhóm biểu đồ là '"),
-        ("chart 3-D is ", "chế độ 3-D biểu đồ là "),
-        ("legend position is '", "vị trí chú giải là '"),
-        ("legend is still visible, expected removed", "chú giải vẫn đang hiển thị, cần ẩn bỏ"),
-        ("Chart Data Table is not displayed", "Chưa bật bảng dữ liệu (Data Table) trên biểu đồ"),
-        ("Percentage Data Labels are not enabled", "Chưa bật nhãn phần trăm (Data Labels) trên biểu đồ"),
-        ("Wrap Text not enabled on ", "Chưa bật Wrap Text tại "),
-        ("Freeze Panes on '", "Freeze Panes trên '"),
-        ("Workbook property '", "Thuộc tính sổ tính '"),
-        ("Properties still present: ", "Vẫn còn thuộc tính chưa xóa: "),
-        ("Comments still exist on '", "Vẫn còn ghi chú (Comment) trên '"),
-        ("Show Formulas on '", "Chế độ Show Formulas trên '"),
-        ("Range ", "Vùng "),
-        (" is not merged on '", " chưa được gộp ô (Merge) trên '"),
-        (" text rotation is ", " góc xoay chữ hiện là "),
-        (" missing column '", " thiếu cột '"),
-        (" still exists on '", " vẫn còn tồn tại trên '"),
-        (" not found on '", " không tìm thấy trên '"),
-        (" not found.", " không tìm thấy."),
-        (" style mismatch ", " sai kiểu style "),
-        (" style is '", " đang dùng kiểu '"),
-        (" is empty.", " đang trống."),
-        (", expected [", ", cần nằm trong khoảng ["),
-        (", expected '", ", cần là '"),
-        (", expected ", ", cần là "),
-        (" (expected ", " (cần là "),
-        (" is '", " đang là '"),
-        (" is ", " đang là "),
-        ("Hyperlink text '", "Chữ gắn hyperlink '"),
-        ("' includes extra spaces; select only the target word without spaces.", "' đang bị dư khoảng trắng; hãy bôi đúng từ (không kèm dấu cách)."),
-        ("Hyperlink text is '", "Chữ gắn hyperlink đang là '"),
-        ("Missing hyperlink pointing to '", "Chưa thấy hyperlink trỏ tới '"),
-        ("Bookmark '", "Bookmark '"),
-        ("' includes extra spaces; select only the target text without spaces.", "' đang bị dư khoảng trắng; hãy chọn đúng chữ (không kèm dấu cách)."),
-        ("' was placed on '", "' đang gắn vào '"),
-        (" contains extra leading/trailing spaces (", " đang bị dư khoảng trắng ở đầu/cuối ("),
-        ("All sections must use ", "Toàn bộ các phần (section) phải dùng hướng trang "),
+    let trimmed = msg.trim();
+    if let Some(rest) = trimmed.strip_prefix("Chart mismatch: ") {
+        let localized = rest
+            .split(" | ")
+            .map(|chart_err| {
+                chart_err
+                    .split("; ")
+                    .map(|p| localize_grade_msg_vi(p))
+                    .collect::<Vec<_>>()
+                    .join("; ")
+            })
+            .collect::<Vec<_>>()
+            .join(" | ");
+        return format!("Biểu đồ chưa đúng: {}", localized);
+    }
+    if let Some(caps) = tr_pat(trimmed, "Chart Sheet '{}' exists, but {}", "{0}||{1}") {
+        if let Some((sheet_name, inner)) = caps.split_once("||") {
+            return format!(
+                "Trang biểu đồ '{}' đã có nhưng {}",
+                sheet_name,
+                localize_grade_msg_vi(inner)
+            );
+        }
+    }
+
+    const PATTERNS: &[(&str, &str)] = &[
+        // Word
+        ("Found {} '{}' breaks, need >= {}.", "Hiện có {0} ngắt section kiểu '{1}' trong tài liệu, cần >= {2}."),
+        ("Found {} media file(s) (expected {}).", "Hiện có {0} tệp ảnh/phương tiện (cần {1})."),
+        ("Found {} media file(s), need >= {}.", "Hiện có {0} tệp ảnh/phương tiện, cần >= {1}."),
+        ("Expected {} table(s), found {}.", "Cần {0} bảng, hiện có {1}."),
+        ("Expected >= {} table(s), found {}.", "Cần ít nhất {0} bảng, hiện có {1}."),
+        ("Required Word table/style not found.", "Không tìm thấy bảng hoặc kiểu bảng Word theo yêu cầu."),
+        ("Insert Guitar.png as picture bullet on the page 1 list.", "Chèn ảnh Guitar.png làm dấu đầu dòng (picture bullet) cho danh sách ở trang 1."),
+        ("Picture border/frame style not applied.", "Chưa áp dụng kiểu viền/khung cho hình ảnh."),
+        ("Text '{}' not placed inside text box.", "Chữ '{0}' chưa được đặt vào trong hộp văn bản (Text Box)."),
+        ("Margins must be Top {}\", Bottom {}\", Left {}\", Right {}\" across all sections.", "Lề trang trên tất cả các phần (Section) phải là Trên {0}\", Dưới {1}\", Trái {2}\", Phải {3}\"."),
+        ("All sections must use {} orientation.", "Toàn bộ các phần (section) phải dùng hướng trang {0}."),
+        ("Apply Basic (Elegant) style set via Design -> Document Formatting.", "Áp dụng bộ kiểu Basic (Elegant) trong Design -> Document Formatting."),
+        ("Missing 1.5pt solid Box page border.", "Chưa thấy đường viền trang (Page Border) kiểu Box nét liền 1.5pt."),
+        ("Table not found.", "Không tìm thấy bảng."),
+        ("Target table not found.", "Không tìm thấy bảng mục tiêu."),
+        ("Table is not sorted alphabetically A-Z.", "Bảng chưa được sắp xếp theo thứ tự bảng chữ cái A-Z."),
+        ("Convert target text to a bulleted list.", "Chuyển đoạn chữ yêu cầu thành danh sách dấu đầu dòng (Bulleted list)."),
+        ("Required visual/XML effect not detected.", "Chưa thấy hiệu ứng hoặc thuộc tính XML theo yêu cầu."),
+        ("Apply italic formatting to '{}'.", "Áp dụng định dạng chữ nghiêng (Italic) cho '{0}'."),
+        ("Table of Contents not found.", "Không tìm thấy mục lục (Table of Contents)."),
+        ("Change the last sidebar list bullets to a solid square.", "Đổi dấu đầu dòng của danh sách sidebar cuối cùng sang ô vuông đặc (solid square)."),
+        ("Comment has not been marked Resolved.", "Bình luận (Comment) chưa được đánh dấu Resolved."),
+        ("Required SmartArt shape text not found.", "Không tìm thấy chữ bên trong hình SmartArt theo yêu cầu."),
+        ("Subtle Effect SmartArt style not applied.", "Chưa áp dụng kiểu SmartArt Subtle Effect."),
+        ("Format Step 1..4 paragraphs into 2 columns.", "Chia các đoạn Step 1..4 thành 2 cột."),
+        ("Required endnote text/format not found.", "Không tìm thấy nội dung hoặc định dạng Endnote theo yêu cầu."),
+        ("Set Table Layout -> AutoFit -> AutoFit Contents.", "Đặt bảng theo Table Layout -> AutoFit -> AutoFit Contents."),
+        ("Headers or footers still present in document.", "Vẫn còn đầu trang (Header) hoặc chân trang (Footer) trong tài liệu."),
+        ("No comments found.", "Không tìm thấy bình luận (Comment) nào."),
+        ("Missing expected comment '{}'.", "Thiếu bình luận '{0}' theo yêu cầu."),
+        ("Apply '{}' style to target heading.", "Áp dụng Style '{0}' cho tiêu đề mục tiêu."),
+        ("Enable Home -> Show/Hide (¶) and save.", "Bật nút Show/Hide (¶) trên tab Home và lưu lại."),
+        ("Set property '{}' to '{}'.", "Đặt thuộc tính '{0}' thành '{1}'."),
+        ("Insert '{}' as requested.", "Chèn '{0}' đúng theo yêu cầu."),
+        ("Small Caps verified on {}/{} headings.", "Mới bật Small Caps cho {0}/{1} tiêu đề."),
+        ("Enable Track Changes and Lock Tracking with password.", "Bật Track Changes và khóa theo dõi bằng mật khẩu (Lock Tracking)."),
+        ("Cannot read Word document.", "Không đọc được nội dung tài liệu Word."),
+        ("Hyperlink text '{}' includes extra spaces; select only the target word without spaces.", "Chữ gắn hyperlink '{0}' đang bị dư khoảng trắng; hãy bôi đúng từ (không kèm dấu cách)."),
+        ("Hyperlink text is '{}', expected '{}'.", "Chữ gắn hyperlink đang là '{0}', cần là '{1}'."),
+        ("Missing hyperlink pointing to '{}'.", "Chưa thấy hyperlink trỏ tới '{0}'."),
+        ("Bookmark '{}' includes extra spaces; select only the target text without spaces ('{}').", "Bookmark '{0}' đang bị dư khoảng trắng; hãy chọn đúng chữ '{1}' (không kèm dấu cách)."),
+        ("Bookmark '{}' was placed on '{}', expected '{}'.", "Bookmark '{0}' đang gắn vào '{1}', cần là '{2}'."),
+        ("Required Word bookmark not found.", "Không tìm thấy Bookmark theo yêu cầu."),
+        ("Enable Different First Page in Header & Footer.", "Bật tùy chọn Different First Page trong Header & Footer."),
+        ("Insert Page Number in Header or Footer.", "Chèn số trang vào Header hoặc Footer."),
+        ("Header/Footer missing '{}'.", "Header/Footer đang thiếu '{0}'."),
+        ("Header/Footer content missing.", "Chưa có nội dung trong Header/Footer."),
+        ("Header/Footer still contains '{}'.", "Header/Footer vẫn còn chứa '{0}'."),
+        ("Word table does not match expected properties.", "Thuộc tính bảng Word chưa đúng theo yêu cầu."),
+        ("Expected >= {} list item(s), found {}.", "Cần ít nhất {0} dòng danh sách, hiện có {1}."),
+        ("List numbering should start at {}.", "Số thứ tự danh sách phải bắt đầu từ {0}."),
+        ("Expected list level {} (indented list item).", "Cần tăng/đổi thụt cấp danh sách về mức {0}."),
+        ("Expected custom bullet '{}'.", "Cần dùng ký tự đầu dòng tùy chỉnh '{0}'."),
+        ("Set page orientation to {}.", "Đặt hướng trang thành {0}."),
         ("Columns were applied to the whole document; select only the required text.", "Bạn đang chia cột cho toàn bộ tài liệu; chỉ chọn đúng đoạn đề yêu cầu (Apply to: Selected text)."),
-        ("Transition '", "Hiệu ứng chuyển trang '"),
-        ("' was applied to other slides too (Apply To All error); apply only to slide ", "' bị gắn nhầm sang các slide khác (lỗi Apply To All); chỉ gắn cho slide "),
-        ("Center picture is not vertically aligned to slide middle (Align Middle).", "Ảnh ở giữa chưa được căn giữa theo chiều dọc của slide (Align Middle)."),
-        ("Center picture is not in front of the other pictures (Bring to Front).", "Ảnh ở giữa chưa được đưa lên lớp trên cùng (Bring to Front)."),
-        ("Equal sign shapes must be grouped together.", "Các hình dấu bằng phải được nhóm lại (Group)."),
-        ("Equal sign shapes are not center-aligned to each other.", "Các hình dấu bằng chưa được căn giữa thẳng hàng với nhau (Align Center)."),
-        ("Equal sign shapes were aligned to slide center instead of the top shape (use Align Selected Objects).", "Bạn đã bấm nhầm Align to Slide đẩy hình ra giữa slide; hãy dùng Align Selected Objects theo hình trên cùng."),
-        ("Shadow effect must be applied to the target shape (", "Hiệu ứng bóng đổ phải gắn đúng vào hình mục tiêu ("),
-        ("Wrong shadow direction on target shape; select Inside: Bottom Right.", "Sai hướng bóng đổ trên hình mục tiêu; hãy chọn đúng Inside: Bottom Right."),
-        ("Object position/wrapping mismatch; expected ", "Vị trí hoặc kiểu bọc chữ của đối tượng chưa đúng; cần "),
+        ("Format text into {} column(s).", "Chia phần văn bản yêu cầu thành {0} cột."),
+        ("Expected >= {} section(s), found {}.", "Cần ít nhất {0} section, hiện có {1}."),
+        ("Expected {} section(s), found {}.", "Cần {0} section, hiện có {1}."),
+        ("Set line spacing to {} twips.", "Đặt giãn dòng (Line spacing) thành {0} twips."),
+        ("Set spacing after to {} twips.", "Đặt khoảng cách sau đoạn (Spacing After) thành {0} twips."),
+        ("Set spacing before to {} twips.", "Đặt khoảng cách trước đoạn (Spacing Before) thành {0} twips."),
+        ("Expected >= {} {}(s).", "Cần ít nhất {0} {1}."),
+        ("{} text missing '{}'.", "Nội dung {0} đang thiếu '{1}'."),
+        ("Expected >= {} citation source(s), found {}.", "Cần ít nhất {0} nguồn trích dẫn (Citation), hiện có {1}."),
+        ("Insert Bibliography field.", "Chèn mục lục tài liệu tham khảo (Bibliography)."),
+        ("Citation/Bibliography missing '{}'.", "Trích dẫn/Tài liệu tham khảo đang thiếu '{0}'."),
+        ("Expected >= {} image/shape(s), found {}.", "Cần ít nhất {0} ảnh/hình khối, hiện có {1}."),
+        ("Add Alt Text containing '{}'.", "Thêm Alt Text có chứa '{0}'."),
+        ("Set text wrapping to '{}'.", "Đặt kiểu bọc chữ (Text Wrapping) thành '{0}'."),
+        ("Apply artistic effect '{}'.", "Áp dụng hiệu ứng nghệ thuật (Artistic Effect) '{0}'."),
+        ("Apply picture color/recolor '{}'.", "Áp dụng màu ảnh (Picture Color) '{0}'."),
+        ("Crop the picture as specified.", "Cắt (Crop) hình ảnh đúng theo yêu cầu."),
+        ("Insert/apply shape '{}'.", "Chèn hoặc áp dụng hình khối '{0}'."),
+        ("Insert/format shape '{}'.", "Chèn hoặc định dạng hình khối '{0}'."),
+        ("Insert watermark in document.", "Chèn chữ mờ nền (Watermark) vào tài liệu."),
+        ("Watermark must display '{}'.", "Watermark phải hiển thị nội dung '{0}'."),
+        ("Apply theme/color '{}'.", "Áp dụng Theme/màu '{0}'."),
+        ("Apply font '{}'.", "Áp dụng phông chữ '{0}'."),
+        ("Set Page Color.", "Đặt màu nền trang (Page Color)."),
+        ("Insert Drop Cap.", "Chèn chữ cái lớn đầu đoạn (Drop Cap)."),
+        ("Remove comments using Document Inspector.", "Xóa bình luận (Comments) bằng Document Inspector."),
+        ("Remove Document Properties via Document Inspector.", "Xóa thuộc tính tài liệu (Document Properties) bằng Document Inspector."),
+        ("Remove Headers/Footers via Document Inspector.", "Xóa Header/Footer bằng Document Inspector."),
+        ("Remove hidden text via Document Inspector.", "Xóa văn bản ẩn (Hidden Text) bằng Document Inspector."),
         ("Only part of the text was formatted; apply formatting to the entire target text.", "Mới định dạng một phần chữ; hãy bôi đủ toàn bộ cụm chữ theo yêu cầu."),
-        ("Chart bounds ", "Khung biểu đồ "),
-        ("Outline must be applied to both rows and columns on '", "Cần tạo nhóm (Outline) cho cả hàng và cột trên '"),
-        ("Table color filter missing or wrong color on '", "Bộ lọc màu (Filter by Color) bị thiếu hoặc chọn sai màu trên '"),
-        ("Worksheet header on '", "Tiêu đề đầu trang (Header) trên '"),
+        ("Required formatting missing on '{}'.", "Thiếu định dạng yêu cầu trên '{0}'."),
+        ("Object position/wrapping mismatch; expected H={}, V={}, wrap={} ({}/{}).", "Vị trí hoặc kiểu bọc chữ chưa đúng (cần Ngang={0}, Dọc={1}, Bọc chữ={2}; đạt {3}/{4})."),
+        ("Picture effect mismatch; required {} ({}/{}).", "Hiệu ứng hình ảnh chưa đúng; cần {0} (đạt {1}/{2})."),
         ("3D model must be placed inside the shaded text box.", "Mô hình 3D phải được đặt vào bên trong hộp văn bản có nền tô màu."),
-        ("List numbering was not restarted at 1 after '", "Danh sách chưa được đặt lại bắt đầu từ 1 sau mục '"),
-        ("Column break must be placed at '", "Ngắt cột (Column Break) phải đặt đúng tại '"),
-        ("Citation '", "Trích dẫn '"),
-        (" must be inserted in paragraph '", " phải được chèn đúng tại đoạn '"),
-        ("Bibliography must be inserted below the '", "Mục lục tài liệu tham khảo (Bibliography) phải chèn phía dưới tiêu đề '"),
-        ("Table column '", "Cột bảng '"),
-        ("Table cell margins must set both Left and Right to ", "Lề ô bảng phải đặt cả Trái và Phải thành "),
-        ("Top row of table must be split into two cells: ", "Hàng đầu của bảng phải được tách thành 2 ô: "),
-        ("Split table starting with '", "Bảng tách bắt đầu bằng '"),
+        ("List numbering was not restarted at 1 after '{}'.", "Danh sách chưa được đặt lại bắt đầu từ 1 sau mục '{0}'."),
+        ("Column break must be placed at '{}'.", "Ngắt cột (Column Break) phải đặt đúng tại '{0}'."),
+        ("Citation '{}' must be inserted in paragraph '{}'.", "Trích dẫn '{0}' phải được chèn đúng tại đoạn '{1}'."),
+        ("Bibliography must be inserted below the '{}' heading.", "Mục lục tài liệu tham khảo (Bibliography) phải chèn phía dưới tiêu đề '{0}'."),
+        ("Table column '{}' width mismatch (expected {} twips).", "Độ rộng cột bảng '{0}' chưa đúng (cần {1} twips)."),
+        ("Table cell margins must set both Left and Right to {} twips.", "Lề ô bảng phải đặt cả Trái và Phải thành {0} twips."),
+        ("Top row of table must be split into two cells: {}.", "Hàng đầu của bảng phải được tách thành 2 ô: {0}."),
+        ("Split table starting with '{}' must be moved to the right.", "Bảng tách bắt đầu bằng '{0}' phải được di chuyển sang bên phải."),
         ("Margins must be Wide only below the Section Break (section 1 was modified).", "Lề rộng (Wide) chỉ áp dụng phía dưới Section Break (phần đầu đã bị đổi nhầm)."),
         ("Endnote number format must be decimal (1, 2, 3...) inside endnote properties.", "Định dạng số Endnote phải là 1, 2, 3... trong Endnote Properties."),
         ("Do not insert an actual endnote; only change the endnote number format.", "Không chèn Endnote mới; chỉ đổi định dạng số Endnote."),
-        ("Table alternative text title must be '", "Tiêu đề Alt Text của bảng phải là '"),
-        ("SmartArt must be moved between '", "SmartArt phải được di chuyển vào giữa '"),
-        ("Bevel Relaxed Inset must be applied to all ", "Hiệu ứng Bevel Relaxed Inset phải gắn đủ cho cả "),
+        ("Table alternative text title must be '{}'.", "Tiêu đề Alt Text của bảng phải là '{0}'."),
+        ("SmartArt must be moved between '{}' and '{}'.", "SmartArt phải được di chuyển vào giữa '{0}' và '{1}'."),
+        ("Bevel Relaxed Inset must be applied to all {} SmartArt shapes (found {}).", "Hiệu ứng Bevel Relaxed Inset phải gắn đủ cho cả {0} hình SmartArt (hiện mới có {1})."),
         ("Table must be set to AutoFit Contents.", "Bảng phải được đặt chế độ AutoFit Contents."),
+        ("Decrease the list level of the specified lines.", "Giảm cấp danh sách (Decrease List Level) cho các dòng được yêu cầu."),
         ("Footer must use a styled footer layout (Ion Dark) with page numbering.", "Chân trang phải dùng mẫu có định dạng (Ion Dark) và số trang."),
         ("Sidebar list bullets must be changed to a solid square.", "Dấu đầu dòng của danh sách sidebar phải đổi sang ô vuông đặc (solid square)."),
         ("Two-column section must have line between and width ~3.1 in.", "Phần chia 2 cột phải có đường kẻ giữa và độ rộng khoảng 3.1 inch."),
-        ("Picture effect mismatch; required ", "Hiệu ứng hình ảnh chưa đúng; cần "),
-        ("Picture size/crop/style mismatch on slide ", "Kích thước/cắt hình/kiểu ảnh chưa đúng trên slide "),
-        ("WordArt style with shadow must be applied to '", "Kiểu chữ WordArt có bóng đổ phải áp dụng đúng cho '"),
-        ("Target shape must match style/dimensions: ", "Hình mục tiêu chưa đúng kiểu hoặc kích thước: "),
+        ("Text '{}' is still present.", "Chữ '{0}' vẫn còn tồn tại."),
+        ("Text '{}' not found.", "Không tìm thấy chữ '{0}'."),
+
+        // PowerPoint
+        ("Target slide not found.", "Không tìm thấy slide mục tiêu."),
+        ("Cannot parse target slide.", "Không đọc được cấu trúc XML của slide mục tiêu."),
+        ("Slide {} not found.", "Không tìm thấy Slide {0}."),
+        ("Set Slide Master Theme Colors to '{}'.", "Đặt Theme Colors trong Slide Master thành '{0}'."),
+        ("Apply picture bullets on Slide {}.", "Áp dụng dấu đầu dòng bằng hình ảnh (Picture Bullets) trên Slide {0}."),
+        ("Insert required slide at target position.", "Chèn slide theo yêu cầu vào đúng vị trí."),
+        ("Insert video file onto the target slide.", "Chèn tệp video vào slide mục tiêu."),
+        ("Use Slide Show -> Rehearse Timings and save timings.", "Chạy Slide Show -> Rehearse Timings và lưu thời gian trình chiếu."),
+        ("Set Video Start: Automatically and Rewind after Playing.", "Đặt Video bắt đầu Automatically và bật Rewind after Playing."),
+        ("Apply Chart Style 9 to target chart.", "Áp dụng Chart Style 9 cho biểu đồ mục tiêu."),
+        ("Apply Medium Style 4 - Accent 6 to Slide 5 table.", "Áp dụng Table Style Medium Style 4 - Accent 6 cho bảng trên Slide 5."),
+        ("Change SmartArt colors to Colored Fill - Accent 6.", "Đổi màu SmartArt sang Colored Fill - Accent 6."),
+        ("Duplicate '{}' slide.", "Nhân bản slide '{0}'."),
+        ("Unhide the hidden slide.", "Bỏ ẩn slide đang bị ẩn (Hide Slide)."),
+        ("Enable Date in Handout Master.", "Bật hiển thị Ngày (Date) trong Handout Master."),
+        ("Move '{}' to Slide {}.", "Di chuyển '{0}' sang vị trí Slide {1}."),
+        ("Configure File -> Print -> 3 Slides Handouts.", "Cấu hình File -> Print -> 3 Slides Handouts."),
+        ("Insert formatted Oval shape on Slide 1.", "Chèn và định dạng hình Oval trên Slide 1."),
+        ("Set 3D model view to Above Front Left.", "Đặt góc nhìn mô hình 3D sang Above Front Left."),
+        ("Insert {}x{} table on Slide {}.", "Chèn bảng {0}x{1} trên Slide {2}."),
+        ("Create Custom Show '{}'.", "Tạo Custom Slide Show '{0}'."),
+        ("Uncheck Play Narrations, Use Timings, Show Media Controls.", "Bỏ chọn Play Narrations, Use Timings và Show Media Controls."),
+        ("Apply Equalize Character Height on Slide 2 percentages.", "Áp dụng Equalize Character Height cho các số phần trăm trên Slide 2."),
+        ("Missing expected effect on Slide {}.", "Thiếu hiệu ứng yêu cầu trên Slide {0}."),
+        ("Convert list to Basic Process SmartArt.", "Chuyển danh sách thành SmartArt kiểu Basic Process."),
+        ("Enable View -> Guides.", "Bật đường căn lề View -> Guides."),
+        ("Change Slide 3 chart to Clustered Bar.", "Đổi biểu đồ trên Slide 3 sang Clustered Bar."),
+        ("Reorder SmartArt shapes as requested.", "Sắp xếp lại thứ tự các hình SmartArt đúng yêu cầu."),
+        ("Set transition duration to {}s for all slides ({}/{}).", "Đặt thời lượng chuyển trang thành {0} giây cho tất cả slide (hiện đạt {1}/{2})."),
+        ("Enable File -> Options -> Save -> Embed fonts in the file.", "Bật File -> Options -> Save -> Embed fonts in the file."),
+        ("Apply '{}' transition to all slides ({}/{}).", "Áp dụng chuyển trang '{0}' cho tất cả slide (hiện đạt {1}/{2})."),
+        ("Set Slide {} animation direction From Bottom-Right.", "Đặt hướng hiệu ứng trên Slide {0} thành From Bottom-Right."),
+        ("Add comment '{}'.", "Thêm bình luận '{0}'."),
+        ("Configure Slide 5 animation sequence as requested.", "Cấu hình đúng thứ tự hiệu ứng trên Slide 5."),
+        ("Slide text missing '{}'.", "Nội dung slide đang thiếu '{0}'."),
+        ("Slide text does not match expected content.", "Nội dung chữ trên slide chưa khớp yêu cầu."),
+        ("Slide still contains '{}'.", "Trên slide vẫn còn chứa '{0}'."),
+        ("Place '{}' before '{}'.", "Đặt '{0}' đứng trước '{1}'."),
+        ("Cannot read presentation.xml.", "Không đọc được tệp presentation.xml."),
+        ("Section named '{}' not found.", "Không tìm thấy Section có tên '{0}'."),
+        ("Apply slide layout '{}'.", "Áp dụng bố cục slide '{0}'."),
+        ("Slide Master/Layout missing '{}'.", "Slide Master/Layout đang thiếu '{0}'."),
+        ("Change slide background as requested.", "Đổi nền slide đúng theo yêu cầu."),
+        ("Add footer text '{}'.", "Thêm nội dung Footer '{0}'."),
+        ("Display slide number on slides.", "Hiển thị số trang (Slide Number) trên các slide."),
+        ("Expected >= {} notes slide(s).", "Cần ít nhất {0} ghi chú diễn giả (Notes)."),
+        ("Speaker notes missing '{}'.", "Ghi chú diễn giả (Speaker Notes) đang thiếu '{0}'."),
+        ("Speaker notes still contain '{}'.", "Ghi chú diễn giả vẫn còn chứa '{0}'."),
+        ("Expected >= {} picture(s), found {}.", "Cần ít nhất {0} hình ảnh, hiện có {1}."),
+        ("Expected >= {} shape(s), found {}.", "Cần ít nhất {0} hình khối, hiện có {1}."),
+        ("Add Alt Text '{}'.", "Thêm Alt Text '{0}'."),
+        ("Add hyperlink '{}'.", "Thêm hyperlink '{0}'."),
+        ("Group the objects on the slide.", "Nhóm (Group) các đối tượng trên slide."),
+        ("Align the shapes on the slide.", "Căn lề (Align) các hình trên slide."),
+        ("Rotate the object as specified.", "Xoay đối tượng đúng góc yêu cầu."),
+        ("Apply picture crop/style/effect.", "Áp dụng cắt ảnh/kiểu ảnh/hiệu ứng ảnh."),
+        ("Insert audio clip.", "Chèn tệp âm thanh (Audio)."),
+        ("Configure Play Across Slides for audio.", "Bật tùy chọn Play Across Slides cho âm thanh."),
+        ("Insert 3D Model.", "Chèn mô hình 3D."),
+        ("Apply the required slide transition settings.", "Áp dụng đúng thiết lập chuyển trang (Transition)."),
+        ("Transition '{}' was applied to other slides too (Apply To All error); apply only to slide {}.", "Hiệu ứng chuyển trang '{0}' bị gắn nhầm sang các slide khác (lỗi Apply To All); chỉ gắn cho slide {1}."),
+        ("Expected >= {} animation(s), found {}.", "Cần ít nhất {0} hiệu ứng (Animation), hiện có {1}."),
+        ("Expected animation class={}, preset={}, direction={} on the same effect.", "Cần hiệu ứng có class={0}, preset={1}, direction={2} trên cùng một animation."),
+        ("Set animation trigger '{}'.", "Đặt cách kích hoạt hiệu ứng '{0}'."),
+        ("Set animation duration to {}.", "Đặt thời lượng hiệu ứng thành {0}."),
+        ("Wrong shadow direction on target shape; select Inside: Bottom Right.", "Sai hướng bóng đổ trên hình mục tiêu; hãy chọn đúng Inside: Bottom Right."),
+        ("Shadow effect must be applied to the target shape ({}).", "Hiệu ứng bóng đổ phải gắn đúng vào hình mục tiêu ({0})."),
+        ("Equal sign shapes must be grouped together.", "Các hình dấu bằng phải được nhóm lại (Group)."),
+        ("Equal sign shapes are not center-aligned to each other.", "Các hình dấu bằng chưa được căn giữa thẳng hàng với nhau (Align Center)."),
+        ("Equal sign shapes were aligned to slide center instead of the top shape (use Align Selected Objects).", "Bạn đã bấm nhầm Align to Slide đẩy hình ra giữa slide; hãy dùng Align Selected Objects theo hình trên cùng."),
+        ("Expected at least 3 pictures on the target slide.", "Cần có ít nhất 3 hình ảnh trên slide mục tiêu."),
+        ("Center picture is not vertically aligned to slide middle (Align Middle).", "Ảnh ở giữa chưa được căn giữa theo chiều dọc của slide (Align Middle)."),
+        ("Center picture is not in front of the other pictures (Bring to Front).", "Ảnh ở giữa chưa được đưa lên lớp trên cùng (Bring to Front)."),
+        ("Insert required chart.", "Chèn biểu đồ theo yêu cầu."),
+        ("Set chart type to '{}'.", "Đặt loại biểu đồ thành '{0}'."),
+        ("Set chart title '{}'.", "Đặt tiêu đề biểu đồ thành '{0}'."),
+        ("Show Data Labels on chart.", "Hiển thị nhãn dữ liệu (Data Labels) trên biểu đồ."),
+        ("Show Legend on chart.", "Hiển thị chú giải (Legend) trên biểu đồ."),
+        ("Place chart legend at '{}'.", "Đặt vị trí chú giải biểu đồ ở '{0}'."),
+        ("Insert required table on slide.", "Chèn bảng theo yêu cầu lên slide."),
+        ("Table dimensions do not match specification.", "Số hàng/cột của bảng chưa đúng yêu cầu."),
+        ("Table missing text '{}'.", "Bảng đang thiếu nội dung '{0}'."),
+        ("Apply table style '{}'.", "Áp dụng kiểu bảng '{0}'."),
+        ("Insert SmartArt diagram (found {}).", "Cần chèn biểu đồ SmartArt (hiện có {0})."),
+        ("SmartArt missing '{}'.", "SmartArt đang thiếu '{0}'."),
+        ("Change SmartArt layout to '{}'.", "Đổi bố cục SmartArt sang '{0}'."),
+        ("Slide size tag not found.", "Không tìm thấy thông số kích thước slide."),
+        ("Set Slide Size to Widescreen (16:9).", "Đặt kích thước slide thành Widescreen (16:9)."),
+        ("Unexpected slide size {}x{}.", "Kích thước slide chưa đúng ({0}x{1})."),
+        ("Hide at least {} slide(s).", "Cần ẩn ít nhất {0} slide."),
+        ("Update Hide Slide state as requested.", "Cập nhật trạng thái ẩn/hiện slide (Hide Slide) đúng yêu cầu."),
+        ("Picture size/crop/style mismatch on slide {}.", "Kích thước/cắt hình/kiểu ảnh chưa đúng trên slide {0}."),
+        ("WordArt style with shadow must be applied to '{}'.", "Kiểu chữ WordArt có bóng đổ phải áp dụng đúng cho '{0}'."),
+        ("Target shape must match style/dimensions: {}.", "Hình mục tiêu chưa đúng kiểu hoặc kích thước: {0}."),
         ("Motion path on slide must be changed to Square.", "Đường chuyển động (Motion Path) trên slide phải đổi thành hình vuông (Square)."),
         ("All list animations on slide must enter From Bottom-Right.", "Toàn bộ hiệu ứng danh sách trên slide phải vào từ góc Dưới-Phải (From Bottom-Right)."),
-        ("Slide animation order mismatch; expected ", "Thứ tự hiệu ứng trên slide chưa đúng; cần theo thứ tự "),
-        ("Group on slide must contain both the picture and '", "Nhóm đối tượng trên slide phải gồm cả hình ảnh và hộp chữ '"),
+        ("Slide animation order mismatch; expected {}, got {}.", "Thứ tự hiệu ứng trên slide chưa đúng (cần {0}, hiện là {1})."),
+        ("Group on slide must contain both the picture and '{}'.", "Nhóm đối tượng trên slide phải gồm cả hình ảnh và hộp chữ '{0}'."),
         ("All 7 list items must use Hollow Square Bullets.", "Cả 7 dòng danh sách phải dùng dấu đầu dòng ô vuông rỗng (Hollow Square Bullets)."),
-        ("Handout Master header placeholder must contain '", "Ô tiêu đề đầu trang (Header) của Handout Master phải chứa '"),
+        ("Handout Master header placeholder must contain '{}'.", "Ô tiêu đề đầu trang (Header) của Handout Master phải chứa '{0}'."),
         ("Custom layout must contain only a Picture placeholder (remove extra body/content placeholders).", "Bố cục tùy chỉnh chỉ được chứa khung Picture (xóa bỏ các khung nội dung/chữ thừa)."),
         ("Duplicated slide must have 3 in picture height and Morph transition applied only to that slide.", "Slide nhân bản phải có ảnh cao 3 inch và hiệu ứng Morph chỉ gắn riêng cho slide đó."),
         ("Slide must contain a Pareto chart.", "Slide phải chứa biểu đồ Pareto."),
-        ("Slide Zoom must link to slide ", "Slide Zoom phải liên kết tới slide "),
+        ("Slide Zoom must link to slide {}.", "Slide Zoom phải liên kết tới slide {0}."),
         ("Summary Zoom must link only to the specified slides.", "Summary Zoom chỉ được liên kết tới đúng các slide đề yêu cầu."),
-        ("'(none)'", "(chưa đặt)"),
-        ("(none)", "(trống)"),
-    ] {
-        if out.contains(en) {
-            out = out.replace(en, vi);
+        ("Insert video on the '{}' slide.", "Chèn video lên slide '{0}'."),
+
+        // Package / Sibling
+        ("Project folder not found on disk yet.", "Chưa tìm thấy thư mục làm bài trên ổ đĩa."),
+        ("Expected exported file '{}' not found.", "Không tìm thấy tệp xuất ra '{0}' theo yêu cầu."),
+        ("Expected exported sibling file was not found.", "Không tìm thấy tệp kết quả xuất ra theo yêu cầu."),
+        ("Expected OpenXML part was not found.", "Không tìm thấy thành phần OpenXML theo yêu cầu."),
+        ("OpenXML part should be absent (found {}).", "Thành phần OpenXML đáng lẽ phải được xóa/không có (hiện vẫn thấy {0})."),
+        ("Expected {} part(s), found {}.", "Cần {0} thành phần OpenXML, hiện có {1}."),
+        ("Expected at least {} part(s), found {}.", "Cần ít nhất {0} thành phần OpenXML, hiện có {1}."),
+        ("Expected at most {} part(s), found {}.", "Chỉ được tối đa {0} thành phần OpenXML, hiện có {1}."),
+        ("Missing expected XML/content '{}'.", "Thiếu nội dung hoặc thẻ XML '{0}'."),
+        ("Missing expected XML pattern.", "Thiếu mẫu cấu trúc XML theo yêu cầu."),
+        ("Unexpected content '{}' still present.", "Nội dung không mong muốn '{0}' vẫn còn trong file."),
+        ("Expected '{}' >= {} times, found {}.", "Cần '{0}' xuất hiện >= {1} lần, hiện chỉ có {2}."),
+
+        // Excel & Charts
+        ("No chart found on the target worksheet.", "Không tìm thấy biểu đồ nào trên trang tính mục tiêu."),
+        ("chart type is '{}', expected '{}'", "loại biểu đồ đang là '{0}', cần là '{1}'"),
+        ("chart grouping is '{}', expected '{}'", "kiểu nhóm biểu đồ đang là '{0}', cần là '{1}'"),
+        ("chart 3-D is {}, expected {}", "chế độ 3-D biểu đồ đang là {0}, cần là {1}"),
+        ("title is '{}', expected '{}'", "tiêu đề đang là '{0}', cần là '{1}'"),
+        ("axis title '{}' not found", "không tìm thấy tiêu đề trục '{0}'"),
+        ("Data Labels are not enabled", "chưa bật nhãn dữ liệu (Data Labels)"),
+        ("Category Name data labels are not enabled", "chưa bật tên danh mục (Category Name) trên nhãn dữ liệu"),
+        ("line markers is {}, expected {}", "điểm đánh dấu (Markers) đang là {0}, cần là {1}"),
+        ("Chart Data Table is not displayed", "chưa bật bảng dữ liệu (Data Table) trên biểu đồ"),
+        ("Percentage Data Labels are not enabled", "chưa bật nhãn phần trăm (Percentage) trên biểu đồ"),
+        ("legend position is '{}', expected '{}'", "vị trí chú giải đang là '{0}', cần là '{1}'"),
+        ("legend is still visible, expected removed", "chú giải vẫn đang hiển thị, cần ẩn bỏ"),
+        ("Alt Text is '{}', expected '{}'", "Alt Text đang là '{0}', cần là '{1}'"),
+        ("chart has {} series, expected >= {}", "biểu đồ đang có {0} chuỗi dữ liệu, cần >= {1}"),
+        ("chart has {} series, expected {}", "biểu đồ đang có {0} chuỗi dữ liệu, cần {1}"),
+        ("category axis ref missing '{}'", "tham chiếu trục danh mục đang thiếu '{0}'"),
+        ("chart style is still default", "kiểu biểu đồ (Chart Style) vẫn đang là mặc định"),
+        ("chart data series does not reference '{}'", "chuỗi dữ liệu biểu đồ chưa tham chiếu tới '{0}'"),
+        ("chart series includes excluded row {}", "chuỗi dữ liệu biểu đồ đang chứa nhầm hàng bị loại trừ {0}"),
+        ("Cannot parse worksheet '{}'.", "Không đọc được trang tính '{0}'."),
+        ("Cannot read xl/styles.xml.", "Không đọc được tệp định dạng xl/styles.xml."),
+        ("Worksheet '{}' not found.", "Không tìm thấy trang tính '{0}'."),
+        ("Worksheet '{}' was not found.", "Không tìm thấy trang tính '{0}'."),
+        ("Worksheet '{}' still exists.", "Trang tính '{0}' vẫn còn tồn tại (cần xóa)."),
+        ("Worksheet '{}' has no tab color set.", "Trang tính '{0}' chưa được tô màu thẻ (Tab Color)."),
+        ("Worksheet '{}' is at position {}, expected {}.", "Trang tính '{0}' đang ở vị trí {1}, cần ở vị trí {2}."),
+        ("Imported data missing '{}'.", "Dữ liệu nhập vào đang thiếu '{0}'."),
+        ("Found {} rows x {} cols on '{}', expected imported data.", "Hiện chỉ có {0} hàng x {1} cột trên '{2}', chưa có dữ liệu nhập."),
+        ("Found {} non-empty rows on '{}', expected {}.", "Hiện có {0} hàng có dữ liệu trên '{1}', cần là {2}."),
+        ("Named range '{}' was not found.", "Không tìm thấy vùng đặt tên (Named Range) '{0}'."),
+        ("Named range '{}' refers to '{}', expected {}!{}.", "Vùng tên '{0}' đang trỏ tới '{1}', cần trỏ tới {2}!{3}."),
+        ("Invalid expected object.", "Cấu hình kiểm tra không hợp lệ."),
+        ("{}!{} missing RANDBETWEEN.", "Ô {0}!{1} thiếu hàm RANDBETWEEN."),
+        ("{}!{} does not use RANDBETWEEN.", "Ô {0}!{1} chưa dùng hàm RANDBETWEEN."),
+        ("{}!{} does not contain a formula (found: {}).", "Ô {0}!{1} chưa có công thức (giá trị hiện tại: {2})."),
+        ("{}!{} does not contain a formula.", "Ô {0}!{1} chưa có công thức."),
+        ("{}!{} evaluated to Excel error {}.", "Ô {0}!{1} bị lỗi công thức Excel {2}."),
+        ("{}!{} cached value is '{}', expected {} (save workbook after recalculating).", "Giá trị lưu trong {0}!{1} là '{2}', cần là {3} (hãy tính toán lại và Ctrl+S lưu file)."),
+        ("{}!{} evaluated to '{}', expected '{}'.", "Ô {0}!{1} cho kết quả '{2}', cần là '{3}'."),
+        ("{}!{} evaluated to {}, expected {}.", "Ô {0}!{1} cho kết quả {2}, cần là {3}."),
+        ("{}!{} still has formula '={}'.", "Ô {0}!{1} vẫn còn công thức '={2}' (chưa dán giá trị tĩnh)."),
+        ("{}!{} contains extra leading/trailing spaces ('{}').", "Ô {0}!{1} đang bị dư khoảng trắng ở đầu/cuối ('{2}')."),
+        ("{}!{} expected blank, found '{}'.", "Ô {0}!{1} cần để trống, hiện đang có '{2}'."),
+        ("{}!{} is empty.", "Ô {0}!{1} đang trống."),
+        ("{}!{} is '{}', expected '{}'.", "Ô {0}!{1} đang là '{2}', cần là '{3}'."),
+        ("{}!{} is '{}', expected {}.", "Ô {0}!{1} đang là '{2}', cần là {3}."),
+        ("{}!{} is {}, expected [{}, {}].", "Ô {0}!{1} đang là {2}, cần nằm trong khoảng [{3}, {4}]."),
+        ("{}!{} is {}, outside [{}, {}].", "Ô {0}!{1} đang là {2}, nằm ngoài khoảng [{3}, {4}]."),
+        ("{}!{} is {}, expected {}.", "Ô {0}!{1} đang là {2}, cần là {3}."),
+        ("{}!{} must include '{}'.", "Ô {0}!{1} cần chứa '{2}'."),
+        ("{}!{} is missing expected function.", "Ô {0}!{1} thiếu hàm đúng theo yêu cầu."),
+        ("{}!{} ('{}') does not contain '{}'.", "Ô {0}!{1} ('{2}') không chứa '{3}'."),
+        ("{}!{} ('{}') does not match expected text.", "Ô {0}!{1} ('{2}') không khớp nội dung yêu cầu."),
+        ("{}!{} still contains '{}'.", "Ô {0}!{1} vẫn còn chứa '{2}'."),
+        ("{}!{} number format '{}' does not match '{}'.", "Định dạng số của {0}!{1} là '{2}', chưa khớp '{3}'."),
+        ("{}!{} horizontal alignment != '{}'.", "Căn lề ngang của {0}!{1} chưa phải '{2}'."),
+        ("{}!{} vertical alignment != '{}'.", "Căn lề dọc của {0}!{1} chưa phải '{2}'."),
+        ("{}!{} shrink_to_fit mismatch.", "Tùy chọn Shrink to Fit trên {0}!{1} chưa đúng."),
+        ("{}!{} indent is {}, expected >= {}.", "Thụt lề (Indent) của {0}!{1} đang là {2}, cần >= {3}."),
+        ("{}!{} text rotation is {}, expected {}.", "Góc xoay chữ của {0}!{1} đang là {2}, cần là {3}."),
+        ("{}!{} style '{}', expected '{}'.", "Style của {0}!{1} đang là '{2}', cần là '{3}'."),
+        ("{}!{} style mismatch (expected {}).", "Sai kiểu style tại {0}!{1} (cần là {2})."),
+        ("{}!{} fill does not match {}.", "Màu nền (Fill) tại {0}!{1} chưa khớp ô {2}."),
+        ("{}!{} font bold does not match {}.", "Kiểu chữ đậm (Bold) tại {0}!{1} chưa khớp ô {2}."),
+        ("{}!{} text was cleared.", "Chữ tại {0}!{1} đã bị xóa mất."),
+        ("{}!{} value was deleted.", "Giá trị tại {0}!{1} đã bị xóa mất."),
+        ("{}!{} still has formatting applied.", "Ô {0}!{1} vẫn còn định dạng (chưa Clear Formats)."),
+        ("{}!{} text was deleted; remove hyperlink only.", "Nội dung chữ tại {0}!{1} đã bị xóa; chỉ xóa hyperlink thôi."),
+        ("Table '{}' not found on '{}'.", "Không tìm thấy bảng '{0}' trên trang tính '{1}'."),
+        ("Table '{}' not found.", "Không tìm thấy bảng '{0}'."),
+        ("Table '{}' starts at {}, expected {}.", "Bảng '{0}' đang bắt đầu tại {1}, cần là {2}."),
+        ("Table '{}' missing First Column.", "Bảng '{0}' chưa bật tùy chọn First Column."),
+        ("Table '{}' Last Column mismatch.", "Bảng '{0}' sai thiết lập Last Column."),
+        ("Table '{}' Banded Rows mismatch.", "Bảng '{0}' sai thiết lập Banded Rows."),
+        ("Table '{}' Banded Columns mismatch.", "Bảng '{0}' sai thiết lập Banded Columns."),
+        ("Table '{}' Filter Button mismatch.", "Bảng '{0}' sai thiết lập nút lọc Filter Button."),
+        ("Table '{}' style is '{}', expected '{}'.", "Bảng '{0}' đang dùng kiểu '{1}', cần là '{2}'."),
+        ("Table '{}' has fewer than {} rows.", "Bảng '{0}' có ít hơn {1} hàng."),
+        ("Table '{}' has fewer than {} cols.", "Bảng '{0}' có ít hơn {1} cột."),
+        ("Table '{}' missing column '{}'.", "Bảng '{0}' đang thiếu cột '{1}'."),
+        ("Table '{}' missing Alt Text '{}'.", "Bảng '{0}' đang thiếu Alt Text '{1}'."),
+        ("Table still exists on '{}'.", "Bảng vẫn còn tồn tại trên '{0}' (chưa Convert to Range)."),
+        ("Data in {}!{} was deleted.", "Dữ liệu trong {0}!{1} đã bị xóa mất."),
+        ("Total Row is not enabled on '{}'.", "Chưa bật dòng tổng (Total Row) trên '{0}'."),
+        ("Total Row {}!{} formula '{}' mismatch.", "Công thức dòng tổng tại {0}!{1} ('{2}') chưa đúng."),
+        ("Total Row {}!{} = {}, expected {}.", "Giá trị dòng tổng tại {0}!{1} là {2}, cần là {3}."),
+        ("Row {} ('{}') is out of order before Row {} ('{}').", "Hàng {0} ('{1}') đang bị sai thứ tự đứng trước Hàng {2} ('{3}')."),
+        ("Row {} ({}) is out of order before Row {} ({}).", "Hàng {0} ({1}) đang bị sai thứ tự đứng trước Hàng {2} ({3})."),
+        ("Active AutoFilter criteria not found on '{}'.", "Chưa thấy điều kiện lọc AutoFilter đang bật trên '{0}'."),
+        ("Print Area not set on '{}'.", "Chưa thiết lập vùng in (Print Area) trên '{0}'."),
+        ("Print Area on '{}' is '{}', expected '{}'.", "Print Area trên '{0}' đang là '{1}', cần là '{2}'."),
+        ("Print Area is '{}', expected '{}'.", "Print Area đang là '{0}', cần là '{1}'."),
+        ("Print Titles not set on '{}'.", "Chưa thiết lập tiêu đề lặp lại khi in (Print Titles) trên '{0}'."),
+        ("Print Titles ('{}') must include '{}'.", "Print Titles ('{0}') cần chứa '{1}'."),
+        ("Print Title Rows missing '{}' on '{}'.", "Print Title Rows đang thiếu '{0}' trên '{1}'."),
+        ("Print Title Columns missing '{}' on '{}'.", "Print Title Columns đang thiếu '{0}' trên '{1}'."),
+        ("Orientation on '{}' is '{}', expected '{}'.", "Hướng trang trên '{0}' đang là '{1}', cần là '{2}'."),
+        ("Print Gridlines not enabled on '{}'.", "Chưa bật in đường lưới (Print Gridlines) trên '{0}'."),
+        ("Print Headings not enabled on '{}'.", "Chưa bật in tiêu đề hàng/cột (Print Headings) trên '{0}'."),
+        ("Center Horizontally not enabled on '{}'.", "Chưa bật căn giữa ngang khi in (Center Horizontally) trên '{0}'."),
+        ("Center Vertically not enabled on '{}'.", "Chưa bật căn giữa dọc khi in (Center Vertically) trên '{0}'."),
+        ("Fit Width on '{}' is {}, expected {}.", "Fit to Width trên '{0}' đang là {1}, cần là {2}."),
+        ("Fit Height on '{}' is {}, expected {}.", "Fit to Height trên '{0}' đang là {1}, cần là {2}."),
+        ("'Fit to page' is not enabled on '{}'.", "Chưa bật 'Fit to page' trong Page Setup trên '{0}'."),
+        ("Page Order is '{}', expected '{}'.", "Thứ tự trang in (Page Order) đang là '{0}', cần là '{1}'."),
+        ("Left section '{}' missing '{}'.", "Phần bên trái '{0}' đang thiếu '{1}'."),
+        ("Center section '{}' missing '{}'.", "Phần ở giữa '{0}' đang thiếu '{1}'."),
+        ("Right section '{}' missing '{}'.", "Phần bên phải '{0}' đang thiếu '{1}'."),
+        ("View on '{}' is '{}', expected '{}'.", "Chế độ xem trên '{0}' đang là '{1}', cần là '{2}'."),
+        ("Zoom on '{}' is {}%, expected {}%.", "Tỷ lệ thu phóng trên '{0}' đang là {1}%, cần là {2}%."),
+        ("Column {} width on '{}' is {}, expected {}.", "Độ rộng cột {0} trên '{1}' đang là {2}, cần là {3}."),
+        ("Row {} height is {}, expected {}.", "Chiều cao hàng {0} hiện là {1}, cần là {2}."),
+        ("Freeze Panes on '{}' is '{}', expected '{}'.", "Freeze Panes trên '{0}' đang là '{1}', cần là '{2}'."),
+        ("Workbook property '{}' is '{}', expected '{}'.", "Thuộc tính sổ tính '{0}' đang là '{1}', cần là '{2}'."),
+        ("Properties still present: {}", "Vẫn còn thuộc tính chưa xóa: {0}"),
+        ("Comments still exist on '{}'.", "Vẫn còn ghi chú (Comment) trên '{0}'."),
+        ("Show Formulas on '{}' is {}, expected {}.", "Chế độ Show Formulas trên '{0}' đang là {1}, cần là {2}."),
+        ("Wrap Text not enabled on {}!{}.", "Chưa bật Wrap Text tại {0}!{1}."),
+        ("Range {} is not merged on '{}'.", "Vùng {0} chưa được gộp ô (Merge) trên '{1}'."),
+        ("Range {} is still merged on '{}'.", "Vùng {0} vẫn đang bị gộp ô (cần Unmerge) trên '{1}'."),
+        ("Row {} on '{}' is still hidden.", "Hàng {0} trên '{1}' vẫn đang bị ẩn."),
+        ("Row {} on '{}' is not hidden.", "Hàng {0} trên '{1}' chưa được ẩn."),
+        ("Column {} on '{}' is still hidden.", "Cột {0} trên '{1}' vẫn đang bị ẩn."),
+        ("Column {} on '{}' is not hidden.", "Cột {0} trên '{1}' chưa được ẩn."),
+        ("Hyperlink in {}!{} points to '{}', expected '{}'.", "Hyperlink tại {0}!{1} đang trỏ tới '{2}', cần là '{3}'."),
+        ("No hyperlink found in {}!{}.", "Không tìm thấy hyperlink nào tại {0}!{1}."),
+        ("Hyperlink still exists in {}!{}.", "Hyperlink vẫn còn tồn tại tại {0}!{1}."),
+        ("Data Bars on {}!{} must use Solid Fill.", "Data Bars tại {0}!{1} phải dùng kiểu tô đặc (Solid Fill)."),
+        ("Expected Conditional Formatting ({}) not found on {}!{}.", "Không tìm thấy định dạng có điều kiện ({0}) tại {1}!{2}."),
+        ("Conditional Formatting still exists on {}!{}.", "Định dạng có điều kiện vẫn còn tồn tại tại {0}!{1}."),
+        ("Expected Sparklines ({}) not found in {}!{}.", "Không tìm thấy biểu đồ thu nhỏ Sparklines ({0}) tại {1}!{2}."),
+        ("Sparklines still exist in {}!{}.", "Sparklines vẫn còn tồn tại tại {0}!{1}."),
+        ("{} chart(s) still remain on '{}'.", "Vẫn còn {0} biểu đồ trên '{1}' (cần xóa)."),
+        ("No charts found on '{}'.", "Không tìm thấy biểu đồ nào trên '{0}'."),
+        ("Expected at least {} chart(s), found {}.", "Cần ít nhất {0} biểu đồ, hiện có {1}."),
+        ("Chart XML missing '{}'.", "XML của biểu đồ đang thiếu '{0}'."),
+        ("Chart configuration does not match requirement.", "Cấu hình biểu đồ chưa khớp yêu cầu."),
+        ("Chart still contains '{}'.", "Biểu đồ vẫn còn chứa '{0}'."),
+        ("Expected at least {} chart series.", "Biểu đồ cần có ít nhất {0} chuỗi dữ liệu."),
+        ("Chart legend position must be '{}'.", "Vị trí chú giải biểu đồ phải là '{0}'."),
+        ("Chart title is missing.", "Biểu đồ chưa có tiêu đề (Chart Title)."),
+        ("Chart title must contain '{}'.", "Tiêu đề biểu đồ phải chứa '{0}'."),
+        ("Chart Sheet '{}' was not found.", "Không tìm thấy Chart Sheet '{0}'."),
+        ("'{}' is not a Chart Sheet.", "'{0}' không phải là Chart Sheet."),
+        ("Set row {} height on '{}' to {}.", "Đặt chiều cao hàng {0} trên '{1}' thành {2}."),
+        ("Expected row page break(s) on '{}'.", "Chưa thấy ngắt trang theo hàng (Row Page Break) trên '{0}'."),
+        ("Expected merged cell range on '{}'.", "Chưa thấy vùng ô được gộp (Merge) trên '{0}'."),
+        ("Missing required formula on '{}'.", "Thiếu công thức theo yêu cầu trên '{0}'."),
+        ("Expected text not found in cells.", "Không tìm thấy chữ yêu cầu trong các ô."),
+        ("Expected {} matching cells, found {}.", "Cần {0} ô thỏa điều kiện, hiện có {1}."),
+        ("Expected at least {} matching cells, found {}.", "Cần ít nhất {0} ô thỏa điều kiện, hiện có {1}."),
+        ("Expected at most {} matching cells, found {}.", "Chỉ được tối đa {0} ô thỏa điều kiện, hiện có {1}."),
+        ("Expected >= {} rows on '{}', found {}.", "Cần ít nhất {0} hàng trên '{1}', hiện có {2}."),
+        ("Expected <= {} rows on '{}', found {}.", "Chỉ được tối đa {0} hàng trên '{1}', hiện có {2}."),
+        ("Expected {} rows on '{}', found {}.", "Cần {0} hàng trên '{1}', hiện có {2}."),
+        ("Column A on '{}' is not empty.", "Cột A trên '{0}' chưa trống."),
+        ("Drawing part '{}' not found.", "Không tìm thấy thành phần đồ họa '{0}'."),
+        ("Chart bounds {} outside expected range (from col {}..={}, row {}..={}, to col {}..={}, row {}..={}).", "Khung biểu đồ {0} nằm ngoài vùng yêu cầu (từ cột {1}..={2}, hàng {3}..={4} tới cột {5}..={6}, hàng {7}..={8})."),
+        ("Outline must be applied to both rows and columns on '{}' (cols={}, rows={}).", "Cần tạo nhóm (Outline) cho cả hàng và cột trên '{0}' (cột={1}, hàng={2})."),
+        ("Table color filter missing or wrong color on '{}'.", "Bộ lọc màu (Filter by Color) bị thiếu hoặc chọn sai màu trên '{0}'."),
+        ("Worksheet header on '{}' must include {}.", "Tiêu đề đầu trang (Header) trên '{0}' phải chứa {1}."),
+        ("{} on '{}' is {}, expected {}.", "{0} trên '{1}' đang là {2}, cần là {3}."),
+        ("{} on '{}' is {}, expected [{}, {}].", "{0} trên '{1}' đang là {2}, cần nằm trong khoảng [{3}, {4}]."),
+        ("Unknown check type: {}", "Loại kiểm tra chưa hỗ trợ: {0}"),
+        ("Unknown office check type: {}", "Loại kiểm tra Office chưa hỗ trợ: {0}"),
+        ("Unsupported Excel check: {}", "Loại kiểm tra Excel chưa hỗ trợ: {0}"),
+        ("Unsupported Word check: {}", "Loại kiểm tra Word chưa hỗ trợ: {0}"),
+        ("Unsupported PowerPoint check: {}", "Loại kiểm tra PowerPoint chưa hỗ trợ: {0}"),
+        ("Unsupported word_structural_check mode: {}", "Chế độ kiểm tra Word chưa hỗ trợ: {0}"),
+        ("Unsupported ppt_structural_check mode: {}", "Chế độ kiểm tra PowerPoint chưa hỗ trợ: {0}"),
+    ];
+
+    for (pat, vi) in PATTERNS {
+        if let Some(translated) = tr_pat(trimmed, pat, vi) {
+            return translated.replace("'(none)'", "(chưa đặt)").replace("(none)", "(trống)");
         }
     }
-    out
+
+    trimmed.replace("'(none)'", "(chưa đặt)").replace("(none)", "(trống)")
 }
 
 fn norm_ws(s: &str) -> String {
@@ -8334,25 +8529,6 @@ mod tests {
     }
 
     #[test]
-    fn expected_spec_works_across_all_banks() {
-        let sd = get_task_expected_spec_from_rules("sd_e1_p1", "sd_e1_p1_T1")
-            .expect("SheetDrill spec missing");
-        assert!(!sd.checks.is_empty());
-        assert_eq!(sd.checks[0].sheet.as_deref(), Some("Imported"));
-
-        let wd = get_task_expected_spec_from_rules("word_gm_08", "word_gm_08_t3")
-            .expect("GMetrix Word spec missing");
-        assert!(!wd.checks.is_empty());
-        assert_eq!(wd.checks[0].rows, Some(6));
-        assert_eq!(wd.checks[0].cols, Some(3));
-
-        let ppt = get_task_expected_spec_from_rules("ppt_gm_08", "ppt_gm_08_t3")
-            .expect("GMetrix PPT spec missing");
-        assert!(!ppt.checks.is_empty());
-        assert_eq!(ppt.checks[0].legend_pos.as_deref(), Some("t"));
-    }
-
-    #[test]
     fn localize_grade_msg_vi_cleans_and_translates() {
         assert_eq!(fmt_opt_str(&None), "(none)");
         assert_eq!(fmt_opt_f64(Some(12.0)), "12");
@@ -8361,6 +8537,19 @@ mod tests {
         assert!(msg.contains("chưa có công thức"));
         assert!(msg.contains("(trống)"));
         assert!(!msg.contains("Some("));
+
+        for (raw, must_contain) in [
+            ("Found 4 'continuous' breaks, need >= 5.", "Hiện có 4 ngắt section kiểu 'continuous'"),
+            ("Chart mismatch: chart type is 'line', expected 'bar'; Chart Data Table is not displayed", "Biểu đồ chưa đúng: loại biểu đồ đang là 'line', cần là 'bar'; chưa bật bảng dữ liệu"),
+            ("Chart Sheet 'Pie' was not found.", "Không tìm thấy Chart Sheet 'Pie'."),
+            ("Row 3 on 'Sales' is not hidden.", "Hàng 3 trên 'Sales' chưa được ẩn."),
+            ("Column A on 'Summary' is not empty.", "Cột A trên 'Summary' chưa trống."),
+            ("Target slide not found.", "Không tìm thấy slide mục tiêu."),
+            ("Table is not sorted alphabetically A-Z.", "Bảng chưa được sắp xếp theo thứ tự bảng chữ cái A-Z."),
+        ] {
+            let vi = localize_grade_msg_vi(raw);
+            assert!(vi.contains(must_contain), "Expected '{}' in '{}'", must_contain, vi);
+        }
     }
 
     #[test]

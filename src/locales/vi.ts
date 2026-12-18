@@ -290,12 +290,6 @@ export const vi = {
     customMockSummaryMatches: 'Project phù hợp',
     customMockStart: 'Tạo đề & bắt đầu',
     practiceFailedBtn: 'Luyện lại các Project có câu sai',
-    visualSolutionBtn: 'Đáp án trực quan',
-    hideVisualSolutionBtn: 'Ẩn đáp án',
-    visualSolutionTitle: 'Mô phỏng kết quả cần đạt',
-    openSolutionFile: 'Mở file đáp án mẫu',
-    expectedCriteriaTitle: 'Tiêu chí chấm điểm OpenXML',
-    noVisualSpec: 'Chưa có dữ liệu mô phỏng trực quan cho câu này.',
   },
   vault: {
     title: 'Kho tài liệu',
