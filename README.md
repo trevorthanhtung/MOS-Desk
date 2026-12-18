@@ -2,6 +2,12 @@
 
 Native Windows desktop trainer & Certiport-style simulator for **Microsoft Office Specialist (MOS 2016 / 2019 / 365)** across Word, Excel, and PowerPoint.
 
+## System Requirements
+- **OS:** Windows 10 / Windows 11 (64-bit).
+- **Office:** Microsoft Office Desktop **2016 / 2019 / 2021 / 2024 / Microsoft 365** (32-bit or 64-bit) for live Word, Excel, and PowerPoint practice and COM auto-save.
+- **Recommended:** English Office interface (`English (United States)`) to match official MOS / Certiport Ribbon labels.
+- **Not supported:** WPS Office, LibreOffice, and Office Web (browser edition).
+
 ## Architecture
 - **Frontend:** React + TypeScript + Tailwind CSS (`src/`), Bilingual UI (`VI` / `EN`), Dual Theme (`Light` / `Dark`), `ts-fsrs` spaced repetition flashcards, interactive Ribbon simulator, and MOS `2016 / 2019 / 365` compatibility hints.
 - **Native Shell & Bridges:** Tauri v2 + Rust (`src-tauri/`):

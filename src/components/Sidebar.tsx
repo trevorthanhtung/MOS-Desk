@@ -389,7 +389,9 @@ export function Sidebar({
         {/* Brand header — draggable on desktop; Expanded: static logo + MOS Desk + right toggle button; Collapsed: logo swaps to toggle on hover */}
         <div
           data-tauri-drag-region={!isMobileDrawer ? true : undefined}
-          className="relative z-10 flex h-14 items-center justify-between gap-2 px-3.5"
+          className={`relative z-10 flex h-14 items-center ${
+            isCollapsed ? 'justify-center px-2.5' : 'justify-between gap-2 px-3.5'
+          }`}
         >
           {isCollapsed ? (
             <button
@@ -398,14 +400,14 @@ export function Sidebar({
               title={toggleTitle}
               aria-label={toggleTitle}
               aria-expanded={false}
-              className="group relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] transition-colors duration-150 hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
+              className="group relative flex h-9 w-full items-center justify-center rounded-[10px] border border-transparent transition-colors duration-150 hover:bg-[#2563eb]/[0.07] dark:hover:bg-[#60a5fa]/[0.12]"
             >
               <img
                 src="/logo-mark.png"
                 alt={t.app.name}
-                className="h-8 w-8 rounded-lg object-contain transition-opacity duration-150 group-hover:opacity-0"
+                className="h-7 w-7 rounded-lg object-contain transition-opacity duration-150 group-hover:opacity-0"
               />
-              <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[var(--text-muted)] opacity-0 transition-all duration-150 group-hover:text-[var(--text-primary)] group-hover:opacity-100">
+              <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[var(--text-muted)] opacity-0 transition-all duration-150 group-hover:text-[#2563eb] group-hover:opacity-100 dark:group-hover:text-[#60a5fa]">
                 <SidebarToggleIcon className="h-[18px] w-[18px]" />
               </span>
             </button>
@@ -440,7 +442,7 @@ export function Sidebar({
                   title={toggleTitle}
                   aria-label={toggleTitle}
                   aria-expanded={true}
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[var(--text-muted)] transition-colors duration-150 hover:bg-black/[0.06] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.08]"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[var(--text-muted)] transition-colors duration-150 hover:bg-[#2563eb]/[0.07] hover:text-[#2563eb] dark:hover:bg-[#60a5fa]/[0.12] dark:hover:text-[#60a5fa]"
                 >
                   <SidebarToggleIcon className="h-[18px] w-[18px]" />
                 </button>

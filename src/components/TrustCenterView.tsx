@@ -40,6 +40,8 @@ interface TrustCenterViewProps {
   envInfo: EnvironmentInfo;
   envReady?: boolean;
   progress: UserProgressState;
+  theme: 'light' | 'dark';
+  onChangeTheme: (next: 'light' | 'dark') => void;
   updateInfo: UpdateCheckResult | null;
   onUpdateInfoChange: (next: UpdateCheckResult | null) => void;
   onImportProgress: (next: UserProgressState) => void;
@@ -58,7 +60,6 @@ const SOCIAL_LINKS = [
 
 const BANK_ACCOUNT = '0816158215';
 const BANK_OWNER = 'TRAN THANH TUNG';
-const BANK_NOTE = 'MOSDesk';
 
 function CustomCheckbox({
   checked,
@@ -100,24 +101,26 @@ export function TrustCenterView({
   envInfo,
   envReady = true,
   progress,
+  theme,
+  onChangeTheme,
   updateInfo,
   onUpdateInfoChange,
   onImportProgress,
   onOpenPrivacyPage,
   onResetProgress,
 }: TrustCenterViewProps) {
-  const { lang, t } = useTranslation();
+  const { lang, setLang, t } = useTranslation();
   const isDesktop = isTauriDesktop();
 
   const [feedbackType, setFeedbackType] = useState<'bug' | 'feature' | 'other'>('bug');
-  const [legalTab, setLegalTab] = useState<'privacy' | 'terms' | 'data'>('privacy');
+  const [legalTab, setLegalTab] = useState<'appearance' | 'data' | 'privacy' | 'terms'>('appearance');
   const [message, setMessage] = useState('');
   const [contact, setContact] = useState('');
   const [includeEnv, setIncludeEnv] = useState(true);
   const [consentChecked, setConsentChecked] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [copiedField, setCopiedField] = useState<'account' | 'note' | null>(null);
+  const [copiedAccount, setCopiedAccount] = useState(false);
 
   const [confirmClear, setConfirmClear] = useState(false);
   const [confirmInput, setConfirmInput] = useState('');
@@ -329,12 +332,12 @@ export function TrustCenterView({
     showToast(t.trust.clearDataDone);
   };
 
-  const handleCopyBankField = async (field: 'account' | 'note', val: string) => {
+  const handleCopyBankAccount = async () => {
     try {
-      await navigator.clipboard.writeText(val);
-      setCopiedField(field);
-      showToast(field === 'account' ? t.trust.donateCopiedAccount : t.trust.donateCopiedNote);
-      window.setTimeout(() => setCopiedField(null), 1800);
+      await navigator.clipboard.writeText(BANK_ACCOUNT);
+      setCopiedAccount(true);
+      showToast(t.trust.donateCopiedAccount);
+      window.setTimeout(() => setCopiedAccount(false), 1800);
     } catch {
       // Ignore clipboard error
     }
@@ -373,12 +376,12 @@ export function TrustCenterView({
                   </span>
                   <button
                     type="button"
-                    onClick={() => void handleCopyBankField('account', BANK_ACCOUNT)}
+                    onClick={() => void handleCopyBankAccount()}
                     title={t.common.copy}
                     aria-label={t.trust.donateAccountLabel}
                     className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-black/[0.05] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.06]"
                   >
-                    {copiedField === 'account' ? (
+                    {copiedAccount ? (
                       <Check
                         className="h-3 w-3 text-emerald-600 dark:text-emerald-400"
                         strokeWidth={2.2}
@@ -395,31 +398,6 @@ export function TrustCenterView({
                 <span className="font-mono text-xs font-medium text-[var(--text-primary)]">
                   {BANK_OWNER}
                 </span>
-              </div>
-
-              <div className="flex items-center justify-between gap-2 py-3">
-                <span className="text-[var(--text-muted)]">{t.trust.donateNoteLabel}</span>
-                <div className="flex items-center gap-1.5">
-                  <span className="font-mono text-xs font-medium text-[var(--text-primary)]">
-                    {BANK_NOTE}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => void handleCopyBankField('note', BANK_NOTE)}
-                    title={t.common.copy}
-                    aria-label={t.trust.donateNoteLabel}
-                    className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-black/[0.05] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.06]"
-                  >
-                    {copiedField === 'note' ? (
-                      <Check
-                        className="h-3 w-3 text-emerald-600 dark:text-emerald-400"
-                        strokeWidth={2.2}
-                      />
-                    ) : (
-                      <Copy className="h-3 w-3" strokeWidth={1.6} />
-                    )}
-                  </button>
-                </div>
               </div>
             </div>
 
@@ -645,6 +623,7 @@ export function TrustCenterView({
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
+                          setLegalTab('privacy');
                           onOpenPrivacyPage();
                         }}
                         className="font-medium text-[#2563eb] underline-offset-2 hover:underline dark:text-[#60a5fa]"
@@ -768,12 +747,13 @@ export function TrustCenterView({
       <div className="grid items-start gap-5 lg:grid-cols-12">
         {/* Left 7 cols: Tabbed Privacy & Terms + Integrated Decree 13 Data Reset */}
         <section className="surface-card overflow-hidden rounded-2xl lg:col-span-7">
-          <div className="flex items-center gap-5 border-b border-[var(--border-hairline)] px-5 sm:px-6">
+          <div className="flex flex-wrap items-center gap-5 border-b border-[var(--border-hairline)] px-5 sm:px-6">
             {(
               [
+                { id: 'appearance', label: t.trust.tabAppearance },
+                { id: 'data', label: t.trust.tabDataUpdates },
                 { id: 'privacy', label: t.trust.tabPrivacy },
                 { id: 'terms', label: t.trust.tabTerms },
-                { id: 'data', label: t.trust.tabDataUpdates },
               ] as const
             ).map((tab) => {
               const active = legalTab === tab.id;
@@ -806,9 +786,192 @@ export function TrustCenterView({
             })}
           </div>
 
-          {legalTab === 'data' ? (
+          {legalTab === 'appearance' ? (
             <div className="divide-y divide-[var(--border-hairline)] px-5 sm:px-6">
-              {/* 1. App Updates (Desktop Only) */}
+              {/* Theme — tactile miniature app preview cards */}
+              <div className="py-5">
+                <h2 className="mb-3 text-[13px] font-medium text-[var(--text-primary)]">
+                  {t.trust.themeLabel}
+                </h2>
+
+                <div
+                  role="radiogroup"
+                  aria-label={t.trust.themeLabel}
+                  className="grid grid-cols-2 gap-3"
+                >
+                  {(
+                    [
+                      { id: 'light', label: t.trust.themeLightOption },
+                      { id: 'dark', label: t.trust.themeDarkOption },
+                    ] as const
+                  ).map((opt) => {
+                    const active = theme === opt.id;
+                    const isDarkCard = opt.id === 'dark';
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => onChangeTheme(opt.id)}
+                        className={`group overflow-hidden rounded-xl border text-left transition-colors ${
+                          active
+                            ? 'border-[#2563eb] bg-[#2563eb]/[0.03] dark:border-[#60a5fa] dark:bg-[#60a5fa]/[0.06]'
+                            : 'border-[var(--border-hairline)] bg-[var(--surface-subtle)] hover:border-[var(--border-strong)]'
+                        }`}
+                      >
+                        {/* Miniature MOS Desk wireframe preview */}
+                        <div
+                          aria-hidden="true"
+                          className={`flex h-[84px] w-full overflow-hidden border-b ${
+                            isDarkCard
+                              ? 'border-white/[0.07] bg-[#0b101d]'
+                              : 'border-slate-200/80 bg-[#f4f7fc]'
+                          }`}
+                        >
+                          {/* Mini Sidebar */}
+                          <div
+                            className={`flex w-[28%] flex-col gap-1.5 border-r p-2 ${
+                              isDarkCard
+                                ? 'border-white/[0.06] bg-[#080f21]'
+                                : 'border-slate-200/70 bg-white'
+                            }`}
+                          >
+                            <div className="flex items-center gap-1">
+                              <span className="h-2 w-2 rounded-[3px] bg-[#2563eb]" />
+                              <span
+                                className={`h-1.5 w-7 rounded-full ${
+                                  isDarkCard ? 'bg-slate-600' : 'bg-slate-300'
+                                }`}
+                              />
+                            </div>
+                            <span
+                              className={`mt-1 h-2 w-full rounded-[4px] ${
+                                isDarkCard ? 'bg-[#3b82f6]/25' : 'bg-[#2563eb]/15'
+                              }`}
+                            />
+                            <span
+                              className={`h-1.5 w-3/4 rounded-full ${
+                                isDarkCard ? 'bg-slate-700/80' : 'bg-slate-200'
+                              }`}
+                            />
+                            <span
+                              className={`h-1.5 w-2/3 rounded-full ${
+                                isDarkCard ? 'bg-slate-700/60' : 'bg-slate-200/80'
+                              }`}
+                            />
+                          </div>
+
+                          {/* Mini Content Area */}
+                          <div className="flex flex-1 flex-col gap-2 p-2.5">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-1.5">
+                                <span className="h-2.5 w-[2px] rounded-full bg-[#2563eb]" />
+                                <span
+                                  className={`h-2 w-12 rounded-full ${
+                                    isDarkCard ? 'bg-slate-500' : 'bg-slate-300'
+                                  }`}
+                                />
+                              </div>
+                              <span className="h-2.5 w-7 rounded-[4px] bg-[#2563eb]" />
+                            </div>
+
+                            <div
+                              className={`flex flex-1 flex-col justify-between rounded-md border p-2 ${
+                                isDarkCard
+                                  ? 'border-white/[0.07] bg-[#111827]'
+                                  : 'border-slate-200/80 bg-white'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between">
+                                <span
+                                  className={`h-1.5 w-10 rounded-full ${
+                                    isDarkCard ? 'bg-slate-600' : 'bg-slate-200'
+                                  }`}
+                                />
+                                <span
+                                  className={`h-1.5 w-6 rounded-full ${
+                                    isDarkCard ? 'bg-slate-700' : 'bg-slate-200'
+                                  }`}
+                                />
+                              </div>
+                              <div
+                                className={`h-1.5 w-full overflow-hidden rounded-full ${
+                                  isDarkCard ? 'bg-slate-800' : 'bg-slate-100'
+                                }`}
+                              >
+                                <div className="h-full w-3/5 rounded-full bg-[#2563eb]" />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Label Footer */}
+                        <div className="flex items-center justify-between px-3 py-2.5">
+                          <span
+                            className={`text-[12.5px] font-medium ${
+                              active ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'
+                            }`}
+                          >
+                            {opt.label}
+                          </span>
+                          <span
+                            className={`flex h-4 w-4 items-center justify-center rounded-full border transition-colors ${
+                              active
+                                ? 'border-[#2563eb] bg-[#2563eb] text-white dark:border-[#60a5fa] dark:bg-[#60a5fa] dark:text-slate-950'
+                                : 'border-[var(--border-strong)] bg-transparent'
+                            }`}
+                          >
+                            {active && <Check className="h-2.5 w-2.5" strokeWidth={2.6} />}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Language — aligned 2-column radio tiles */}
+              <div className="py-5">
+                <h2 className="mb-3 text-[13px] font-medium text-[var(--text-primary)]">
+                  {t.trust.languageLabel}
+                </h2>
+
+                <div
+                  role="radiogroup"
+                  aria-label={t.trust.languageLabel}
+                  className="grid grid-cols-2 gap-3"
+                >
+                  {(
+                    [
+                      { id: 'vi', label: t.trust.langViOption },
+                      { id: 'en', label: t.trust.langEnOption },
+                    ] as const
+                  ).map((opt) => {
+                    const active = lang === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setLang(opt.id)}
+                        className={`flex items-center justify-center rounded-xl border px-3.5 py-2.5 text-center transition-colors ${
+                          active
+                            ? 'border-[#2563eb] bg-[#2563eb]/[0.04] text-[var(--text-primary)] dark:border-[#60a5fa] dark:bg-[#60a5fa]/[0.08]'
+                            : 'border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                        }`}
+                      >
+                        <span className="text-[13px] font-medium">{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          ) : legalTab === 'data' ? (
+            <div className="divide-y divide-[var(--border-hairline)] px-5 sm:px-6">
+              {/* App Updates (Desktop Only) */}
               {isDesktop && (
                 <div className="py-4">
                   <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">

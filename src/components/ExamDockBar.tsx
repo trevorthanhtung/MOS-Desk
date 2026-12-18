@@ -38,7 +38,6 @@ interface ExamDockBarProps {
   activeTab: 'overview' | number;
   completedTasks: Record<string, boolean>;
   flaggedTasks: Record<string, boolean>;
-  struckClauses?: Record<string, boolean>;
   showHint: boolean;
   grading: boolean;
   checkingTask: boolean;
@@ -54,7 +53,6 @@ interface ExamDockBarProps {
   onSwitchProject: (projIdx: number, targetTaskIdx?: number) => void;
   onToggleComplete: (taskId: string) => void;
   onToggleFlag: (taskId: string) => void;
-  onToggleStrikeClause?: (clauseKey: string) => void;
   onToggleHint: () => void;
   onCheckTask: (taskId: string) => void;
   onFocusSheet: (sheetName: string) => void;
@@ -149,7 +147,6 @@ export function ExamDockBar({
   activeTab,
   completedTasks,
   flaggedTasks,
-  struckClauses,
   showHint,
   grading,
   checkingTask,
@@ -165,7 +162,6 @@ export function ExamDockBar({
   onSwitchProject,
   onToggleComplete,
   onToggleFlag,
-  onToggleStrikeClause,
   onToggleHint,
   onCheckTask,
   onFocusSheet,
@@ -178,7 +174,7 @@ export function ExamDockBar({
   onExit,
   onSaveAndExit,
 }: ExamDockBarProps) {
-  const { lang, setLang, t } = useTranslation();
+  const { lang, t } = useTranslation();
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<'reset' | 'finish' | 'exit' | null>(null);
 
@@ -618,14 +614,11 @@ export function ExamDockBar({
 
                   <p
                     style={{ fontSize: `${promptFontSize}px` }}
-                    className="leading-relaxed text-[var(--text-primary)]"
+                    className="select-text leading-relaxed text-[var(--text-primary)]"
                   >
                     <PromptText
                       text={lang === 'vi' ? task.instructionVi : task.instructionEn}
                       copyable={examMode === 'training'}
-                      taskKey={task.id}
-                      struckClauses={struckClauses}
-                      onToggleStrike={onToggleStrikeClause}
                     />
                   </p>
 
@@ -793,7 +786,7 @@ export function ExamDockBar({
             </>
           )}
 
-          {statusMsg && statusMsg !== t.exam.splitSuccessNote && (
+          {statusMsg && (
             <span className="hidden truncate text-[11px] text-[var(--text-muted)] xl:inline">
               - {statusMsg}
             </span>
@@ -801,15 +794,6 @@ export function ExamDockBar({
         </div>
 
         <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')}
-            title={t.exam.switchLangHint}
-            aria-label={t.exam.switchLangHint}
-            className="inline-flex h-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-2 font-mono text-[11px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-          >
-            {lang === 'vi' ? 'VI' : 'EN'}
-          </button>
           <div
             role="group"
             aria-label={t.exam.fontLarger}

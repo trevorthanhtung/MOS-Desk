@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Menu, Minus, Moon, RestoreWindow, Square, Sun, X } from './AppIcons';
+import { Menu, Minus, RestoreWindow, Square, X } from './AppIcons';
 import { useTranslation } from '../locales';
 import {
   closeAppWindow,
@@ -17,8 +17,6 @@ interface TopBarProps {
   onChangeVersion: (v: MosVersion) => void;
   subjectFilter: MosSubject | 'all';
   onChangeSubject: (s: MosSubject | 'all') => void;
-  theme: 'light' | 'dark';
-  onToggleTheme: () => void;
   focusMode?: boolean;
   hideContextFilters?: boolean;
   onOpenMobileMenu?: () => void;
@@ -31,13 +29,11 @@ export function TopBar({
   onChangeVersion,
   subjectFilter,
   onChangeSubject,
-  theme,
-  onToggleTheme,
   focusMode = false,
   hideContextFilters = false,
   onOpenMobileMenu,
 }: TopBarProps) {
-  const { lang, setLang, t } = useTranslation();
+  const { lang, t } = useTranslation();
   const isDesktop = isTauriDesktop();
   const [isMaximized, setIsMaximized] = useState(false);
 
@@ -165,96 +161,63 @@ export function TopBar({
         className="h-full min-w-[24px] flex-1"
       />
 
-      {/* Right utilities: flat native-style Theme, Language & integrated frameless window controls */}
-      <div
-        onDoubleClick={(e) => e.stopPropagation()}
-        className="flex shrink-0 items-center gap-1"
-      >
-        <button
-          type="button"
-          onClick={onToggleTheme}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors duration-150 hover:bg-black/[0.05] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.07]"
-          title={theme === 'dark' ? t.topbar.themeLight : t.topbar.themeDark}
-          aria-label={theme === 'dark' ? t.topbar.themeLight : t.topbar.themeDark}
+      {/* Right utilities: integrated frameless window controls on desktop */}
+      {isDesktop && (
+        <div
+          onDoubleClick={(e) => e.stopPropagation()}
+          className="flex shrink-0 items-center gap-0.5"
         >
-          {theme === 'dark' ? (
-            <Sun className="h-[15px] w-[15px]" strokeWidth={1.7} />
-          ) : (
-            <Moon className="h-[15px] w-[15px]" strokeWidth={1.7} />
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')}
-          className="inline-flex h-8 min-w-[34px] items-center justify-center rounded-lg px-2 text-[12px] font-semibold tracking-[0.02em] text-[var(--text-secondary)] transition-colors duration-150 hover:bg-black/[0.05] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.07]"
-          title={lang === 'vi' ? 'Đổi ngôn ngữ' : 'Switch language'}
-          aria-label={
-            lang === 'vi'
-              ? `Đổi ngôn ngữ (${lang.toUpperCase()})`
-              : `Switch language (${lang.toUpperCase()})`
-          }
-        >
-          {lang.toUpperCase()}
-        </button>
-
-        {isDesktop && (
-          <>
-            <span aria-hidden="true" className="mx-1 h-3.5 w-px bg-[var(--border-hairline)]" />
-            <div className="flex items-center gap-0.5">
-              <button
-                type="button"
-                onClick={() => void minimizeAppWindow()}
-                title={lang === 'vi' ? 'Thu nhỏ' : 'Minimize'}
-                aria-label={lang === 'vi' ? 'Thu nhỏ' : 'Minimize'}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-black/[0.06] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.08]"
-              >
-                <Minus className="h-3.5 w-3.5" strokeWidth={1.75} />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  void toggleMaximizeAppWindow().then(setIsMaximized);
-                }}
-                title={
-                  isMaximized
-                    ? lang === 'vi'
-                      ? 'Khôi phục'
-                      : 'Restore'
-                    : lang === 'vi'
-                      ? 'Phóng to'
-                      : 'Maximize'
-                }
-                aria-label={
-                  isMaximized
-                    ? lang === 'vi'
-                      ? 'Khôi phục'
-                      : 'Restore'
-                    : lang === 'vi'
-                      ? 'Phóng to'
-                      : 'Maximize'
-                }
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-black/[0.06] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.08]"
-              >
-                {isMaximized ? (
-                  <RestoreWindow className="h-3.5 w-3.5" strokeWidth={1.65} />
-                ) : (
-                  <Square className="h-3 w-3" strokeWidth={1.7} />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => void closeAppWindow()}
-                title={lang === 'vi' ? 'Đóng' : 'Close'}
-                aria-label={lang === 'vi' ? 'Đóng' : 'Close'}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[#e11d48] hover:text-white"
-              >
-                <X className="h-3.5 w-3.5" strokeWidth={1.8} />
-              </button>
-            </div>
-          </>
-        )}
-      </div>
+          <button
+            type="button"
+            onClick={() => void minimizeAppWindow()}
+            title={lang === 'vi' ? 'Thu nhỏ' : 'Minimize'}
+            aria-label={lang === 'vi' ? 'Thu nhỏ' : 'Minimize'}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-black/[0.06] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.08]"
+          >
+            <Minus className="h-3.5 w-3.5" strokeWidth={1.75} />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              void toggleMaximizeAppWindow().then(setIsMaximized);
+            }}
+            title={
+              isMaximized
+                ? lang === 'vi'
+                  ? 'Khôi phục'
+                  : 'Restore'
+                : lang === 'vi'
+                  ? 'Phóng to'
+                  : 'Maximize'
+            }
+            aria-label={
+              isMaximized
+                ? lang === 'vi'
+                  ? 'Khôi phục'
+                  : 'Restore'
+                : lang === 'vi'
+                  ? 'Phóng to'
+                  : 'Maximize'
+            }
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-black/[0.06] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.08]"
+          >
+            {isMaximized ? (
+              <RestoreWindow className="h-3.5 w-3.5" strokeWidth={1.65} />
+            ) : (
+              <Square className="h-3 w-3" strokeWidth={1.7} />
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => void closeAppWindow()}
+            title={lang === 'vi' ? 'Đóng' : 'Close'}
+            aria-label={lang === 'vi' ? 'Đóng' : 'Close'}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[#e11d48] hover:text-white"
+          >
+            <X className="h-3.5 w-3.5" strokeWidth={1.8} />
+          </button>
+        </div>
+      )}
     </header>
   );
 }

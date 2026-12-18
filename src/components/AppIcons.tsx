@@ -176,6 +176,15 @@ export function Loader2(props: AppIconProps) {
   );
 }
 
+export function Lock(props: AppIconProps) {
+  return (
+    <svg {...baseProps(props)}>
+      <rect x="4.5" y="9" width="11" height="8" rx="2.2" />
+      <path d="M7 9V6.8a3 3 0 0 1 6 0V9" />
+    </svg>
+  );
+}
+
 export function Maximize2(props: AppIconProps) {
   return (
     <svg {...baseProps(props)}>

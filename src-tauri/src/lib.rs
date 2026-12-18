@@ -92,26 +92,121 @@ fn workspace_root() -> PathBuf {
     dir
 }
 
-fn find_office_exe_path(exe_name: &str) -> Option<PathBuf> {
-    let roots = [
-        r"C:\Program Files\Microsoft Office\root\Office16",
-        r"C:\Program Files (x86)\Microsoft Office\root\Office16",
-        r"C:\Program Files\Microsoft Office\Office16",
-        r"C:\Program Files (x86)\Microsoft Office\Office16",
-        r"C:\Program Files\Microsoft Office\Office15",
-        r"C:\Program Files (x86)\Microsoft Office\Office15",
-    ];
-    for r in roots {
-        let p = Path::new(r).join(exe_name);
-        if p.exists() {
-            return Some(p);
+fn expand_basic_windows_env(raw: &str) -> String {
+    let mut out = raw.to_string();
+    for var in ["ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA", "SystemDrive"] {
+        if let Ok(val) = std::env::var(var) {
+            let token = format!("%{}%", var);
+            if out.to_ascii_lowercase().contains(&token.to_ascii_lowercase()) {
+                let lower_out = out.to_ascii_lowercase();
+                let lower_tok = token.to_ascii_lowercase();
+                if let Some(pos) = lower_out.find(&lower_tok) {
+                    out.replace_range(pos..pos + token.len(), &val);
+                }
+            }
+        }
+    }
+    out
+}
+
+fn parse_reg_query_default_path(stdout: &str) -> Option<PathBuf> {
+    for line in stdout.lines() {
+        for marker in ["REG_EXPAND_SZ", "REG_SZ"] {
+            if let Some(idx) = line.find(marker) {
+                let raw = line[idx + marker.len()..].trim().trim_matches('"').trim();
+                if !raw.is_empty() {
+                    let expanded = expand_basic_windows_env(raw);
+                    return Some(PathBuf::from(expanded));
+                }
+            }
         }
     }
     None
 }
 
+#[cfg(target_os = "windows")]
+fn query_office_app_path_reg(exe_name: &str) -> Option<PathBuf> {
+    let queries: [(&str, Option<&str>); 3] = [
+        ("HKLM", None),
+        ("HKLM", Some("/reg:32")),
+        ("HKCU", None),
+    ];
+    for (hive, reg_view) in queries {
+        let reg_path = format!(
+            r"{}\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\{}",
+            hive, exe_name
+        );
+        let mut cmd = Command::new("reg");
+        cmd.args(["query", &reg_path, "/ve"]);
+        if let Some(view) = reg_view {
+            cmd.arg(view);
+        }
+        cmd.creation_flags(CREATE_NO_WINDOW);
+        if let Ok(out) = cmd.output() {
+            if out.status.success() {
+                let stdout = String::from_utf8_lossy(&out.stdout);
+                if let Some(path) = parse_reg_query_default_path(&stdout) {
+                    return Some(path);
+                }
+            }
+        }
+    }
+    None
+}
+
+fn find_office_exe_path(exe_name: &str) -> Option<PathBuf> {
+    let mut base_roots: Vec<PathBuf> = Vec::new();
+    for env_key in ["ProgramFiles", "ProgramFiles(x86)"] {
+        if let Ok(val) = std::env::var(env_key) {
+            let pb = PathBuf::from(val);
+            if !base_roots.contains(&pb) {
+                base_roots.push(pb);
+            }
+        }
+    }
+    for fallback in [r"C:\Program Files", r"C:\Program Files (x86)"] {
+        let pb = PathBuf::from(fallback);
+        if !base_roots.contains(&pb) {
+            base_roots.push(pb);
+        }
+    }
+    let subpaths = [
+        r"Microsoft Office\root\Office16",
+        r"Microsoft Office\Office16",
+        r"Microsoft Office\root\Office15",
+        r"Microsoft Office\Office15",
+    ];
+    for root in &base_roots {
+        for sub in &subpaths {
+            let p = root.join(sub).join(exe_name);
+            if p.is_file() {
+                return Some(p);
+            }
+        }
+    }
+
+    #[cfg(target_os = "windows")]
+    if let Some(reg_path) = query_office_app_path_reg(exe_name) {
+        if reg_path.is_file() {
+            return Some(reg_path);
+        }
+    }
+
+    None
+}
+
 fn find_office_binary(exe_name: &str) -> bool {
-    find_office_exe_path(exe_name).is_some()
+    if find_office_exe_path(exe_name).is_some() {
+        return true;
+    }
+    #[cfg(target_os = "windows")]
+    if let Some(reg_path) = query_office_app_path_reg(exe_name) {
+        let lower = reg_path.to_string_lossy().to_ascii_lowercase();
+        if lower.ends_with(".exe") && lower.contains("\\windowsapps\\") {
+            return true;
+        }
+    }
+    false
 }
 
 fn find_unrar_binary() -> Option<PathBuf> {
@@ -1194,5 +1289,28 @@ mod lib_tests {
         assert!(validate_https_url("https://example.com/a;rm").is_ok());
         assert!(validate_https_url("https://example.com/$(whoami)").is_err());
         assert!(validate_https_url("https://nohost").is_err());
+    }
+
+    #[test]
+    fn parse_reg_query_extracts_office_exe_paths() {
+        let standard = r#"
+HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\WINWORD.EXE
+    (Default)    REG_SZ    D:\Office\Microsoft Office\root\Office16\WINWORD.EXE
+"#;
+        assert_eq!(
+            parse_reg_query_default_path(standard),
+            Some(PathBuf::from(r"D:\Office\Microsoft Office\root\Office16\WINWORD.EXE"))
+        );
+
+        let quoted = r#"
+HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\EXCEL.EXE
+    (Default)    REG_EXPAND_SZ    "C:\Custom Office\Office16\EXCEL.EXE"
+"#;
+        assert_eq!(
+            parse_reg_query_default_path(quoted),
+            Some(PathBuf::from(r"C:\Custom Office\Office16\EXCEL.EXE"))
+        );
+
+        assert_eq!(parse_reg_query_default_path("ERROR: The system was unable to find the specified registry key."), None);
     }
 }

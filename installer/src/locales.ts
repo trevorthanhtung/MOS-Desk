@@ -21,6 +21,7 @@ export interface LocaleStrings {
     title: string;
     ready: string;
     missing: string;
+    noteSupported: string;
     hintMissing: string;
   };
   steps: [string, string, string];
@@ -105,7 +106,8 @@ export const LOCALES: Record<Lang, LocaleStrings> = {
       title: 'Kiểm tra Microsoft Office',
       ready: 'Sẵn sàng',
       missing: 'Chưa thấy',
-      hintMissing: 'Vẫn có thể cài app và luyện lý thuyết - cần Office Desktop khi mở file thực hành.',
+      noteSupported: 'Hỗ trợ Microsoft Office Desktop 2016 - 365 (không dùng WPS / Office Web).',
+      hintMissing: 'Cần Microsoft Office Desktop 2016 - 365 để thực hành (không hỗ trợ WPS / Office Web).',
     },
     steps: ['Thiết lập', 'Cài đặt', 'Hoàn tất'],
     setup: {
@@ -197,7 +199,8 @@ export const LOCALES: Record<Lang, LocaleStrings> = {
       title: 'Microsoft Office Check',
       ready: 'Detected',
       missing: 'Not found',
-      hintMissing: 'You can still install and browse study guides - Office Desktop is needed for live practice.',
+      noteSupported: 'Supports Microsoft Office Desktop 2016 - 365 (WPS / Office Web unsupported).',
+      hintMissing: 'Needs Microsoft Office Desktop 2016 - 365 for practice (WPS / Office Web unsupported).',
     },
     steps: ['Setup', 'Install', 'Finish'],
     setup: {

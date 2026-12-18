@@ -17,6 +17,7 @@ export interface SavedExamDraft {
   projectIds: string[];
   isFullExam: boolean;
   examMode: 'training' | 'testing';
+  examLang?: 'vi' | 'en';
   currentProjectIdx: number;
   currentTaskIdx: number;
   secondsLeft: number;

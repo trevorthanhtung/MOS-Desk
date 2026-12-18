@@ -53,6 +53,7 @@ import { DashboardView } from './components/DashboardView';
 import { CurriculumView } from './components/CurriculumView';
 import { ExamCenterView } from './components/ExamCenterView';
 import { ExamDockBar } from './components/ExamDockBar';
+import { ExamLanguageModal } from './components/ExamLanguageModal';
 import { QuickDrillView, type DrillSubTab } from './components/QuickDrillView';
 import { TrustCenterView } from './components/TrustCenterView';
 import { DashboardSkeleton } from './components/Skeletons';
@@ -60,8 +61,20 @@ import { AnalyticsView } from './components/AnalyticsView';
 
 const THEME_KEY = 'mos_studio_theme';
 const LANG_KEY = 'mos_studio_lang';
+const EXAM_LANG_KEY = 'mos_studio_exam_lang';
 const PROMPT_SIZE_KEY = 'mos_studio_prompt_size';
 const PROMPT_FONT_SIZES = [13, 14.5, 16, 18] as const;
+
+interface PendingSessionStart {
+  projects: ExamProject[];
+  isFullExam: boolean;
+  durationMinutes: number;
+  targetMode: 'training' | 'testing';
+  targetSubject: MosSubject;
+  switchToExamTab?: boolean;
+  initialTaskIdx?: number;
+  packMeta?: { id: string | null; titleVi: string; titleEn: string } | null;
+}
 
 export interface OfficeActivity {
   kind: 'launching' | 'switching' | 'resetting' | 'grading' | 'gradingFull';
@@ -81,11 +94,24 @@ export default function App() {
     localStorage.setItem(LANG_KEY, next);
   };
 
-  // Theme state (Dark / Light built-in)
+  // Exam session language (independent from app UI language, matching IIG/Certiport)
+  const [examLang, setExamLangState] = useState<Language>(() => {
+    const saved = localStorage.getItem(EXAM_LANG_KEY);
+    if (saved === 'en' || saved === 'vi') return saved;
+    const appSaved = localStorage.getItem(LANG_KEY);
+    return appSaved === 'en' ? 'en' : 'vi';
+  });
+  const setExamLang = (next: Language) => {
+    setExamLangState(next);
+    localStorage.setItem(EXAM_LANG_KEY, next);
+  };
+  const [pendingSessionStart, setPendingSessionStart] = useState<PendingSessionStart | null>(null);
+
+  // Theme state (Light mode by default unless explicitly saved)
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     const saved = localStorage.getItem(THEME_KEY);
     if (saved === 'dark' || saved === 'light') return saved;
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return 'light';
   });
 
   useEffect(() => {
@@ -203,7 +229,6 @@ export default function App() {
   const [examTaskTab, setExamTaskTab] = useState<'overview' | number>(0);
   const [completedTasks, setCompletedTasks] = useState<Record<string, boolean>>({});
   const [flaggedTasks, setFlaggedTasks] = useState<Record<string, boolean>>({});
-  const [struckClauses, setStruckClauses] = useState<Record<string, boolean>>({});
   const [projectSeconds, setProjectSeconds] = useState<Record<string, number>>({});
   const projectSecondsRef = useRef<Record<string, number>>({});
   projectSecondsRef.current = projectSeconds;
@@ -298,7 +323,6 @@ export default function App() {
       setWorkingPaths((prev) => ({ ...prev, [project.id]: path }));
       if (autoSplit) {
         setIsDocked(true);
-        setExamStatusMsg(dictionaries[lang].exam.splitSuccessNote);
       }
       if (reset) {
         setProjectReports((prev) => {
@@ -343,7 +367,6 @@ export default function App() {
     setExamTaskTab(options?.initialTaskIdx ?? 0);
     setCompletedTasks({});
     setFlaggedTasks({});
-    setStruckClauses({});
     setProjectSeconds({});
     setShowHint(false);
     setProjectReports({});
@@ -378,6 +401,7 @@ export default function App() {
       projectIds: sessionProjects.map((p) => p.id),
       isFullExam,
       examMode,
+      examLang,
       currentProjectIdx,
       currentTaskIdx: typeof examTaskTab === 'number' ? examTaskTab : 0,
       secondsLeft,
@@ -468,16 +492,38 @@ export default function App() {
     };
   }, []);
 
-  const handleStartFullExam = async (pack: FullMockExamPack) => {
+  const handleConfirmStartSession = async (chosenLang: Language) => {
+    const req = pendingSessionStart;
+    if (!req) return;
+    setPendingSessionStart(null);
+    setExamLang(chosenLang);
+    setExamMode(req.targetMode);
+    setSubjectFilter(req.targetSubject);
+    if (req.switchToExamTab) {
+      setActiveTab('exam');
+    }
+    await startSession(req.projects, req.isFullExam, req.durationMinutes, {
+      initialTaskIdx: req.initialTaskIdx,
+      packMeta: req.packMeta,
+    });
+  };
+
+  const handleStartFullExam = (pack: FullMockExamPack) => {
     const projects = pack.projectIds
       .map((id) => EXAM_PROJECTS.find((p) => p.id === id))
       .filter((p): p is ExamProject => Boolean(p));
-    await startSession(projects, true, pack.durationMinutes, {
+    if (projects.length === 0) return;
+    setPendingSessionStart({
+      projects,
+      isFullExam: true,
+      durationMinutes: pack.durationMinutes,
+      targetMode: examMode,
+      targetSubject: pack.subject,
       packMeta: { id: pack.id, titleVi: pack.titleVi, titleEn: pack.titleEn },
     });
   };
 
-  const handleStartCustomSession = async (
+  const handleStartCustomSession = (
     projects: ExamProject[],
     opts: {
       isFullExam: boolean;
@@ -488,13 +534,16 @@ export default function App() {
     }
   ) => {
     if (projects.length === 0) return;
-    if (opts.examMode) setExamMode(opts.examMode);
-    setSubjectFilter(projects[0].subject);
-    setActiveTab('exam');
     const totalMins = opts.isFullExam
       ? Math.min(60, Math.max(20, projects.length * 8))
       : projects[0].durationMinutes;
-    await startSession(projects, opts.isFullExam, totalMins, {
+    setPendingSessionStart({
+      projects,
+      isFullExam: opts.isFullExam,
+      durationMinutes: totalMins,
+      targetMode: opts.examMode ?? examMode,
+      targetSubject: projects[0].subject,
+      switchToExamTab: true,
       initialTaskIdx: opts.initialTaskIdx ?? 0,
       packMeta: opts.titleVi
         ? { id: null, titleVi: opts.titleVi, titleEn: opts.titleEn ?? opts.titleVi }
@@ -502,7 +551,7 @@ export default function App() {
     });
   };
 
-  const handleStartDomainDrill = async (subject: MosSubject, domainId: string) => {
+  const handleStartDomainDrill = (subject: MosSubject, domainId: string) => {
     const picks = buildCustomMockProjects(subject, 'domain', {
       count: 5,
       version,
@@ -512,7 +561,7 @@ export default function App() {
     });
     if (picks.length === 0) return;
     const domMeta = OFFICIAL_DOMAINS.find((d) => d.domainId === domainId);
-    await handleStartCustomSession(picks, {
+    handleStartCustomSession(picks, {
       isFullExam: picks.length > 1,
       examMode: 'training',
       titleVi: `Luyện ${domMeta?.nameVi ?? domainId}`,
@@ -535,6 +584,9 @@ export default function App() {
       restoredProjects.length - 1
     );
     setExamMode(draft.examMode);
+    if (draft.examLang === 'vi' || draft.examLang === 'en') {
+      setExamLang(draft.examLang);
+    }
     setSubjectFilter(draft.subject);
     setActiveTab('exam');
     setSessionProjects(restoredProjects);
@@ -547,7 +599,6 @@ export default function App() {
     setExamTaskTab(draft.currentTaskIdx ?? 0);
     setCompletedTasks(draft.completedTasks ?? {});
     setFlaggedTasks(draft.flaggedTasks ?? {});
-    setStruckClauses({});
     setProjectSeconds(draft.projectSeconds ?? {});
     setWorkingPaths(draft.workingPaths ?? {});
     setShowHint(false);
@@ -571,7 +622,7 @@ export default function App() {
     updateProgress({ ...progressRef.current, missedTasks: nextMissed });
   };
 
-  const handleQuickStartMock = async (subject: MosSubject) => {
+  const handleQuickStartMock = (subject: MosSubject) => {
     const pack =
       FULL_MOCK_EXAMS.find(
         (p) =>
@@ -586,14 +637,29 @@ export default function App() {
       setActiveTab('exam');
       return;
     }
-    setExamMode('testing');
-    setSubjectFilter(subject);
-    setActiveTab('exam');
-    await handleStartFullExam(pack);
+    const projects = pack.projectIds
+      .map((id) => EXAM_PROJECTS.find((p) => p.id === id))
+      .filter((p): p is ExamProject => Boolean(p));
+    if (projects.length === 0) return;
+    setPendingSessionStart({
+      projects,
+      isFullExam: true,
+      durationMinutes: pack.durationMinutes,
+      targetMode: 'testing',
+      targetSubject: subject,
+      switchToExamTab: true,
+      packMeta: { id: pack.id, titleVi: pack.titleVi, titleEn: pack.titleEn },
+    });
   };
 
-  const handleStartSingleProject = async (project: ExamProject) => {
-    await startSession([project], false, project.durationMinutes);
+  const handleStartSingleProject = (project: ExamProject) => {
+    setPendingSessionStart({
+      projects: [project],
+      isFullExam: false,
+      durationMinutes: project.durationMinutes,
+      targetMode: examMode,
+      targetSubject: project.subject,
+    });
   };
 
   const handleSwitchProject = async (nextIdx: number, targetTaskIdx: number = 0) => {
@@ -631,10 +697,7 @@ export default function App() {
   const handleResnapOffice = async () => {
     if (!activeProject) return;
     const stem = windowTitleHintForProject(activeProject);
-    const res = await snapOfficeSplit(activeProject.subject, stem).catch(() => null);
-    if (res?.officeSnapped) {
-      setExamStatusMsg(dictionaries[lang].exam.splitSuccessNote);
-    }
+    await snapOfficeSplit(activeProject.subject, stem).catch(() => null);
   };
 
   const handleDockToggle = async (docked: boolean) => {
@@ -731,19 +794,34 @@ export default function App() {
     });
   };
 
-  const handleRetakeFromHistory = async (entry: ScoreHistoryEntry) => {
-    setSubjectFilter(entry.subject);
-    setActiveTab('exam');
+  const handleRetakeFromHistory = (entry: ScoreHistoryEntry) => {
     const pack = FULL_MOCK_EXAMS.find((p) => p.id === entry.projectId);
     if (pack) {
-      setExamMode('testing');
-      await handleStartFullExam(pack);
+      const projects = pack.projectIds
+        .map((id) => EXAM_PROJECTS.find((p) => p.id === id))
+        .filter((p): p is ExamProject => Boolean(p));
+      if (projects.length === 0) return;
+      setPendingSessionStart({
+        projects,
+        isFullExam: true,
+        durationMinutes: pack.durationMinutes,
+        targetMode: 'testing',
+        targetSubject: entry.subject,
+        switchToExamTab: true,
+        packMeta: { id: pack.id, titleVi: pack.titleVi, titleEn: pack.titleEn },
+      });
       return;
     }
     const proj = EXAM_PROJECTS.find((p) => p.id === entry.projectId);
     if (proj) {
-      setExamMode('training');
-      await handleStartSingleProject(proj);
+      setPendingSessionStart({
+        projects: [proj],
+        isFullExam: false,
+        durationMinutes: proj.durationMinutes,
+        targetMode: 'training',
+        targetSubject: entry.subject,
+        switchToExamTab: true,
+      });
     }
   };
 
@@ -799,8 +877,8 @@ export default function App() {
       const res = await focusExcelSheet(targetPath, sheetName);
       setExamStatusMsg(
         res.focused
-          ? `${dictionaries[lang].exam.sheetFocusedNote} "${sheetName}".`
-          : `${dictionaries[lang].exam.sheetNotFoundNote} "${sheetName}".`
+          ? `${dictionaries[examLang].exam.sheetFocusedNote} "${sheetName}".`
+          : `${dictionaries[examLang].exam.sheetNotFoundNote} "${sheetName}".`
       );
     } catch (err) {
       setExamStatusMsg(String(err));
@@ -826,7 +904,7 @@ export default function App() {
         total,
         new Date().toISOString()
       );
-      setExamStatusMsg(`${dictionaries[lang].exam.guidedSummaryTitle}: ${done}/${total}`);
+      setExamStatusMsg(`${dictionaries[examLang].exam.guidedSummaryTitle}: ${done}/${total}`);
       return;
     }
     setGrading(true);
@@ -849,7 +927,7 @@ export default function App() {
         }
         return next;
       });
-      setExamStatusMsg(dictionaries[lang].exam.comAutoSavedNote);
+      setExamStatusMsg(dictionaries[examLang].exam.comAutoSavedNote);
       if (undockAfter && isDocked) {
         await handleDockToggle(false);
       }
@@ -908,7 +986,7 @@ export default function App() {
         new Date().toISOString()
       );
       setExamStatusMsg(
-        `${dictionaries[lang].exam.guidedSummaryTitle}: ${done}/${allTasks.length}`
+        `${dictionaries[examLang].exam.guidedSummaryTitle}: ${done}/${allTasks.length}`
       );
       return;
     }
@@ -979,13 +1057,13 @@ export default function App() {
       return;
     }
     autoSubmittedRef.current = true;
-    setExamStatusMsg(dictionaries[lang].exam.timeUpNote);
+    setExamStatusMsg(dictionaries[examLang].exam.timeUpNote);
     if (isFullExam) {
       void handleFinishFullExam();
     } else {
       void handleGradeCurrentProject(true);
     }
-  }, [examMode, sessionProjects.length, fullExamReport, grading, secondsLeft, isFullExam, lang]);
+  }, [examMode, sessionProjects.length, fullExamReport, grading, secondsLeft, isFullExam, examLang]);
 
   const closeExamSession = () => {
     const activeSubject = sessionProjects[0]?.subject;
@@ -998,7 +1076,6 @@ export default function App() {
     autoSubmittedRef.current = false;
     setCompletedTasks({});
     setFlaggedTasks({});
-    setStruckClauses({});
     setProjectSeconds({});
     setShowHint(false);
     setProjectReports({});
@@ -1057,11 +1134,12 @@ export default function App() {
   };
 
   const ctxValue = { lang, setLang, t: dictionaries[lang] };
+  const examCtxValue = { lang: examLang, setLang: setExamLang, t: dictionaries[examLang] };
 
   // Compact Always-On-Top Certiport Compass Exam Bar (Win32 Split Screen Mode!)
   if (isDocked && activeProject && !fullExamReport) {
     return (
-      <LanguageContext.Provider value={ctxValue}>
+      <LanguageContext.Provider value={examCtxValue}>
         <ExamDockBar
           version={version}
           projects={sessionProjects}
@@ -1076,7 +1154,6 @@ export default function App() {
           activeTab={examTaskTab}
           completedTasks={completedTasks}
           flaggedTasks={flaggedTasks}
-          struckClauses={struckClauses}
           showHint={showHint}
           grading={grading}
           checkingTask={checkingTask}
@@ -1098,9 +1175,6 @@ export default function App() {
           }
           onToggleFlag={(id) =>
             setFlaggedTasks((prev) => ({ ...prev, [id]: !prev[id] }))
-          }
-          onToggleStrikeClause={(key) =>
-            setStruckClauses((prev) => ({ ...prev, [key]: !prev[key] }))
           }
           onToggleHint={() => setShowHint((h) => !h)}
           onCheckTask={handleCheckSingleTask}
@@ -1146,8 +1220,6 @@ export default function App() {
               onChangeVersion={setVersion}
               subjectFilter={subjectFilter}
               onChangeSubject={setSubjectFilter}
-              theme={theme}
-              onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
               focusMode={isExamFocusMode}
               hideContextFilters={
                 activeTab === 'analytics' ||
@@ -1193,7 +1265,10 @@ export default function App() {
             )}
 
             {activeTab === 'exam' && (
-              <ExamCenterView
+              <LanguageContext.Provider
+                value={sessionProjects.length > 0 && !fullExamReport ? examCtxValue : ctxValue}
+              >
+                <ExamCenterView
                 version={version}
                 subjectFilter={subjectFilter}
                 candidateName={progress.partnerName}
@@ -1209,7 +1284,6 @@ export default function App() {
                 activeTab={examTaskTab}
                 completedTasks={completedTasks}
                 flaggedTasks={flaggedTasks}
-                struckClauses={struckClauses}
                 showHint={showHint}
                 workingPath={activeProject ? workingPaths[activeProject.id] ?? '' : ''}
                 grading={grading}
@@ -1261,9 +1335,6 @@ export default function App() {
                 onToggleFlag={(id) =>
                   setFlaggedTasks((prev) => ({ ...prev, [id]: !prev[id] }))
                 }
-                onToggleStrikeClause={(key) =>
-                  setStruckClauses((prev) => ({ ...prev, [key]: !prev[key] }))
-                }
                 onToggleHint={() => setShowHint((h) => !h)}
                 onCheckTask={handleCheckSingleTask}
                 onFocusSheet={handleFocusExcelSheet}
@@ -1279,6 +1350,7 @@ export default function App() {
                   setSessionProjects([]);
                 }}
               />
+              </LanguageContext.Provider>
             )}
 
             {activeTab === 'analytics' && (
@@ -1316,6 +1388,8 @@ export default function App() {
                 envInfo={envInfo}
                 envReady={envReady}
                 progress={progress}
+                theme={theme}
+                onChangeTheme={setTheme}
                 updateInfo={updateInfo}
                 onUpdateInfoChange={setUpdateInfo}
                 onImportProgress={updateProgress}
@@ -1329,6 +1403,28 @@ export default function App() {
           </main>
         </div>
       </div>
+
+      {pendingSessionStart && (
+        <ExamLanguageModal
+          title={
+            pendingSessionStart.packMeta
+              ? lang === 'vi'
+                ? pendingSessionStart.packMeta.titleVi
+                : pendingSessionStart.packMeta.titleEn
+              : lang === 'vi'
+                ? pendingSessionStart.projects[0].titleVi
+                : pendingSessionStart.projects[0].titleEn
+          }
+          subject={pendingSessionStart.targetSubject}
+          examMode={pendingSessionStart.targetMode}
+          projectCount={pendingSessionStart.projects.length}
+          taskCount={pendingSessionStart.projects.reduce((acc, p) => acc + p.tasks.length, 0)}
+          durationMinutes={pendingSessionStart.durationMinutes}
+          defaultLang={examLang}
+          onConfirm={handleConfirmStartSession}
+          onCancel={() => setPendingSessionStart(null)}
+        />
+      )}
     </LanguageContext.Provider>
   );
 }

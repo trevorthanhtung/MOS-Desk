@@ -209,16 +209,20 @@ fn detect_office_app(exe_name: &str) -> bool {
 
     #[cfg(target_os = "windows")]
     {
-        let reg_path = format!(
-            r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\{}",
-            exe_name
-        );
-        if let Ok(out) = hidden_command("reg")
-            .args(["query", &reg_path, "/ve"])
-            .output()
-        {
-            if out.status.success() {
-                return true;
+        for (hive, reg_view) in [("HKLM", None), ("HKLM", Some("/reg:32")), ("HKCU", None)] {
+            let reg_path = format!(
+                r"{}\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\{}",
+                hive, exe_name
+            );
+            let mut cmd = hidden_command("reg");
+            cmd.args(["query", &reg_path, "/ve"]);
+            if let Some(view) = reg_view {
+                cmd.arg(view);
+            }
+            if let Ok(out) = cmd.output() {
+                if out.status.success() {
+                    return true;
+                }
             }
         }
     }

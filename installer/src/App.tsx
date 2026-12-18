@@ -785,11 +785,9 @@ export default function App() {
               </div>
             ))}
           </div>
-          {anyOfficeMissing && (
-            <p className="mt-1.5 text-[10.5px] leading-snug text-[var(--text-muted)]">
-              {t.officeDetector.hintMissing}
-            </p>
-          )}
+          <p className="mt-1.5 text-[10.5px] leading-snug text-[var(--text-muted)]">
+            {anyOfficeMissing ? t.officeDetector.hintMissing : t.officeDetector.noteSupported}
+          </p>
         </div>
         )}
       </aside>

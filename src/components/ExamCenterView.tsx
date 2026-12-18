@@ -57,7 +57,6 @@ interface ExamCenterViewProps {
   activeTab: 'overview' | number;
   completedTasks: Record<string, boolean>;
   flaggedTasks: Record<string, boolean>;
-  struckClauses?: Record<string, boolean>;
   showHint: boolean;
   workingPath: string;
   grading: boolean;
@@ -103,7 +102,6 @@ interface ExamCenterViewProps {
   onSelectTab: (tab: 'overview' | number) => void;
   onToggleComplete: (taskId: string) => void;
   onToggleFlag: (taskId: string) => void;
-  onToggleStrikeClause?: (clauseKey: string) => void;
   onToggleHint: () => void;
   onCheckTask: (taskId: string) => void;
   onFocusSheet: (sheetName: string) => void;
@@ -257,7 +255,6 @@ export function ExamCenterView({
   activeTab,
   completedTasks,
   flaggedTasks,
-  struckClauses,
   showHint,
   workingPath: _workingPath,
   grading,
@@ -294,7 +291,6 @@ export function ExamCenterView({
   onSelectTab,
   onToggleComplete,
   onToggleFlag,
-  onToggleStrikeClause,
   onToggleHint,
   onCheckTask,
   onFocusSheet,
@@ -1762,10 +1758,7 @@ export function ExamCenterView({
           </span>
         </div>
       ) : (
-        statusMsg &&
-        statusMsg !== t.exam.splitSuccessNote && (
-          <p className="text-xs text-[var(--text-muted)]">{statusMsg}</p>
-        )
+        statusMsg && <p className="text-xs text-[var(--text-muted)]">{statusMsg}</p>
       )}
 
       {/* Task Workspace Card — 1:1 synced with ExamDockBar */}
@@ -1898,14 +1891,11 @@ export function ExamCenterView({
 
                     <p
                       style={{ fontSize: `${promptFontSize}px` }}
-                      className="leading-relaxed text-[var(--text-primary)]"
+                      className="select-text leading-relaxed text-[var(--text-primary)]"
                     >
                       <PromptText
                         text={lang === 'vi' ? task.instructionVi : task.instructionEn}
                         copyable={examMode === 'training'}
-                        taskKey={task.id}
-                        struckClauses={struckClauses}
-                        onToggleStrike={onToggleStrikeClause}
                       />
                     </p>
 
