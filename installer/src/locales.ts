@@ -19,8 +19,7 @@ export interface LocaleStrings {
   };
   officeDetector: {
     title: string;
-    ready: string;
-    missing: string;
+    missingPrefix: string;
     noteSupported: string;
     hintMissing: string;
   };
@@ -103,9 +102,8 @@ export const LOCALES: Record<Lang, LocaleStrings> = {
       offlineDesc: 'Không cần Internet, lưu tiến độ cục bộ',
     },
     officeDetector: {
-      title: 'Kiểm tra Microsoft Office',
-      ready: 'Sẵn sàng',
-      missing: 'Chưa thấy',
+      title: 'Yêu cầu Microsoft Office',
+      missingPrefix: 'Chưa phát hiện:',
       noteSupported: 'Hỗ trợ Microsoft Office Desktop 2016 - 365 (không dùng WPS / Office Web).',
       hintMissing: 'Cần Microsoft Office Desktop 2016 - 365 để thực hành (không hỗ trợ WPS / Office Web).',
     },
@@ -196,9 +194,8 @@ export const LOCALES: Record<Lang, LocaleStrings> = {
       offlineDesc: 'No internet required, local progress storage',
     },
     officeDetector: {
-      title: 'Microsoft Office Check',
-      ready: 'Detected',
-      missing: 'Not found',
+      title: 'Microsoft Office Requirement',
+      missingPrefix: 'Not detected:',
       noteSupported: 'Supports Microsoft Office Desktop 2016 - 365 (WPS / Office Web unsupported).',
       hintMissing: 'Needs Microsoft Office Desktop 2016 - 365 for practice (WPS / Office Web unsupported).',
     },
