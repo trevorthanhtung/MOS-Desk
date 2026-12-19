@@ -1,4 +1,15 @@
 import { useId, useState } from 'react';
+import {
+  Award,
+  BarChart2,
+  BookOpen,
+  Coffee,
+  Home,
+  MessageSquare,
+  PanelLeft,
+  Settings,
+  Zap,
+} from 'lucide-react';
 import { ArrowUpRight, X } from './AppIcons';
 import { useTranslation } from '../locales';
 import { openExternalUrl, type EnvironmentInfo, type MosVersion } from '../lib/tauri';
@@ -26,185 +37,32 @@ interface SidebarProps {
   onCloseMobile?: () => void;
 }
 
-/**
- * Apple SF Symbols-inspired soft, rounded sidebar icons.
- */
-function SidebarToggleIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.65}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <rect x="2.5" y="3.5" width="15" height="13" rx="3.4" />
-      <line x1="7.4" y1="4" x2="7.4" y2="16" />
-      <line x1="4.7" y1="7.2" x2="5.4" y2="7.2" />
-      <line x1="4.7" y1="9.8" x2="5.4" y2="9.8" />
-    </svg>
-  );
-}
-
 function SidebarNavIcon({ tab, active }: { tab: NavTab; active: boolean }) {
-  const cls = `h-[18px] w-[18px] shrink-0 transition-colors duration-150 ${
+  const cls = `h-[17px] w-[17px] shrink-0 transition-colors duration-150 ${
     active
-      ? 'text-[#2563eb] dark:text-[#60a5fa]'
+      ? 'text-[var(--text-primary)]'
       : 'text-[var(--text-muted)] group-hover:text-[var(--text-primary)]'
   }`;
+  const sw = active ? 1.85 : 1.65;
 
-  const fillOpacity = active ? 0.18 : 0;
-
-  if (tab === 'dashboard') {
-    return (
-      <svg viewBox="0 0 20 20" fill="none" className={cls} aria-hidden="true">
-        <rect x="2.75" y="2.75" width="6.25" height="6.25" rx="2.1" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth="1.6" />
-        <rect x="11" y="2.75" width="6.25" height="6.25" rx="2.1" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth="1.6" />
-        <rect x="2.75" y="11" width="6.25" height="6.25" rx="2.1" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth="1.6" />
-        <rect x="11" y="11" width="6.25" height="6.25" rx="2.1" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth="1.6" />
-      </svg>
-    );
+  switch (tab) {
+    case 'dashboard':
+      return <Home className={cls} strokeWidth={sw} aria-hidden="true" />;
+    case 'curriculum':
+      return <BookOpen className={cls} strokeWidth={sw} aria-hidden="true" />;
+    case 'drill':
+      return <Zap className={cls} strokeWidth={sw} aria-hidden="true" />;
+    case 'exam':
+      return <Award className={cls} strokeWidth={sw} aria-hidden="true" />;
+    case 'analytics':
+      return <BarChart2 className={cls} strokeWidth={sw} aria-hidden="true" />;
+    case 'donate':
+      return <Coffee className={cls} strokeWidth={sw} aria-hidden="true" />;
+    case 'feedback':
+      return <MessageSquare className={cls} strokeWidth={sw} aria-hidden="true" />;
+    default:
+      return <Settings className={cls} strokeWidth={sw} aria-hidden="true" />;
   }
-
-  if (tab === 'curriculum') {
-    return (
-      <svg viewBox="0 0 20 20" fill="none" className={cls} aria-hidden="true">
-        <path
-          d="M10 5.4C8.4 4.15 5.9 3.65 3.6 4.1C3.1 4.2 2.75 4.65 2.75 5.15V14.5C2.75 15.15 3.35 15.65 4 15.5C6.15 15.05 8.45 15.45 10 16.6C11.55 15.45 13.85 15.05 16 15.5C16.65 15.65 17.25 15.15 17.25 14.5V5.15C17.25 4.65 16.9 4.2 16.4 4.1C14.1 3.65 11.6 4.15 10 5.4Z"
-          fill="currentColor"
-          fillOpacity={fillOpacity}
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <line x1="10" y1="5.5" x2="10" y2="16.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    );
-  }
-
-  if (tab === 'drill') {
-    return (
-      <svg viewBox="0 0 20 20" fill="none" className={cls} aria-hidden="true">
-        <circle
-          cx="10"
-          cy="10.75"
-          r="6.75"
-          fill="currentColor"
-          fillOpacity={fillOpacity}
-          stroke="currentColor"
-          strokeWidth="1.6"
-        />
-        <path
-          d="M10 7.4V10.75L12.3 12.2"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <line x1="8.2" y1="2.5" x2="11.8" y2="2.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      </svg>
-    );
-  }
-
-  if (tab === 'exam') {
-    return (
-      <svg viewBox="0 0 20 20" fill="none" className={cls} aria-hidden="true">
-        <circle
-          cx="10"
-          cy="8.3"
-          r="5.3"
-          fill="currentColor"
-          fillOpacity={fillOpacity}
-          stroke="currentColor"
-          strokeWidth="1.6"
-        />
-        <path
-          d="M6.8 12.7L6.1 17.3L10 15.3L13.9 17.3L13.2 12.7"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M8.1 8.4L9.4 9.7L12 7.1"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
-  }
-
-  if (tab === 'analytics') {
-    return (
-      <svg viewBox="0 0 20 20" fill="none" className={cls} aria-hidden="true">
-        <rect x="3.2" y="10.2" width="3.2" height="6.3" rx="1.1" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth="1.6" />
-        <rect x="8.4" y="6.6" width="3.2" height="9.9" rx="1.1" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth="1.6" />
-        <rect x="13.6" y="3.5" width="3.2" height="13" rx="1.1" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth="1.6" />
-      </svg>
-    );
-  }
-
-  if (tab === 'donate') {
-    return (
-      <svg viewBox="0 0 20 20" fill="none" className={cls} aria-hidden="true">
-        <path
-          d="M4 8.2H13.6V12.1C13.6 14.3 11.8 16.1 9.6 16.1H8C5.8 16.1 4 14.3 4 12.1V8.2Z"
-          fill="currentColor"
-          fillOpacity={fillOpacity}
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M13.6 9.1H14.9C16 9.1 16.9 10 16.9 11.1C16.9 12.2 16 13.1 14.9 13.1H13.6"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-        <path
-          d="M7 4.2C7 4.9 7.5 5.2 7.5 5.9M10.4 4.2C10.4 4.9 10.9 5.2 10.9 5.9"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
-  }
-
-  if (tab === 'feedback') {
-    return (
-      <svg viewBox="0 0 20 20" fill="none" className={cls} aria-hidden="true">
-        <path
-          d="M3.25 6.4C3.25 4.7 4.65 3.3 6.35 3.3H13.65C15.35 3.3 16.75 4.7 16.75 6.4V11.3C16.75 13 15.35 14.4 13.65 14.4H8.6L5.1 16.8C4.7 17.08 4.15 16.8 4.15 16.3V14.1C3.6 13.5 3.25 12.45 3.25 11.3V6.4Z"
-          fill="currentColor"
-          fillOpacity={fillOpacity}
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="7.4" cy="8.9" r="0.9" fill="currentColor" />
-        <circle cx="10" cy="8.9" r="0.9" fill="currentColor" />
-        <circle cx="12.6" cy="8.9" r="0.9" fill="currentColor" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg viewBox="0 0 20 20" fill="none" className={cls} aria-hidden="true">
-      <path d="M3.25 6.5H10.5M14.5 6.5H16.75" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      <circle cx="12.5" cy="6.5" r="2.1" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth="1.6" />
-      <path d="M3.25 13.5H5.5M9.5 13.5H16.75" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      <circle cx="7.5" cy="13.5" r="2.1" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth="1.6" />
-    </svg>
-  );
 }
 
 function SidebarWaveBackground() {
@@ -400,15 +258,15 @@ export function Sidebar({
               title={toggleTitle}
               aria-label={toggleTitle}
               aria-expanded={false}
-              className="group relative flex h-9 w-full items-center justify-center rounded-[10px] border border-transparent transition-colors duration-150 hover:bg-[#2563eb]/[0.07] dark:hover:bg-[#60a5fa]/[0.12]"
+              className="group relative flex h-9 w-full items-center justify-center rounded-[10px] border border-transparent transition-colors duration-150 hover:bg-black/[0.045] dark:hover:bg-white/[0.06]"
             >
               <img
                 src="/logo-mark.png"
                 alt={t.app.name}
                 className="h-7 w-7 rounded-lg object-contain transition-opacity duration-150 group-hover:opacity-0"
               />
-              <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[var(--text-muted)] opacity-0 transition-all duration-150 group-hover:text-[#2563eb] group-hover:opacity-100 dark:group-hover:text-[#60a5fa]">
-                <SidebarToggleIcon className="h-[18px] w-[18px]" />
+              <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[var(--text-muted)] opacity-0 transition-all duration-150 group-hover:text-[var(--text-primary)] group-hover:opacity-100">
+                <PanelLeft className="h-[17px] w-[17px]" strokeWidth={1.65} />
               </span>
             </button>
           ) : (
@@ -417,9 +275,9 @@ export function Sidebar({
                 <img
                   src="/logo-mark.png"
                   alt={t.app.name}
-                  className="h-8 w-8 shrink-0 rounded-lg object-contain"
+                  className="h-7 w-7 shrink-0 rounded-lg object-contain"
                 />
-                <div className="truncate text-[15.5px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+                <div className="truncate text-[15px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
                   {t.app.name}
                 </div>
               </div>
@@ -430,7 +288,7 @@ export function Sidebar({
                     type="button"
                     onClick={onCloseMobile}
                     aria-label={t.topbar.closeMenu}
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-black/[0.05] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.06]"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[var(--text-muted)] transition-colors hover:bg-black/[0.045] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.06]"
                   >
                     <X className="h-4 w-4" strokeWidth={1.6} />
                   </button>
@@ -442,18 +300,18 @@ export function Sidebar({
                   title={toggleTitle}
                   aria-label={toggleTitle}
                   aria-expanded={true}
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[var(--text-muted)] transition-colors duration-150 hover:bg-[#2563eb]/[0.07] hover:text-[#2563eb] dark:hover:bg-[#60a5fa]/[0.12] dark:hover:text-[#60a5fa]"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[var(--text-muted)] transition-colors duration-150 hover:bg-black/[0.045] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.06]"
                 >
-                  <SidebarToggleIcon className="h-[18px] w-[18px]" />
+                  <PanelLeft className="h-[17px] w-[17px]" strokeWidth={1.65} />
                 </button>
               )}
             </>
           )}
         </div>
 
-        {/* Navigation links — modern duotone glyphs + clean tinted active state */}
+        {/* Navigation links — clean monochrome active pill */}
         <nav
-          className="relative z-10 flex-1 space-y-0.5 px-2.5 pt-2"
+          className="relative z-10 flex-1 space-y-1 px-2.5 pt-2"
           aria-label={lang === 'vi' ? 'Điều hướng chính' : 'Main navigation'}
         >
           {items.map((item) => {
@@ -466,12 +324,12 @@ export function Sidebar({
                 aria-current={active ? 'page' : undefined}
                 title={isCollapsed ? item.label : undefined}
                 aria-label={isCollapsed ? item.label : undefined}
-                className={`group relative flex h-9 w-full items-center rounded-[10px] text-left text-[13px] font-medium tracking-[-0.008em] transition-colors duration-150 ${
-                  isCollapsed ? 'justify-center px-0' : 'gap-2.5 px-2.5'
+                className={`group relative flex h-9 w-full items-center rounded-[10px] text-left text-[13.5px] tracking-[-0.01em] transition-colors duration-150 ${
+                  isCollapsed ? 'justify-center px-0' : 'gap-3 px-3'
                 } ${
                   active
-                    ? 'nav-pill-active'
-                    : 'border border-transparent text-[var(--text-secondary)] hover:bg-black/[0.04] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.05]'
+                    ? 'nav-pill-active font-semibold'
+                    : 'border border-transparent font-medium text-[var(--text-secondary)] hover:bg-black/[0.04] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.05]'
                 }`}
               >
                 <SidebarNavIcon tab={item.id} active={active} />
@@ -481,7 +339,7 @@ export function Sidebar({
           })}
         </nav>
 
-        {/* Refined seamless bottom utility footer — text-only when expanded, duotone icons when collapsed */}
+        {/* Refined seamless bottom utility footer */}
         <div className="relative z-10 px-2.5 pb-3.5 pt-2">
           <div className="space-y-0.5">
             <button
@@ -490,12 +348,12 @@ export function Sidebar({
               aria-current={activeTab === 'donate' ? 'page' : undefined}
               title={isCollapsed ? t.trust.donateBtn : undefined}
               aria-label={isCollapsed ? t.trust.donateBtn : undefined}
-              className={`group flex w-full items-center rounded-[10px] text-left font-medium transition-colors duration-150 ${
-                isCollapsed ? 'h-9 justify-center px-0' : 'h-8 px-2.5 text-[12.5px]'
+              className={`group flex w-full items-center rounded-[10px] text-left transition-colors duration-150 ${
+                isCollapsed ? 'h-9 justify-center px-0' : 'h-8 px-3 text-[12.5px]'
               } ${
                 activeTab === 'donate'
-                  ? 'nav-pill-active'
-                  : 'border border-transparent text-[var(--text-muted)] hover:bg-black/[0.04] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.06]'
+                  ? 'nav-pill-active font-semibold'
+                  : 'border border-transparent font-medium text-[var(--text-muted)] hover:bg-black/[0.04] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.05]'
               }`}
             >
               {isCollapsed ? (
@@ -511,12 +369,12 @@ export function Sidebar({
               aria-current={activeTab === 'feedback' ? 'page' : undefined}
               title={isCollapsed ? t.trust.feedbackBtn : undefined}
               aria-label={isCollapsed ? t.trust.feedbackBtn : undefined}
-              className={`group flex w-full items-center rounded-[10px] text-left font-medium transition-colors duration-150 ${
-                isCollapsed ? 'h-9 justify-center px-0' : 'h-8 px-2.5 text-[12.5px]'
+              className={`group flex w-full items-center rounded-[10px] text-left transition-colors duration-150 ${
+                isCollapsed ? 'h-9 justify-center px-0' : 'h-8 px-3 text-[12.5px]'
               } ${
                 activeTab === 'feedback'
-                  ? 'nav-pill-active'
-                  : 'border border-transparent text-[var(--text-muted)] hover:bg-black/[0.04] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.06]'
+                  ? 'nav-pill-active font-semibold'
+                  : 'border border-transparent font-medium text-[var(--text-muted)] hover:bg-black/[0.04] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.05]'
               }`}
             >
               {isCollapsed ? (
@@ -532,12 +390,12 @@ export function Sidebar({
               aria-current={activeTab === 'privacy' ? 'page' : undefined}
               title={isCollapsed ? t.trust.privacyBtn : undefined}
               aria-label={isCollapsed ? t.trust.privacyBtn : undefined}
-              className={`group relative flex w-full items-center rounded-[10px] text-left font-medium transition-colors duration-150 ${
-                isCollapsed ? 'h-9 justify-center px-0' : 'h-8 justify-between px-2.5 text-[12.5px]'
+              className={`group relative flex w-full items-center rounded-[10px] text-left transition-colors duration-150 ${
+                isCollapsed ? 'h-9 justify-center px-0' : 'h-8 justify-between px-3 text-[12.5px]'
               } ${
                 activeTab === 'privacy'
-                  ? 'nav-pill-active'
-                  : 'border border-transparent text-[var(--text-muted)] hover:bg-black/[0.04] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.06]'
+                  ? 'nav-pill-active font-semibold'
+                  : 'border border-transparent font-medium text-[var(--text-muted)] hover:bg-black/[0.04] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.05]'
               }`}
             >
               {isCollapsed ? (

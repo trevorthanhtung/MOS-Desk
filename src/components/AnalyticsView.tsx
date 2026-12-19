@@ -82,7 +82,7 @@ export function AnalyticsView({
     const subjects: MosSubject[] = ['word', 'excel', 'powerpoint'];
 
     return (
-      <div className="mx-auto max-w-[1160px] space-y-5 px-6 py-6 sm:px-8">
+      <div className="mx-auto w-full max-w-[1380px] space-y-5 px-4 pt-3 pb-10 sm:px-7">
         <div className="flex items-center gap-3">
           <span className="h-6 w-1 rounded-full bg-[#2563eb]" />
           <h1 className="text-[22px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
@@ -102,7 +102,7 @@ export function AnalyticsView({
                 key={sub}
                 type="button"
                 onClick={() => onSelectSubject(sub)}
-                className="surface-card group flex min-h-[196px] flex-col justify-between p-5 text-left transition-colors hover:border-[var(--border-strong)]"
+                className="surface-card group flex min-h-[196px] flex-col justify-between rounded-2xl p-5 text-left transition-colors hover:border-[var(--border-strong)]"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
@@ -177,7 +177,7 @@ export function AnalyticsView({
 
         {/* Full Graded Score History across subjects */}
         {allScores.length > 0 && (
-          <section className="surface-card p-5">
+          <section className="surface-card rounded-2xl p-5">
             <div className="mb-3 flex items-center justify-between gap-2">
               <h2 className="text-[14px] font-semibold text-[var(--text-primary)]">
                 {t.dashboard.recentScores}{' '}
@@ -286,7 +286,7 @@ export function AnalyticsView({
   const subjectLabel = subjectNames[activeSubject];
 
   return (
-    <div className="mx-auto max-w-[1160px] space-y-5 px-6 py-6 sm:px-8">
+    <div className="mx-auto w-full max-w-[1380px] space-y-5 px-4 pt-3 pb-10 sm:px-7">
       {/* Clean Header with explicit Back action */}
       <div className="space-y-2">
         <button
@@ -308,7 +308,7 @@ export function AnalyticsView({
       </div>
 
       {/* Unified 4-Column Stat Strip */}
-      <div className="surface-card grid grid-cols-2 divide-x divide-y divide-[var(--border-hairline)] overflow-hidden sm:grid-cols-4 sm:divide-y-0">
+      <div className="surface-card grid grid-cols-2 divide-x divide-y divide-[var(--border-hairline)] overflow-hidden rounded-2xl sm:grid-cols-4 sm:divide-y-0">
         <div className="px-5 py-4">
           <div className="text-[12px] font-medium text-[var(--text-muted)]">
             {t.analytics.projectedScore}
@@ -405,7 +405,7 @@ export function AnalyticsView({
       {/* Main Balanced 2-Column Analytical Grid */}
       <div className="grid items-start gap-5 lg:grid-cols-12">
         {/* Left: Subject Score Trend Chart */}
-        <section className="surface-card flex flex-col p-5 lg:col-span-5">
+        <section className="surface-card flex flex-col rounded-2xl p-5 lg:col-span-5">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="text-[14px] font-semibold text-[var(--text-primary)]">
               {t.dashboard.scoreTrendTitle}
@@ -558,7 +558,7 @@ export function AnalyticsView({
         </section>
 
         {/* Right: 5 Official Skill Areas for Selected Subject */}
-        <section className="surface-card p-5 lg:col-span-7">
+        <section className="surface-card rounded-2xl p-5 lg:col-span-7">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="text-[14px] font-semibold text-[var(--text-primary)]">
               {lang === 'vi' ? 'Theo nhóm kỹ năng' : 'By skill area'}
