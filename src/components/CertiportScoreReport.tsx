@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, Check, X } from './AppIcons';
 import { useTranslation } from '../locales';
 import { EXAM_PROJECTS } from '../data/exams';
@@ -67,6 +67,11 @@ export function CertiportScoreReport({
   const { lang, t } = useTranslation();
   const [selectedProjIdx, setSelectedProjIdx] = useState(0);
   const [onlyFailed, setOnlyFailed] = useState(defaultOnlyFailed);
+
+  useEffect(() => {
+    setSelectedProjIdx(0);
+    setOnlyFailed(defaultOnlyFailed);
+  }, [fullReport?.gradedAt, singleReport?.gradedAt, defaultOnlyFailed]);
 
   const isFull = Boolean(fullReport);
   const score = fullReport ? fullReport.score : singleReport?.score ?? 0;

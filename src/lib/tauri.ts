@@ -6,6 +6,7 @@ export type MosVersion = '2016' | '2019' | '365';
 export type MosSubject = 'word' | 'excel' | 'powerpoint';
 
 export interface EnvironmentInfo {
+  appVersion: string;
   hasWord: boolean;
   hasExcel: boolean;
   hasPowerpoint: boolean;
@@ -130,6 +131,7 @@ export function isTauriDesktop(): boolean {
 export async function getEnvironmentInfo(): Promise<EnvironmentInfo> {
   if (!isTauriDesktop()) {
     return {
+      appVersion: '1.0.0',
       hasWord: false,
       hasExcel: false,
       hasPowerpoint: false,

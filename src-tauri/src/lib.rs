@@ -26,6 +26,7 @@ const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct EnvironmentInfo {
+    pub app_version: String,
     pub has_word: bool,
     pub has_excel: bool,
     pub has_powerpoint: bool,
@@ -257,6 +258,7 @@ fn detect_default_vault_dir(app: Option<&AppHandle>) -> Option<PathBuf> {
             }
         }
     }
+    #[cfg(debug_assertions)]
     candidates.push(PathBuf::from(
         r"D:\01_STUDY_TDTU\KHÁC\MOS\MOS\GIAO TRINH MOS 2016",
     ));
@@ -418,8 +420,9 @@ fn extract_zip_to_dir(zip_path: &Path, dest_dir: &Path) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn get_environment_info(app: AppHandle) -> EnvironmentInfo {
-    EnvironmentInfo {
+async fn get_environment_info(app: AppHandle) -> EnvironmentInfo {
+    tauri::async_runtime::spawn_blocking(move || EnvironmentInfo {
+        app_version: env!("CARGO_PKG_VERSION").to_string(),
         has_word: find_office_binary("WINWORD.EXE"),
         has_excel: find_office_binary("EXCEL.EXE"),
         has_powerpoint: find_office_binary("POWERPNT.EXE"),
@@ -430,7 +433,20 @@ fn get_environment_info(app: AppHandle) -> EnvironmentInfo {
         workspace_dir: workspace_root().to_string_lossy().to_string(),
         detected_vault_dir: detect_default_vault_dir(Some(&app))
             .map(|p| p.to_string_lossy().to_string()),
-    }
+    })
+    .await
+    .unwrap_or_else(|_| EnvironmentInfo {
+        app_version: env!("CARGO_PKG_VERSION").to_string(),
+        has_word: false,
+        has_excel: false,
+        has_powerpoint: false,
+        has_unrar: true,
+        list_separator: ",".to_string(),
+        uses_metric_units: false,
+        office_ui_lang: String::new(),
+        workspace_dir: workspace_root().to_string_lossy().to_string(),
+        detected_vault_dir: None,
+    })
 }
 
 #[tauri::command]
@@ -443,32 +459,40 @@ async fn check_office_health() -> Result<office_bridge::OfficeHealthReport, Stri
 /// True GMetrix / Certiport Win32 Auto-Split Screen:
 /// Docks MOS Studio to the bottom 29% and snaps Word/Excel/PowerPoint strictly to the top 71%.
 #[tauri::command]
-fn set_exam_dock_mode(
+async fn set_exam_dock_mode(
     window: WebviewWindow,
     docked: bool,
     subject: Option<String>,
     title_hint: Option<String>,
 ) -> Result<SplitSnapResult, String> {
-    apply_split_screen(
-        &window,
-        docked,
-        subject.as_deref(),
-        title_hint.as_deref(),
-        if docked { 900 } else { 0 },
-    )
+    tauri::async_runtime::spawn_blocking(move || {
+        apply_split_screen(
+            &window,
+            docked,
+            subject.as_deref(),
+            title_hint.as_deref(),
+            if docked { 900 } else { 0 },
+        )
+    })
+    .await
+    .map_err(|e| format!("Lỗi chia đôi màn hình: {}", e))?
 }
 
 #[tauri::command]
-fn snap_office_split(
+async fn snap_office_split(
     window: WebviewWindow,
     subject: String,
     title_hint: Option<String>,
 ) -> Result<SplitSnapResult, String> {
-    apply_split_screen(&window, true, Some(&subject), title_hint.as_deref(), 1400)
+    tauri::async_runtime::spawn_blocking(move || {
+        apply_split_screen(&window, true, Some(&subject), title_hint.as_deref(), 1400)
+    })
+    .await
+    .map_err(|e| format!("Lỗi căn cửa sổ Office: {}", e))?
 }
 
 #[tauri::command]
-fn prepare_and_open_project(
+async fn prepare_and_open_project(
     app: AppHandle,
     window: WebviewWindow,
     project_id: String,
@@ -480,99 +504,113 @@ fn prepare_and_open_project(
     extra_files: Option<Vec<String>>,
     use_project_subdir: Option<bool>,
 ) -> Result<String, String> {
-    let template_base = Path::new(&template_filename)
-        .file_name()
-        .and_then(|s| s.to_str())
-        .unwrap_or(&template_filename)
-        .to_string();
+    tauri::async_runtime::spawn_blocking(move || {
+        let template_base = Path::new(&template_filename)
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or(&template_filename)
+            .to_string();
 
-    let dest = if let Some(zip_rel) = source_zip.filter(|z| !z.trim().is_empty()) {
-        let proj_dir = project_subdir_path(&project_id);
-        let target = proj_dir.join(&template_base);
-        if reset && proj_dir.exists() {
-            let _ = com_save_office_document(&subject, &target, true);
-            let _ = fs::remove_dir_all(&proj_dir);
-        }
-        if reset || !target.exists() {
-            let zip_src = resolve_resource_path(&app, &zip_rel)?;
-            fs::create_dir_all(&proj_dir).map_err(|e| e.to_string())?;
-            extract_zip_to_dir(&zip_src, &proj_dir)?;
-        }
-        if target.exists() {
-            target
-        } else {
-            fs::read_dir(&proj_dir)
-                .ok()
-                .and_then(|rd| {
-                    rd.flatten()
-                        .map(|e| e.path())
-                        .find(|p| {
-                            p.is_file()
-                                && p.file_name()
-                                    .and_then(|n| n.to_str())
-                                    .map(|n| n.eq_ignore_ascii_case(&template_base))
-                                    .unwrap_or(false)
-                        })
-                })
-                .unwrap_or(target)
-        }
-    } else if use_project_subdir.unwrap_or(false) {
-        let proj_dir = project_subdir_path(&project_id);
-        let target = proj_dir.join(&template_base);
-        if reset && target.exists() {
-            let _ = com_save_office_document(&subject, &target, true);
-        }
-        fs::create_dir_all(&proj_dir).map_err(|e| e.to_string())?;
-        if reset || !target.exists() {
-            let source = resolve_template_source(&app, &template_filename)?;
-            fs::copy(&source, &target).map_err(|e| {
-                format!(
-                    "Không thể tạo lại file gốc ({}). Hãy đóng file này trong Office rồi bấm Reset lại.",
-                    e
-                )
-            })?;
-        }
-        for ef in extra_files.unwrap_or_default() {
-            let ef_base = Path::new(&ef)
-                .file_name()
-                .and_then(|s| s.to_str())
-                .unwrap_or(&ef);
-            let ef_dest = proj_dir.join(ef_base);
-            if reset || !ef_dest.exists() {
-                if let Ok(ef_src) = resolve_resource_path(&app, &ef) {
-                    let _ = fs::copy(&ef_src, &ef_dest);
+        let dest = if let Some(zip_rel) = source_zip.filter(|z| !z.trim().is_empty()) {
+            let proj_dir = project_subdir_path(&project_id);
+            let target = proj_dir.join(&template_base);
+            if reset && proj_dir.exists() {
+                let _ = com_save_office_document(&subject, &target, true);
+                if let Err(e) = fs::remove_dir_all(&proj_dir) {
+                    return Err(format!(
+                        "Không thể đặt lại thư mục đề ({}). Hãy đóng tất cả file bài tập đang mở trong Office rồi thử Reset lại.",
+                        e
+                    ));
                 }
             }
-        }
-        target
-    } else {
-        let source = resolve_template_source(&app, &template_filename)?;
-        let target = working_file_path(&project_id, &template_filename);
-        if reset && target.exists() {
-            let _ = com_save_office_document(&subject, &target, true);
-        }
-        if reset || !target.exists() {
-            fs::copy(&source, &target).map_err(|e| {
-                format!(
-                    "Không thể tạo lại file gốc ({}). Hãy đóng file này trong Office rồi bấm Reset lại.",
-                    e
-                )
-            })?;
-        }
-        target
-    };
+            if reset || !target.exists() {
+                let zip_src = resolve_resource_path(&app, &zip_rel)?;
+                fs::create_dir_all(&proj_dir).map_err(|e| e.to_string())?;
+                extract_zip_to_dir(&zip_src, &proj_dir).map_err(|e| {
+                    format!(
+                        "Không thể giải nén lại gói đề ({}). Hãy đóng file bài tập trong Office rồi bấm Reset lại.",
+                        e
+                    )
+                })?;
+            }
+            if target.exists() {
+                target
+            } else {
+                fs::read_dir(&proj_dir)
+                    .ok()
+                    .and_then(|rd| {
+                        rd.flatten()
+                            .map(|e| e.path())
+                            .find(|p| {
+                                p.is_file()
+                                    && p.file_name()
+                                        .and_then(|n| n.to_str())
+                                        .map(|n| n.eq_ignore_ascii_case(&template_base))
+                                        .unwrap_or(false)
+                            })
+                    })
+                    .unwrap_or(target)
+            }
+        } else if use_project_subdir.unwrap_or(false) {
+            let proj_dir = project_subdir_path(&project_id);
+            let target = proj_dir.join(&template_base);
+            if reset && target.exists() {
+                let _ = com_save_office_document(&subject, &target, true);
+            }
+            fs::create_dir_all(&proj_dir).map_err(|e| e.to_string())?;
+            if reset || !target.exists() {
+                let source = resolve_template_source(&app, &template_filename)?;
+                fs::copy(&source, &target).map_err(|e| {
+                    format!(
+                        "Không thể tạo lại file gốc ({}). Hãy đóng file này trong Office rồi bấm Reset lại.",
+                        e
+                    )
+                })?;
+            }
+            for ef in extra_files.unwrap_or_default() {
+                let ef_base = Path::new(&ef)
+                    .file_name()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or(&ef);
+                let ef_dest = proj_dir.join(ef_base);
+                if reset || !ef_dest.exists() {
+                    if let Ok(ef_src) = resolve_resource_path(&app, &ef) {
+                        let _ = fs::copy(&ef_src, &ef_dest);
+                    }
+                }
+            }
+            target
+        } else {
+            let source = resolve_template_source(&app, &template_filename)?;
+            let target = working_file_path(&project_id, &template_filename);
+            if reset && target.exists() {
+                let _ = com_save_office_document(&subject, &target, true);
+            }
+            if reset || !target.exists() {
+                fs::copy(&source, &target).map_err(|e| {
+                    format!(
+                        "Không thể tạo lại file gốc ({}). Hãy đóng file này trong Office rồi bấm Reset lại.",
+                        e
+                    )
+                })?;
+            }
+            target
+        };
 
-    launch_office_file(&subject, &dest)?;
+        launch_office_file(&subject, &dest)?;
 
-    if auto_split {
-        let stem = dest
-            .file_stem()
-            .and_then(|s| s.to_str())
-            .unwrap_or(&project_id);
-        let _ = apply_split_screen(&window, true, Some(&subject), Some(stem), 8000);
-    }
+        if auto_split {
+            let stem = dest
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .unwrap_or(&project_id);
+            let _ = apply_split_screen(&window, true, Some(&subject), Some(stem), 8000);
+        }
 
-    Ok(dest.to_string_lossy().to_string())
+        Ok(dest.to_string_lossy().to_string())
+    })
+    .await
+    .map_err(|e| format!("Lỗi mở Project: {}", e))?
 }
 
 #[tauri::command]
@@ -789,34 +827,41 @@ fn collect_vault_recursive(root: &Path, dir: &Path, out: &mut Vec<VaultItem>) {
 }
 
 #[tauri::command]
-fn scan_local_vault(app: AppHandle, custom_root: Option<String>) -> VaultScanResult {
-    let root = custom_root
-        .and_then(|s| {
-            let trimmed = s.trim().to_string();
-            if trimmed.is_empty() {
-                None
-            } else {
-                let p = PathBuf::from(trimmed);
-                if p.is_dir() { Some(p) } else { None }
-            }
-        })
-        .or_else(|| detect_default_vault_dir(Some(&app)));
+async fn scan_local_vault(app: AppHandle, custom_root: Option<String>) -> VaultScanResult {
+    tauri::async_runtime::spawn_blocking(move || {
+        let root = custom_root
+            .and_then(|s| {
+                let trimmed = s.trim().to_string();
+                if trimmed.is_empty() {
+                    None
+                } else {
+                    let p = PathBuf::from(trimmed);
+                    if p.is_dir() { Some(p) } else { None }
+                }
+            })
+            .or_else(|| detect_default_vault_dir(Some(&app)));
 
-    let Some(root_path) = root else {
-        return VaultScanResult {
-            root_dir: None,
-            items: Vec::new(),
+        let Some(root_path) = root else {
+            return VaultScanResult {
+                root_dir: None,
+                items: Vec::new(),
+            };
         };
-    };
 
-    let mut items = Vec::new();
-    collect_vault_recursive(&root_path, &root_path, &mut items);
-    items.sort_by(|a, b| a.subject.cmp(&b.subject).then(a.category.cmp(&b.category)).then(a.name.cmp(&b.name)));
+        let mut items = Vec::new();
+        collect_vault_recursive(&root_path, &root_path, &mut items);
+        items.sort_by(|a, b| a.subject.cmp(&b.subject).then(a.category.cmp(&b.category)).then(a.name.cmp(&b.name)));
 
-    VaultScanResult {
-        root_dir: Some(root_path.to_string_lossy().to_string()),
-        items,
-    }
+        VaultScanResult {
+            root_dir: Some(root_path.to_string_lossy().to_string()),
+            items,
+        }
+    })
+    .await
+    .unwrap_or(VaultScanResult {
+        root_dir: None,
+        items: Vec::new(),
+    })
 }
 
 #[tauri::command]
@@ -892,71 +937,87 @@ fn extract_rar_pure_rust(src: &Path, dest_dir: &Path) -> Result<(), String> {
     Ok(())
 }
 
-#[tauri::command]
-fn extract_and_list_rar(rar_path: String) -> Result<Vec<ExtractedFile>, String> {
-    let src = PathBuf::from(&rar_path);
-    if !src.is_file() {
-        return Err("Không tìm thấy tập tin nén .rar.".to_string());
+fn fnv1a_64(bytes: &[u8]) -> u64 {
+    let mut hash: u64 = 0xcbf29ce484222325;
+    for &b in bytes {
+        hash ^= b as u64;
+        hash = hash.wrapping_mul(0x100000001b3);
     }
-    let stem = src
-        .file_stem()
-        .and_then(|s| s.to_str())
-        .unwrap_or("archive")
-        .chars()
-        .map(|c| if c.is_ascii_alphanumeric() || c == '_' || c == '-' { c } else { '_' })
-        .collect::<String>();
+    hash
+}
 
-    let dest_dir = app_data_root().join("vault_extracted").join(&stem);
-    fs::create_dir_all(&dest_dir).map_err(|e| e.to_string())?;
+#[tauri::command]
+async fn extract_and_list_rar(rar_path: String) -> Result<Vec<ExtractedFile>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let src = PathBuf::from(&rar_path);
+        if !src.is_file() {
+            return Err("Không tìm thấy tập tin nén .rar.".to_string());
+        }
+        let stem = src
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("archive")
+            .chars()
+            .map(|c| if c.is_ascii_alphanumeric() || c == '_' || c == '-' { c } else { '_' })
+            .collect::<String>();
+        let path_hash = fnv1a_64(src.to_string_lossy().to_lowercase().as_bytes());
+        let folder_name = format!("{}_{:08x}", stem, (path_hash & 0xffff_ffff) as u32);
 
-    if let Err(rust_err) = extract_rar_pure_rust(&src, &dest_dir) {
-        // Silent fallback to WinRAR's UnRAR.exe only if pure-Rust decoder hits an unsupported edge case
-        if let Some(unrar) = find_unrar_binary() {
-            let mut cmd = Command::new(unrar);
-            cmd.args(["x", "-o+", "-y"])
-                .arg(&src)
-                .arg(format!("{}\\", dest_dir.display()));
-            #[cfg(target_os = "windows")]
-            cmd.creation_flags(CREATE_NO_WINDOW);
+        let dest_dir = app_data_root().join("vault_extracted").join(&folder_name);
+        let _ = fs::remove_dir_all(&dest_dir);
+        fs::create_dir_all(&dest_dir).map_err(|e| e.to_string())?;
 
-            let output = cmd
-                .output()
-                .map_err(|e| format!("Giải nén .rar thất bại ({}; fallback UnRAR: {}).", rust_err, e))?;
-            if !output.status.success() {
+        if let Err(rust_err) = extract_rar_pure_rust(&src, &dest_dir) {
+            // Silent fallback to WinRAR's UnRAR.exe only if pure-Rust decoder hits an unsupported edge case
+            if let Some(unrar) = find_unrar_binary() {
+                let mut cmd = Command::new(unrar);
+                cmd.args(["x", "-o+", "-y"])
+                    .arg(&src)
+                    .arg(format!("{}\\", dest_dir.display()));
+                #[cfg(target_os = "windows")]
+                cmd.creation_flags(CREATE_NO_WINDOW);
+
+                let output = cmd
+                    .output()
+                    .map_err(|e| format!("Giải nén .rar thất bại ({}; fallback UnRAR: {}).", rust_err, e))?;
+                if !output.status.success() {
+                    return Err(format!("Giải nén .rar thất bại ({}). Kiểm tra lại file nén.", rust_err));
+                }
+            } else {
                 return Err(format!("Giải nén .rar thất bại ({}). Kiểm tra lại file nén.", rust_err));
             }
-        } else {
-            return Err(format!("Giải nén .rar thất bại ({}). Kiểm tra lại file nén.", rust_err));
         }
-    }
 
-    let mut extracted = Vec::new();
-    fn walk_extracted(dir: &Path, out: &mut Vec<ExtractedFile>) {
-        if let Ok(entries) = fs::read_dir(dir) {
-            for e in entries.flatten() {
-                let p = e.path();
-                if p.is_dir() {
-                    walk_extracted(&p, out);
-                } else if p.is_file() {
-                    let ext = p
-                        .extension()
-                        .and_then(|x| x.to_str())
-                        .unwrap_or("")
-                        .to_lowercase();
-                    if matches!(ext.as_str(), "pdf" | "docx" | "xlsx" | "pptx" | "doc" | "xls" | "ppt") {
-                        out.push(ExtractedFile {
-                            name: p.file_name().and_then(|n| n.to_str()).unwrap_or("").to_string(),
-                            path: p.to_string_lossy().to_string(),
-                            ext,
-                        });
+        let mut extracted = Vec::new();
+        fn walk_extracted(dir: &Path, out: &mut Vec<ExtractedFile>) {
+            if let Ok(entries) = fs::read_dir(dir) {
+                for e in entries.flatten() {
+                    let p = e.path();
+                    if p.is_dir() {
+                        walk_extracted(&p, out);
+                    } else if p.is_file() {
+                        let ext = p
+                            .extension()
+                            .and_then(|x| x.to_str())
+                            .unwrap_or("")
+                            .to_lowercase();
+                        if matches!(ext.as_str(), "pdf" | "docx" | "xlsx" | "pptx" | "doc" | "xls" | "ppt") {
+                            out.push(ExtractedFile {
+                                name: p.file_name().and_then(|n| n.to_str()).unwrap_or("").to_string(),
+                                path: p.to_string_lossy().to_string(),
+                                ext,
+                            });
+                        }
                     }
                 }
             }
         }
-    }
-    walk_extracted(&dest_dir, &mut extracted);
-    extracted.sort_by(|a, b| a.name.cmp(&b.name));
-    Ok(extracted)
+        walk_extracted(&dest_dir, &mut extracted);
+        extracted.sort_by(|a, b| a.name.cmp(&b.name));
+        Ok(extracted)
+    })
+    .await
+    .map_err(|e| format!("Lỗi giải nén .rar: {}", e))?
 }
 
 #[tauri::command]
@@ -1076,15 +1137,12 @@ fn is_newer_version(current: &str, latest: &str) -> bool {
     }
 }
 
-fn validate_https_url(raw: &str) -> Result<String, String> {
+const TRUSTED_REPO_PREFIX: &str = "/trevorthanhtung/mos-desk-releases/";
+
+fn validate_update_https_url(raw: &str, allow_asset_cdn: bool) -> Result<String, String> {
     let trimmed = raw.trim();
     if !trimmed.starts_with("https://") || trimmed.len() <= 8 || trimmed.len() > 512 {
         return Err("URL cập nhật phải sử dụng giao thức HTTPS hợp lệ.".to_string());
-    }
-    let rest = &trimmed[8..];
-    let host = rest.split('/').next().unwrap_or("");
-    if host.is_empty() || !host.contains('.') {
-        return Err("Tên miền cập nhật không hợp lệ.".to_string());
     }
     if trimmed
         .chars()
@@ -1092,7 +1150,38 @@ fn validate_https_url(raw: &str) -> Result<String, String> {
     {
         return Err("URL cập nhật chứa ký tự không hợp lệ.".to_string());
     }
+    let rest = &trimmed[8..];
+    let (host_raw, path_raw) = match rest.find('/') {
+        Some(idx) => (&rest[..idx], &rest[idx..]),
+        None => (rest, ""),
+    };
+    if host_raw.is_empty() || !host_raw.contains('.') || host_raw.contains('@') || host_raw.contains(':') {
+        return Err("Tên miền cập nhật không hợp lệ.".to_string());
+    }
+    let host = host_raw.to_ascii_lowercase();
+    let path_lower = path_raw.to_ascii_lowercase();
+    let trusted = match host.as_str() {
+        "github.com" | "raw.githubusercontent.com" => path_lower.starts_with(TRUSTED_REPO_PREFIX),
+        "objects.githubusercontent.com"
+        | "release-assets.githubusercontent.com"
+        | "github-releases.githubusercontent.com" => allow_asset_cdn,
+        _ => false,
+    };
+    if !trusted {
+        return Err("Chỉ cho phép tải bản cập nhật từ máy chủ phát hành chính thức trên GitHub.".to_string());
+    }
     Ok(trimmed.to_string())
+}
+
+fn validate_required_sha256(expected_sha256: Option<&str>) -> Result<String, String> {
+    let raw = expected_sha256
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| "Thiếu mã kiểm tra toàn vẹn SHA-256 cho bản cập nhật.".to_string())?;
+    if raw.len() != 64 || !raw.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err("Mã kiểm tra SHA-256 không hợp lệ.".to_string());
+    }
+    Ok(raw.to_ascii_lowercase())
 }
 
 #[tauri::command]
@@ -1103,14 +1192,14 @@ async fn check_for_update(manifest_url: Option<String>) -> Result<UpdateCheckRes
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .unwrap_or(DEFAULT_UPDATE_MANIFEST_URL);
-        let validated_url = validate_https_url(target_url)?;
+        let validated_url = validate_update_https_url(target_url, false)?;
 
         let mut cmd = Command::new("powershell");
         cmd.args([
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $ProgressPreference = 'SilentlyContinue'; try { $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 10 -Uri $env:MOS_UPDATE_URL; [Console]::OutputEncoding = [System.Text.Encoding]::UTF8; Write-Output $r.Content } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }",
+            "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $ProgressPreference = 'SilentlyContinue'; [Console]::OutputEncoding = [System.Text.Encoding]::UTF8; try { $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 12 -Headers @{ 'User-Agent' = 'MOS-Desk-Updater/1.0' } -Uri $env:MOS_UPDATE_URL; $ms = New-Object System.IO.MemoryStream; $r.RawContentStream.CopyTo($ms); $json = [System.Text.Encoding]::UTF8.GetString($ms.ToArray()).TrimStart([char]0xFEFF); Write-Output $json } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }",
         ])
         .env("MOS_UPDATE_URL", &validated_url);
         #[cfg(target_os = "windows")]
@@ -1126,7 +1215,11 @@ async fn check_for_update(manifest_url: Option<String>) -> Result<UpdateCheckRes
         let raw_json = String::from_utf8_lossy(&output.stdout).trim().to_string();
         let manifest: UpdateManifestPayload = serde_json::from_str(&raw_json)
             .map_err(|_| "Dữ liệu thông tin bản cập nhật không hợp lệ.".to_string())?;
-        let download_url = validate_https_url(&manifest.download_url)?;
+        let download_url = validate_update_https_url(&manifest.download_url, true)?;
+        let validated_sha = match manifest.sha256.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+            Some(s) => Some(validate_required_sha256(Some(s))?),
+            None => None,
+        };
         let current_version = env!("CARGO_PKG_VERSION").to_string();
         let has_update = is_newer_version(&current_version, &manifest.version);
 
@@ -1137,7 +1230,7 @@ async fn check_for_update(manifest_url: Option<String>) -> Result<UpdateCheckRes
             download_url,
             notes_vi: manifest.notes_vi,
             notes_en: manifest.notes_en,
-            sha256: manifest.sha256.filter(|s| !s.trim().is_empty()),
+            sha256: validated_sha,
         })
     })
     .await
@@ -1150,16 +1243,8 @@ async fn download_and_run_update(
     expected_sha256: Option<String>,
 ) -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(move || {
-        let validated_url = validate_https_url(&download_url)?;
-        let normalized_sha = match expected_sha256.as_deref().map(str::trim) {
-            Some(s) if !s.is_empty() => {
-                if s.len() != 64 || !s.bytes().all(|b| b.is_ascii_hexdigit()) {
-                    return Err("Mã kiểm tra SHA-256 không hợp lệ.".to_string());
-                }
-                s.to_ascii_lowercase()
-            }
-            _ => String::new(),
-        };
+        let validated_url = validate_update_https_url(&download_url, true)?;
+        let normalized_sha = validate_required_sha256(expected_sha256.as_deref())?;
 
         let dest = std::env::temp_dir().join("MOS-Desk-Setup-Update.exe");
         let _ = fs::remove_file(&dest);
@@ -1169,7 +1254,7 @@ async fn download_and_run_update(
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $ProgressPreference = 'SilentlyContinue'; try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 180 -Uri $env:MOS_DL_URL -OutFile $env:MOS_DL_OUT; if ($env:MOS_DL_SHA) { $h = (Get-FileHash -Path $env:MOS_DL_OUT -Algorithm SHA256).Hash.ToLowerInvariant(); if ($h -ne $env:MOS_DL_SHA) { Remove-Item -Force $env:MOS_DL_OUT -ErrorAction SilentlyContinue; throw 'SHA256 mismatch' } } } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }",
+            "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $ProgressPreference = 'SilentlyContinue'; try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 180 -Headers @{ 'User-Agent' = 'MOS-Desk-Updater/1.0' } -Uri $env:MOS_DL_URL -OutFile $env:MOS_DL_OUT; $h = (Get-FileHash -Path $env:MOS_DL_OUT -Algorithm SHA256).Hash.ToLowerInvariant(); if ($h -ne $env:MOS_DL_SHA) { Remove-Item -Force $env:MOS_DL_OUT -ErrorAction SilentlyContinue; throw 'SHA256 mismatch' } } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }",
         ])
         .env("MOS_DL_URL", &validated_url)
         .env("MOS_DL_OUT", &dest)
@@ -1282,13 +1367,35 @@ mod lib_tests {
     }
 
     #[test]
-    fn validate_https_url_blocks_unsafe_inputs() {
-        assert!(validate_https_url("https://github.com/trevorthanhtung/MOS-Desk-Releases/releases/latest/download/latest.json").is_ok());
-        assert!(validate_https_url("http://example.com/latest.json").is_err());
-        assert!(validate_https_url("https://example.com/bad url").is_err());
-        assert!(validate_https_url("https://example.com/a;rm").is_ok());
-        assert!(validate_https_url("https://example.com/$(whoami)").is_err());
-        assert!(validate_https_url("https://nohost").is_err());
+    fn validate_update_url_enforces_trusted_github_hosts_and_sha256() {
+        assert!(validate_update_https_url(
+            "https://github.com/trevorthanhtung/MOS-Desk-Releases/releases/latest/download/latest.json",
+            false
+        )
+        .is_ok());
+        assert!(validate_update_https_url(
+            "https://objects.githubusercontent.com/github-production-release-asset/123",
+            true
+        )
+        .is_ok());
+        assert!(validate_update_https_url(
+            "https://objects.githubusercontent.com/github-production-release-asset/123",
+            false
+        )
+        .is_err());
+        assert!(validate_update_https_url("https://github.com/otheruser/evil/releases/latest/download/a.exe", true).is_err());
+        assert!(validate_update_https_url("https://evil.example.com/setup.exe", true).is_err());
+        assert!(validate_update_https_url("http://github.com/trevorthanhtung/MOS-Desk-Releases/releases/latest/download/latest.json", false).is_err());
+        assert!(validate_update_https_url("https://github.com:444/trevorthanhtung/MOS-Desk-Releases/latest.json", false).is_err());
+        assert!(validate_update_https_url("https://github.com/trevorthanhtung/MOS-Desk-Releases/$(whoami)", false).is_err());
+
+        assert!(validate_required_sha256(None).is_err());
+        assert!(validate_required_sha256(Some("")).is_err());
+        assert!(validate_required_sha256(Some("not-a-sha")).is_err());
+        assert!(validate_required_sha256(Some(
+            "cfd8cb9fedc47c69f3a241391ffaa9910d469460e028a8c3f8a3eb3a2e5ee20f"
+        ))
+        .is_ok());
     }
 
     #[test]

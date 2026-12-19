@@ -3,6 +3,7 @@ import {
   ArrowRight,
   ChevronDown,
   ChevronRight,
+  X,
 } from './AppIcons';
 import { useTranslation } from '../locales';
 import { computeSubjectScorePrediction } from '../lib/examAnalytics';
@@ -15,6 +16,7 @@ import type {
   MosSubject,
   MosVersion,
   ProjectGradeReport,
+  UpdateCheckResult,
 } from '../lib/tauri';
 import type { NavTab } from './Sidebar';
 import { OfficeAppLogo, SubjectBadge } from './SubjectBadge';
@@ -30,6 +32,9 @@ interface DashboardViewProps {
   version: MosVersion;
   subjectFilter: MosSubject | 'all';
   progress: UserProgressState;
+  updateInfo?: UpdateCheckResult | null;
+  onOpenUpdates?: () => void;
+  onDismissUpdateBanner?: () => void;
   onNavigate: (tab: NavTab) => void;
   onOpenFlashcards: () => void;
   onSelectSubject: (subject: MosSubject | 'all') => void;
@@ -135,6 +140,9 @@ export function DashboardView({
   version,
   subjectFilter,
   progress,
+  updateInfo,
+  onOpenUpdates,
+  onDismissUpdateBanner,
   onNavigate,
   onOpenFlashcards,
   onSelectSubject: _onSelectSubject,
@@ -454,6 +462,47 @@ export function DashboardView({
           </div>
         </div>
       </header>
+
+      {/* Available App Update Banner (Desktop Auto-Check) */}
+      {updateInfo?.hasUpdate && onOpenUpdates && (
+        <section className="surface-card flex flex-col justify-between gap-3 rounded-2xl border-l-4 border-l-[#2563eb] p-4 sm:flex-row sm:items-center">
+          <div className="min-w-0 space-y-0.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[13px] font-semibold text-[var(--text-primary)]">
+                {t.trust.updateAvailablePrefix} v{updateInfo.latestVersion}
+              </span>
+              <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+                v{updateInfo.currentVersion} → v{updateInfo.latestVersion}
+              </span>
+            </div>
+            {(lang === 'vi' ? updateInfo.notesVi : updateInfo.notesEn) && (
+              <p className="truncate text-xs text-[var(--text-secondary)]">
+                {lang === 'vi' ? updateInfo.notesVi : updateInfo.notesEn}
+              </p>
+            )}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenUpdates}
+              className="inline-flex h-8 items-center rounded-lg bg-[#2563eb] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[#1d4ed8]"
+            >
+              {t.trust.updateBannerAction}
+            </button>
+            {onDismissUpdateBanner && (
+              <button
+                type="button"
+                onClick={onDismissUpdateBanner}
+                aria-label={t.common.close}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-black/[0.05] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.06]"
+              >
+                <X className="h-3.5 w-3.5" strokeWidth={1.75} />
+              </button>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Row 1: 3 KPI Cards with clean 3D illustrations (no small icon clutter) */}
       <section aria-label={lang === 'vi' ? 'Chỉ số chính' : 'Key metrics'} className="grid grid-cols-1 gap-4 sm:grid-cols-3">

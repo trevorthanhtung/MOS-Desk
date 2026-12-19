@@ -142,15 +142,10 @@ export function loadProgressSync(): UserProgressState {
   try {
     const raw = localStorage.getItem(LOCAL_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as Partial<UserProgressState>;
-      return {
-        ...fallback,
-        ...parsed,
-        passedProjectIds: Array.isArray(parsed.passedProjectIds) ? parsed.passedProjectIds : [],
-        savedExamDraft: parsed.savedExamDraft ?? null,
-        missedTasks: parsed.missedTasks ?? {},
-        domainStats: parsed.domainStats ?? {},
-      };
+      const parsed: unknown = JSON.parse(raw);
+      if (isPlainObject(parsed)) {
+        return sanitizeProgressObject(parsed);
+      }
     }
   } catch {
     // Ignore storage corruption
@@ -159,25 +154,19 @@ export function loadProgressSync(): UserProgressState {
 }
 
 export async function loadProgress(): Promise<UserProgressState> {
-  const fallback = getDefaultProgressState();
   try {
     const nativeJson = await loadUserStateNative();
     if (nativeJson) {
-      const parsed = JSON.parse(nativeJson) as Partial<UserProgressState>;
-      const merged: UserProgressState = {
-        ...fallback,
-        ...parsed,
-        passedProjectIds: Array.isArray(parsed.passedProjectIds) ? parsed.passedProjectIds : [],
-        savedExamDraft: parsed.savedExamDraft ?? null,
-        missedTasks: parsed.missedTasks ?? {},
-        domainStats: parsed.domainStats ?? {},
-      };
-      try {
-        localStorage.setItem(LOCAL_KEY, nativeJson);
-      } catch {
-        // Ignore quota errors
+      const parsed: unknown = JSON.parse(nativeJson);
+      if (isPlainObject(parsed)) {
+        const merged = sanitizeProgressObject(parsed);
+        try {
+          localStorage.setItem(LOCAL_KEY, JSON.stringify(merged));
+        } catch {
+          // Ignore quota errors
+        }
+        return merged;
       }
-      return merged;
     }
   } catch {
     // Fallback to localStorage
@@ -256,6 +245,188 @@ function isPlainObject(val: unknown): val is Record<string, unknown> {
   return Boolean(val) && typeof val === 'object' && !Array.isArray(val);
 }
 
+function isValidSubject(val: unknown): val is MosSubject {
+  return val === 'word' || val === 'excel' || val === 'powerpoint';
+}
+
+function isValidVersion(val: unknown): val is MosVersion {
+  return val === '2016' || val === '2019' || val === '365';
+}
+
+function sanitizeScoreHistory(raw: unknown): ScoreHistoryEntry[] {
+  if (!Array.isArray(raw)) return [];
+  const out: ScoreHistoryEntry[] = [];
+  for (const item of raw) {
+    if (!isPlainObject(item)) continue;
+    if (
+      typeof item.id !== 'string' ||
+      typeof item.projectId !== 'string' ||
+      !isValidSubject(item.subject) ||
+      typeof item.score !== 'number' ||
+      !Number.isFinite(item.score)
+    ) {
+      continue;
+    }
+    out.push({
+      id: item.id,
+      projectId: item.projectId,
+      projectTitle: typeof item.projectTitle === 'string' ? item.projectTitle : item.projectId,
+      subject: item.subject,
+      version: isValidVersion(item.version) ? item.version : '2016',
+      score: Math.max(0, Math.min(1000, Math.round(item.score))),
+      passed: typeof item.passed === 'boolean' ? item.passed : item.score >= 700,
+      passedTasks: typeof item.passedTasks === 'number' && Number.isFinite(item.passedTasks) ? Math.max(0, Math.round(item.passedTasks)) : 0,
+      totalTasks: typeof item.totalTasks === 'number' && Number.isFinite(item.totalTasks) ? Math.max(0, Math.round(item.totalTasks)) : 0,
+      gradedAt: typeof item.gradedAt === 'string' ? item.gradedAt : new Date().toISOString(),
+      projectDurationsSec: isPlainObject(item.projectDurationsSec)
+        ? (item.projectDurationsSec as Record<string, number>)
+        : undefined,
+      singleReport: isPlainObject(item.singleReport)
+        ? (item.singleReport as unknown as ProjectGradeReport)
+        : undefined,
+      fullReport: isPlainObject(item.fullReport)
+        ? (item.fullReport as unknown as FullExamGradeReport)
+        : undefined,
+    });
+  }
+  return out.slice(0, 40);
+}
+
+function sanitizeFsrsCards(raw: unknown): Record<string, StoredFsrsCard> {
+  if (!isPlainObject(raw)) return {};
+  const out: Record<string, StoredFsrsCard> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (!isPlainObject(v) || typeof v.dueAt !== 'string' || typeof v.stability !== 'number') continue;
+    out[k] = {
+      cardId: typeof v.cardId === 'string' ? v.cardId : k,
+      dueAt: v.dueAt,
+      lastReviewAt: typeof v.lastReviewAt === 'string' ? v.lastReviewAt : null,
+      stability: Number.isFinite(v.stability) ? v.stability : 0,
+      stabilityFast: typeof v.stabilityFast === 'number' && Number.isFinite(v.stabilityFast) ? v.stabilityFast : 0,
+      difficulty: typeof v.difficulty === 'number' && Number.isFinite(v.difficulty) ? v.difficulty : 0,
+      reps: typeof v.reps === 'number' && Number.isFinite(v.reps) ? v.reps : 0,
+      lapses: typeof v.lapses === 'number' && Number.isFinite(v.lapses) ? v.lapses : 0,
+      scheduledDays: typeof v.scheduledDays === 'number' && Number.isFinite(v.scheduledDays) ? v.scheduledDays : 0,
+      learningStep: typeof v.learningStep === 'number' && Number.isFinite(v.learningStep) ? v.learningStep : 0,
+      state: typeof v.state === 'number' && Number.isFinite(v.state) ? v.state : 0,
+      scheduleStatus: typeof v.scheduleStatus === 'string' ? v.scheduleStatus : undefined,
+    };
+  }
+  return out;
+}
+
+function sanitizeMissedTasks(raw: unknown): Record<string, MissedTaskRecord> {
+  if (!isPlainObject(raw)) return {};
+  const out: Record<string, MissedTaskRecord> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (
+      !isPlainObject(v) ||
+      typeof v.taskId !== 'string' ||
+      typeof v.projectId !== 'string' ||
+      !isValidSubject(v.subject)
+    ) {
+      continue;
+    }
+    out[k] = {
+      taskId: v.taskId,
+      projectId: v.projectId,
+      subject: v.subject,
+      domainId: typeof v.domainId === 'string' ? v.domainId : '',
+      missCount: typeof v.missCount === 'number' && Number.isFinite(v.missCount) ? Math.max(1, Math.round(v.missCount)) : 1,
+      lastMissedAt: typeof v.lastMissedAt === 'string' ? v.lastMissedAt : new Date().toISOString(),
+      lastDetailVi: typeof v.lastDetailVi === 'string' ? v.lastDetailVi : '',
+      lastDetailEn: typeof v.lastDetailEn === 'string' ? v.lastDetailEn : '',
+    };
+  }
+  return out;
+}
+
+function sanitizeDomainStats(raw: unknown): Record<string, DomainStatRecord> {
+  if (!isPlainObject(raw)) return {};
+  const out: Record<string, DomainStatRecord> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (!isPlainObject(v) || typeof v.passed !== 'number' || typeof v.total !== 'number') continue;
+    if (!Number.isFinite(v.passed) || !Number.isFinite(v.total)) continue;
+    out[k] = {
+      passed: Math.max(0, Math.round(v.passed)),
+      total: Math.max(0, Math.round(v.total)),
+    };
+  }
+  return out;
+}
+
+function sanitizeSavedDraft(raw: unknown): SavedExamDraft | null {
+  if (!isPlainObject(raw)) return null;
+  if (!isValidSubject(raw.subject) || !Array.isArray(raw.projectIds)) return null;
+  const projectIds = raw.projectIds.filter((x): x is string => typeof x === 'string' && x.length > 0);
+  if (projectIds.length === 0) return null;
+  return {
+    packId: typeof raw.packId === 'string' ? raw.packId : null,
+    titleVi: typeof raw.titleVi === 'string' ? raw.titleVi : projectIds[0],
+    titleEn: typeof raw.titleEn === 'string' ? raw.titleEn : projectIds[0],
+    subject: raw.subject,
+    projectIds,
+    isFullExam: Boolean(raw.isFullExam),
+    examMode: raw.examMode === 'testing' ? 'testing' : 'training',
+    examLang: raw.examLang === 'en' ? 'en' : raw.examLang === 'vi' ? 'vi' : undefined,
+    currentProjectIdx:
+      typeof raw.currentProjectIdx === 'number' && Number.isFinite(raw.currentProjectIdx)
+        ? Math.max(0, Math.min(projectIds.length - 1, Math.floor(raw.currentProjectIdx)))
+        : 0,
+    currentTaskIdx:
+      typeof raw.currentTaskIdx === 'number' && Number.isFinite(raw.currentTaskIdx)
+        ? Math.max(0, Math.floor(raw.currentTaskIdx))
+        : 0,
+    secondsLeft:
+      typeof raw.secondsLeft === 'number' && Number.isFinite(raw.secondsLeft)
+        ? Math.max(0, Math.floor(raw.secondsLeft))
+        : 50 * 60,
+    completedTasks: isPlainObject(raw.completedTasks)
+      ? (raw.completedTasks as Record<string, boolean>)
+      : {},
+    flaggedTasks: isPlainObject(raw.flaggedTasks)
+      ? (raw.flaggedTasks as Record<string, boolean>)
+      : {},
+    workingPaths: isPlainObject(raw.workingPaths)
+      ? (raw.workingPaths as Record<string, string>)
+      : {},
+    projectSeconds: isPlainObject(raw.projectSeconds)
+      ? (raw.projectSeconds as Record<string, number>)
+      : undefined,
+    savedAt: typeof raw.savedAt === 'string' ? raw.savedAt : new Date().toISOString(),
+  };
+}
+
+function sanitizeProgressObject(candidate: Record<string, unknown>): UserProgressState {
+  const base = getDefaultProgressState();
+  return {
+    partnerName: typeof candidate.partnerName === 'string' ? candidate.partnerName : base.partnerName,
+    examDate: typeof candidate.examDate === 'string' && candidate.examDate ? candidate.examDate : base.examDate,
+    encouragementNote:
+      typeof candidate.encouragementNote === 'string'
+        ? candidate.encouragementNote
+        : base.encouragementNote,
+    completedLessons: Array.isArray(candidate.completedLessons)
+      ? candidate.completedLessons.filter((x): x is string => typeof x === 'string')
+      : [],
+    masteredFlashcards: Array.isArray(candidate.masteredFlashcards)
+      ? candidate.masteredFlashcards.filter((x): x is string => typeof x === 'string')
+      : [],
+    fsrsCards: sanitizeFsrsCards(candidate.fsrsCards),
+    checkInDates: Array.isArray(candidate.checkInDates)
+      ? candidate.checkInDates.filter((x): x is string => typeof x === 'string')
+      : [],
+    scoreHistory: sanitizeScoreHistory(candidate.scoreHistory),
+    passedProjectIds: Array.isArray(candidate.passedProjectIds)
+      ? candidate.passedProjectIds.filter((x): x is string => typeof x === 'string')
+      : [],
+    customVaultDir: typeof candidate.customVaultDir === 'string' ? candidate.customVaultDir : '',
+    savedExamDraft: sanitizeSavedDraft(candidate.savedExamDraft),
+    missedTasks: sanitizeMissedTasks(candidate.missedTasks),
+    domainStats: sanitizeDomainStats(candidate.domainStats),
+  };
+}
+
 export function serializeProgressBackup(state: UserProgressState): string {
   return JSON.stringify(
     {
@@ -302,36 +473,5 @@ export function parseProgressBackup(raw: string): UserProgressState {
     throw new Error('INVALID_BACKUP');
   }
 
-  const base = getDefaultProgressState();
-  const c = candidate as Partial<UserProgressState>;
-  return {
-    partnerName: typeof c.partnerName === 'string' ? c.partnerName : base.partnerName,
-    examDate: typeof c.examDate === 'string' && c.examDate ? c.examDate : base.examDate,
-    encouragementNote:
-      typeof c.encouragementNote === 'string' ? c.encouragementNote : base.encouragementNote,
-    completedLessons: Array.isArray(c.completedLessons)
-      ? c.completedLessons.filter((x): x is string => typeof x === 'string')
-      : [],
-    masteredFlashcards: Array.isArray(c.masteredFlashcards)
-      ? c.masteredFlashcards.filter((x): x is string => typeof x === 'string')
-      : [],
-    fsrsCards: isPlainObject(c.fsrsCards) ? (c.fsrsCards as UserProgressState['fsrsCards']) : {},
-    checkInDates: Array.isArray(c.checkInDates)
-      ? c.checkInDates.filter((x): x is string => typeof x === 'string')
-      : [],
-    scoreHistory: Array.isArray(c.scoreHistory) ? (c.scoreHistory as ScoreHistoryEntry[]) : [],
-    passedProjectIds: Array.isArray(c.passedProjectIds)
-      ? c.passedProjectIds.filter((x): x is string => typeof x === 'string')
-      : [],
-    customVaultDir: typeof c.customVaultDir === 'string' ? c.customVaultDir : '',
-    savedExamDraft: isPlainObject(c.savedExamDraft)
-      ? (c.savedExamDraft as unknown as SavedExamDraft)
-      : null,
-    missedTasks: isPlainObject(c.missedTasks)
-      ? (c.missedTasks as UserProgressState['missedTasks'])
-      : {},
-    domainStats: isPlainObject(c.domainStats)
-      ? (c.domainStats as UserProgressState['domainStats'])
-      : {},
-  };
+  return sanitizeProgressObject(candidate);
 }

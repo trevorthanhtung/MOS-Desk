@@ -118,7 +118,7 @@ export function QuickDrillView({
     return [...ordered, ...remaining];
   }, [baseSimChallenges, simOrder]);
   const [simIdx, setSimIdx] = useState(0);
-  const [simScore, setSimScore] = useState(0);
+  const [simSolvedIds, setSimSolvedIds] = useState<Record<string, boolean>>({});
   const [simReveal, setSimReveal] = useState(false);
   const [simFeedback, setSimFeedback] = useState<{
     tab: string;
@@ -126,14 +126,15 @@ export function QuickDrillView({
     correct: boolean;
   } | null>(null);
 
+  const simScore = Object.keys(simSolvedIds).length;
   const safeSimIdx = simIdx < simChallenges.length ? simIdx : 0;
   const currentSim = simChallenges[safeSimIdx];
 
   const handleSimClick = (tab: string, _group: string, command: string) => {
     if (!currentSim) return;
     const isCorrect = tab === currentSim.targetTab && command === currentSim.targetCommand;
-    if (!simFeedback?.correct && isCorrect) {
-      setSimScore((s) => s + 1);
+    if (isCorrect && !simSolvedIds[currentSim.id]) {
+      setSimSolvedIds((prev) => ({ ...prev, [currentSim.id]: true }));
     }
     setSimFeedback({ tab, command, correct: isCorrect });
   };
@@ -141,7 +142,7 @@ export function QuickDrillView({
   const handleResetSim = () => {
     setSimOrder(null);
     setSimIdx(0);
-    setSimScore(0);
+    setSimSolvedIds({});
     setSimFeedback(null);
     setSimReveal(false);
   };
@@ -154,7 +155,7 @@ export function QuickDrillView({
     }
     setSimOrder(ids);
     setSimIdx(0);
-    setSimScore(0);
+    setSimSolvedIds({});
     setSimFeedback(null);
     setSimReveal(false);
   };
@@ -182,7 +183,7 @@ export function QuickDrillView({
 
   useEffect(() => {
     setSimIdx(0);
-    setSimScore(0);
+    setSimSolvedIds({});
     setSimFeedback(null);
     setSimReveal(false);
     setSimOrder(null);
@@ -510,7 +511,7 @@ export function QuickDrillView({
                     <span>{lang === 'vi' ? 'Câu trước' : 'Previous'}</span>
                   </button>
                 )}
-                {safeSimIdx < simChallenges.length - 1 && (
+                {safeSimIdx < simChallenges.length - 1 ? (
                   <button
                     type="button"
                     onClick={() => goSimStep(1)}
@@ -523,6 +524,16 @@ export function QuickDrillView({
                     <span>{t.drill.nextQuestion}</span>
                     <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.75} />
                   </button>
+                ) : (
+                  simFeedback && (
+                    <button
+                      type="button"
+                      onClick={handleResetSim}
+                      className="cta-cobalt inline-flex h-9 items-center gap-1 rounded-full px-4 text-xs font-medium"
+                    >
+                      <span>{t.drill.restartQuiz}</span>
+                    </button>
+                  )
                 )}
               </div>
             </div>
@@ -624,16 +635,20 @@ export function QuickDrillView({
                       : (resolvedQ?.explanationEn ?? currentQ.explanationEn)}
                   </span>
                 </div>
-                {safeQIndex < ribbonList.length - 1 && (
-                  <button
-                    type="button"
-                    onClick={handleNextQuestion}
-                    className="cta-cobalt inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-5 text-xs font-medium"
-                  >
-                    <span>{t.drill.nextQuestion}</span>
+                <button
+                  type="button"
+                  onClick={handleNextQuestion}
+                  className="cta-cobalt inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-5 text-xs font-medium"
+                >
+                  <span>
+                    {safeQIndex < ribbonList.length - 1
+                      ? t.drill.nextQuestion
+                      : t.drill.restartQuiz}
+                  </span>
+                  {safeQIndex < ribbonList.length - 1 && (
                     <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  </button>
-                )}
+                  )}
+                </button>
               </div>
             )}
           </div>

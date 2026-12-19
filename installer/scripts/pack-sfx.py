@@ -32,6 +32,22 @@ def main() -> None:
         if not required.exists():
             raise FileNotFoundError(f"Missing required artifact: {required}")
 
+    # Guard against accidentally packing binaries built without Tauri custom-protocol
+    # (bare `cargo build --release` omits embedded `dist/` assets and loads devUrl localhost).
+    # Note: Tauri v2 always serializes tauri.conf.json (including devUrl) into binary metadata,
+    # so we verify embedded production Vite dist asset markers instead.
+    for label, exe_path, required_markers in (
+        ("mos-studio.exe", APP_EXE, (b"logo-mark.png", b"assets/index-")),
+        ("mos-installer.exe", INSTALLER_EXE, (b"mos-icon.png", b"assets/index-")),
+    ):
+        raw = exe_path.read_bytes()
+        missing = [m.decode("ascii") for m in required_markers if m not in raw]
+        if missing:
+            raise RuntimeError(
+                f"{label} is missing embedded production dist assets ({', '.join(missing)})! "
+                "Rebuild using `npx tauri build --no-bundle` (or `cargo build --release --features tauri/custom-protocol`)."
+            )
+
     OUTPUT_EXE.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_zip_str = tempfile.mkstemp(prefix="mos_sfx_payload_", suffix=".zip")
     os.close(fd)

@@ -422,9 +422,9 @@ export const en: TranslationKeys = {
     emailHint: 'Clicking Send via Gmail opens a pre-filled compose window in your browser, or copy the message to send manually.',
     privacyBadge: '100% Offline - Decree 13/2023/ND-CP',
     privacyOfflineTitle: 'No servers, no tracking',
-    privacyOfflineBody: 'MOS Desk runs entirely on your device. It never uploads Office files, scores, or personal info to any server, and contains zero analytics.',
+    privacyOfflineBody: 'MOS Desk runs entirely on your device. It never uploads Office files, scores, or personal info to any server, and contains zero analytics. Network access is only used to check for releases on GitHub.',
     privacyStorageTitle: 'Local-only storage',
-    privacyStorageBody: 'Lesson progress, flashcards, and score history stay strictly in %LOCALAPPDATA%\\MOSStudio and localStorage on this device.',
+    privacyStorageBody: 'Lesson progress, flashcards, and score history stay strictly in %APPDATA%\\MOS Desk and localStorage on this device.',
     privacyPermissionsTitle: 'Office COM & Win32 access',
     privacyPermissionsBody: 'Office COM only saves or closes the active exam document during grading or switching projects, never touching other open personal Office files. Win32 APIs only snap the 71%/29% split layout.',
     privacyContactTitle: 'Data contact',
@@ -482,5 +482,6 @@ export const en: TranslationKeys = {
     updateInstallBtn: 'Download & Install',
     updateDownloading: 'Downloading installer...',
     updateOfflineNote: 'Unable to check for updates right now.',
+    updateBannerAction: 'View & Update',
   },
 };

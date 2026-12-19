@@ -94,24 +94,52 @@ export function PromptText({ text, copyable }: PromptTextProps) {
 }
 
 /**
- * Adapts Excel formula hint examples to the user's Windows Regional List Separator ("," vs ";").
+ * Adapts Excel formula hint examples (including nested formulas like
+ * `=IFERROR(VLOOKUP(A2, Table1, 2, FALSE), "N/A")`) to the user's
+ * Windows Regional List Separator ("," vs ";").
  */
 export function adaptFormulaHintSeparator(hint: string, listSeparator: string): string {
   if (listSeparator !== ';') return hint;
-  return hint.replace(/=[A-Z0-9_]+\([^)]*\)/gi, (formula) => {
+  const startRe = /=[A-Z][A-Z0-9_.]*\(/gi;
+  let result = '';
+  let cursor = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = startRe.exec(hint)) !== null) {
+    if (match.index < cursor) continue;
+    result += hint.slice(cursor, match.index);
+    const fnHeadEnd = match.index + match[0].length;
+    let i = fnHeadEnd;
+    let depth = 1;
     let inQuotes = false;
-    let out = '';
-    for (let i = 0; i < formula.length; i++) {
-      const ch = formula[i];
+    let converted = match[0];
+
+    while (i < hint.length && depth > 0) {
+      const ch = hint[i];
       if (ch === '"') {
         inQuotes = !inQuotes;
-        out += ch;
-      } else if (ch === ',' && !inQuotes) {
-        out += ';';
+        converted += ch;
+      } else if (!inQuotes && ch === '(') {
+        depth += 1;
+        converted += ch;
+      } else if (!inQuotes && ch === ')') {
+        depth -= 1;
+        converted += ch;
+      } else if (!inQuotes && ch === ',') {
+        converted += ';';
       } else {
-        out += ch;
+        converted += ch;
       }
+      i += 1;
     }
-    return out;
-  });
+
+    result += converted;
+    cursor = i;
+    startRe.lastIndex = cursor;
+  }
+
+  if (cursor < hint.length) {
+    result += hint.slice(cursor);
+  }
+  return result;
 }

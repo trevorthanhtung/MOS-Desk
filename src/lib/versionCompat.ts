@@ -10,18 +10,51 @@ export interface TaskVersionCompat {
 }
 
 const EXCEL_365_EQUIV = ['XLOOKUP', 'XMATCH'] as const;
-const EXCEL_365_ONLY = ['UNIQUE', 'SORT', 'SORTBY', 'FILTER', 'TEXTSPLIT', 'TEXTBEFORE', 'TEXTAFTER', 'LET', 'LAMBDA'] as const;
-const EXCEL_2019_EQUIV = ['IFS', 'SWITCH', 'MAXIFS', 'MINIFS', 'CONCAT', 'TEXTJOIN'] as const;
+const EXCEL_365_ONLY_UNAMBIGUOUS = ['SORTBY', 'TEXTSPLIT', 'TEXTBEFORE', 'TEXTAFTER', 'LAMBDA'] as const;
+const EXCEL_365_ONLY_PROSE_SENSITIVE = ['UNIQUE', 'SORT', 'FILTER', 'LET'] as const;
+const EXCEL_2019_EQUIV_UNAMBIGUOUS = ['IFS', 'MAXIFS', 'MINIFS', 'CONCAT', 'TEXTJOIN'] as const;
+const EXCEL_2019_EQUIV_PROSE_SENSITIVE = ['SWITCH'] as const;
 const EXCEL_2019_FEATURES = ['Funnel', 'Map Chart', 'Filled Map', 'Threaded Comment'] as const;
 const OFFICE_2019_FEATURES = ['Morph', 'Summary Zoom', 'Slide Zoom', 'Section Zoom', '3D Model', 'SVG', 'Icons', 'Ink Replay'] as const;
 const OFFICE_365_FEATURES = ['Stock Images', 'Cameo', 'Reading Order'] as const;
 
-function matchTokens(haystack: string, tokens: readonly string[]): string[] {
+function matchFeatureTokens(haystack: string, tokens: readonly string[]): string[] {
   const found: string[] = [];
   for (const tok of tokens) {
     const re = new RegExp(`\\b${tok.replace(/\s+/g, '\\s+')}\\b`, 'i');
     if (re.test(haystack)) {
       found.push(tok);
+    }
+  }
+  return found;
+}
+
+/**
+ * Matches Excel worksheet functions strictly so ordinary English words such as
+ * "Sort the table", "Sort & Filter", or "unique values" never false-positive
+ * as Excel 365 dynamic array functions.
+ */
+function matchExcelFunctions(
+  haystack: string,
+  unambiguous: readonly string[],
+  proseSensitive: readonly string[] = []
+): string[] {
+  const found: string[] = [];
+  for (const fn of unambiguous) {
+    const capsRe = new RegExp(`\\b${fn}\\b`);
+    const callRe = new RegExp(`(?:=|\\b)${fn}\\s*\\(`, 'i');
+    if (capsRe.test(haystack) || callRe.test(haystack)) {
+      found.push(fn);
+    }
+  }
+  for (const fn of proseSensitive) {
+    const formulaRe = new RegExp(`(?:=|\\b)${fn}\\s*\\(`, 'i');
+    const explicitFnRe = new RegExp(
+      `(?:\\b(?:hàm|function|formula)\\s+${fn}\\b|\\b${fn}\\s+(?:function|formula)\\b)`,
+      'i'
+    );
+    if (formulaRe.test(haystack) || explicitFnRe.test(haystack)) {
+      found.push(fn);
     }
   }
   return found;
@@ -37,8 +70,12 @@ export function getTaskVersionCompat(
   const text = `${task.titleEn} ${task.instructionEn} ${task.hintEn} ${task.titleVi} ${task.instructionVi} ${task.hintVi}`;
 
   if (subject === 'excel') {
-    const f365Eq = matchTokens(text, EXCEL_365_EQUIV);
-    const f365Only = matchTokens(text, EXCEL_365_ONLY);
+    const f365Eq = matchExcelFunctions(text, EXCEL_365_EQUIV);
+    const f365Only = matchExcelFunctions(
+      text,
+      EXCEL_365_ONLY_UNAMBIGUOUS,
+      EXCEL_365_ONLY_PROSE_SENSITIVE
+    );
     const all365 = [...f365Eq, ...f365Only];
 
     if (all365.length > 0) {
@@ -58,8 +95,12 @@ export function getTaskVersionCompat(
     }
 
     if (version === '2016') {
-      const f2019Eq = matchTokens(text, EXCEL_2019_EQUIV);
-      const f2019Feat = matchTokens(text, EXCEL_2019_FEATURES);
+      const f2019Eq = matchExcelFunctions(
+        text,
+        EXCEL_2019_EQUIV_UNAMBIGUOUS,
+        EXCEL_2019_EQUIV_PROSE_SENSITIVE
+      );
+      const f2019Feat = matchFeatureTokens(text, EXCEL_2019_FEATURES);
       const all2019 = [...f2019Eq, ...f2019Feat];
       if (all2019.length > 0) {
         const hasAutoEquivalent = f2019Feat.length === 0 && f2019Eq.length > 0;
@@ -81,7 +122,7 @@ export function getTaskVersionCompat(
   }
 
   if (version === '2016') {
-    const f365 = matchTokens(text, OFFICE_365_FEATURES);
+    const f365 = matchFeatureTokens(text, OFFICE_365_FEATURES);
     if (f365.length > 0) {
       const list = f365.join(', ');
       return {
@@ -92,7 +133,7 @@ export function getTaskVersionCompat(
         noteEn: `${list} requires Office 365; not tested on MOS 2016.`,
       };
     }
-    const f2019 = matchTokens(text, OFFICE_2019_FEATURES);
+    const f2019 = matchFeatureTokens(text, OFFICE_2019_FEATURES);
     if (f2019.length > 0) {
       const list = f2019.join(', ');
       return {

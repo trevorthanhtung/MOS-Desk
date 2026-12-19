@@ -72,6 +72,19 @@ function formatTimer(secs: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+function getProjectTitle(
+  project: ExamProject,
+  version: MosVersion,
+  lang: 'vi' | 'en'
+): string {
+  if (version === '2016') {
+    return lang === 'vi'
+      ? project.title2016Vi ?? project.titleVi
+      : project.title2016En ?? project.titleEn;
+  }
+  return lang === 'vi' ? project.titleVi : project.titleEn;
+}
+
 function cleanProjectTitle(raw: string): string {
   return raw.replace(/^Project\s*\d+\s*:\s*/i, '').trim();
 }
@@ -179,16 +192,20 @@ export function ExamDockBar({
   const [pendingAction, setPendingAction] = useState<'reset' | 'finish' | 'exit' | null>(null);
 
   useEffect(() => {
-    if (!pendingAction) return;
+    if (!pendingAction && !summaryOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        setPendingAction(null);
+        if (pendingAction) {
+          setPendingAction(null);
+        } else if (summaryOpen) {
+          setSummaryOpen(false);
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [pendingAction]);
+  }, [pendingAction, summaryOpen]);
 
   const project = projects[currentProjectIdx];
   const isOfficeBusy = Boolean(
@@ -218,7 +235,7 @@ export function ExamDockBar({
         ? 'bg-amber-500/12 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'
         : 'bg-black/[0.045] text-[var(--text-primary)] dark:bg-white/[0.07]';
 
-  const projectTitle = cleanProjectTitle(lang === 'vi' ? project.titleVi : project.titleEn);
+  const projectTitle = cleanProjectTitle(getProjectTitle(project, version, lang));
   const allTasks = projects.flatMap((p) => p.tasks);
   const doneCount = allTasks.filter((tk) => completedTasks[tk.id]).length;
   const flaggedCount = allTasks.filter((tk) => flaggedTasks[tk.id]).length;

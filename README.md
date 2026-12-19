@@ -33,5 +33,5 @@ cargo test --lib     # Run full 165-project Rust unit test suite
 ```
 
 ## Credits & Licenses
-- Built with [Tauri v2](https://tauri.app/), [React](https://react.dev/), [Lucide Icons](https://lucide.dev/), [Phosphor Icons](https://phosphoricons.com/), and [`ts-fsrs`](https://github.com/open-spaced-repetition/ts-fsrs).
+- Built with [Tauri v2](https://tauri.app/), [React](https://react.dev/), [Lucide Icons](https://lucide.dev/), and [`ts-fsrs`](https://github.com/open-spaced-repetition/ts-fsrs).
 - Excel 365 (MO-210) practice bank adapted from [Anledinhminh/sheetdrill](https://github.com/Anledinhminh/sheetdrill) (MIT License).

@@ -420,9 +420,9 @@ export const vi = {
     emailHint: 'Bấm Gửi qua Gmail để mở khung soạn thư điền sẵn trên trình duyệt, hoặc bấm Sao chép nội dung để tự gửi.',
     privacyBadge: 'Ngoại tuyến 100% - Nghị định 13/2023/NĐ-CP',
     privacyOfflineTitle: 'Không máy chủ, không theo dõi',
-    privacyOfflineBody: 'MOS Desk chạy hoàn toàn trên máy bạn. Ứng dụng không tải tệp Office, điểm số hay thông tin cá nhân lên mạng và không gắn mã theo dõi.',
+    privacyOfflineBody: 'MOS Desk chạy hoàn toàn trên máy bạn. Ứng dụng không tải tệp Office, điểm số hay thông tin cá nhân lên mạng và không gắn mã theo dõi. Kết nối mạng duy nhất là khi kiểm tra bản cập nhật mới từ GitHub Releases.',
     privacyStorageTitle: 'Dữ liệu lưu cục bộ',
-    privacyStorageBody: 'Tiến độ học, thẻ thuật ngữ và lịch sử điểm chỉ lưu trong %LOCALAPPDATA%\\MOSStudio và localStorage trên thiết bị này.',
+    privacyStorageBody: 'Tiến độ học, thẻ thuật ngữ và lịch sử điểm chỉ lưu trong %APPDATA%\\MOS Desk và localStorage trên thiết bị này.',
     privacyPermissionsTitle: 'Quyền Office COM & Win32',
     privacyPermissionsBody: 'Office COM chỉ tự lưu/đóng đúng file bài làm trong phiên thi khi chấm hoặc chuyển Project, không đụng các tệp Office cá nhân khác. Win32 API chỉ chia đôi màn hình (71%/29%).',
     privacyContactTitle: 'Liên hệ dữ liệu cá nhân',
@@ -480,6 +480,7 @@ export const vi = {
     updateInstallBtn: 'Tải & Cài đặt',
     updateDownloading: 'Đang tải bộ cài...',
     updateOfflineNote: 'Chưa thể kiểm tra cập nhật lúc này.',
+    updateBannerAction: 'Xem & Cập nhật',
   },
 };
 

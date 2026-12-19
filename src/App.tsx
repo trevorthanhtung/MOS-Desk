@@ -143,6 +143,7 @@ export default function App() {
 
   // Environment & Progress
   const [envInfo, setEnvInfo] = useState<EnvironmentInfo>({
+    appVersion: '1.0.0',
     hasWord: false,
     hasExcel: false,
     hasPowerpoint: false,
@@ -156,6 +157,10 @@ export default function App() {
   const [envReady, setEnvReady] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
   const [updateInfo, setUpdateInfo] = useState<UpdateCheckResult | null>(null);
+  const [updateBannerDismissed, setUpdateBannerDismissed] = useState(false);
+  const [settingsInitialTab, setSettingsInitialTab] = useState<
+    'appearance' | 'data' | 'privacy' | 'terms' | null
+  >(null);
   const [progress, setProgress] = useState<UserProgressState>(loadProgressSync);
   const progressRef = useRef(progress);
   progressRef.current = progress;
@@ -266,8 +271,10 @@ export default function App() {
   };
 
   // Countdown timer + silent per-project elapsed tracker
+  const singleProjectGraded =
+    !isFullExam && Boolean(activeProject && projectReports[activeProject.id]);
   useEffect(() => {
-    if (sessionProjects.length === 0 || fullExamReport) return;
+    if (sessionProjects.length === 0 || fullExamReport || singleProjectGraded) return;
     if (examMode === 'training' && timerPaused) return;
     const id = window.setInterval(() => {
       setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
@@ -280,7 +287,7 @@ export default function App() {
       }
     }, 1000);
     return () => window.clearInterval(id);
-  }, [sessionProjects.length, fullExamReport, examMode, timerPaused]);
+  }, [sessionProjects.length, fullExamReport, singleProjectGraded, examMode, timerPaused]);
 
   const windowTitleHintForProject = (project: ExamProject): string => {
     const base =
@@ -421,7 +428,7 @@ export default function App() {
     sessionProjects.length > 0 && !fullExamReport
       ? {
           subject: sessionProjects[0].subject,
-          files: sessionProjects.map((p) => p.templateFilename),
+          files: sessionProjects.map((p) => workingPaths[p.id] || p.templateFilename),
         }
       : null;
 
@@ -600,7 +607,15 @@ export default function App() {
     setCompletedTasks(draft.completedTasks ?? {});
     setFlaggedTasks(draft.flaggedTasks ?? {});
     setProjectSeconds(draft.projectSeconds ?? {});
-    setWorkingPaths(draft.workingPaths ?? {});
+    const resolvedPaths: Record<string, string> = {};
+    for (const p of restoredProjects) {
+      resolvedPaths[p.id] = await getProjectWorkingPath(
+        p.id,
+        p.templateFilename,
+        p.useProjectSubdir
+      );
+    }
+    setWorkingPaths(resolvedPaths);
     setShowHint(false);
     setProjectReports({});
     setTaskResults({});
@@ -786,9 +801,10 @@ export default function App() {
   };
 
   const handleDeleteHistoryEntry = (entryId: string) => {
-    const nextHistory = progress.scoreHistory.filter((item) => item.id !== entryId);
+    const cur = progressRef.current;
+    const nextHistory = cur.scoreHistory.filter((item) => item.id !== entryId);
     updateProgress({
-      ...progress,
+      ...cur,
       scoreHistory: nextHistory,
       domainStats: rebuildDomainStatsFromHistory(nextHistory),
     });
@@ -1067,11 +1083,12 @@ export default function App() {
 
   const closeExamSession = () => {
     const activeSubject = sessionProjects[0]?.subject;
-    const sessionFiles = sessionProjects.map((p) => p.templateFilename);
+    const sessionFiles = sessionProjects.map((p) => workingPaths[p.id] || p.templateFilename);
     const wasDocked = isDocked;
 
     setSessionProjects([]);
     setCurrentProjectIdx(0);
+    setActivePackMeta(null);
     setTimerPaused(false);
     autoSubmittedRef.current = false;
     setCompletedTasks({});
@@ -1107,27 +1124,29 @@ export default function App() {
   };
 
   const handleToggleMastered = (cardId: string) => {
-    const exists = progress.masteredFlashcards.includes(cardId);
+    const cur = progressRef.current;
+    const exists = cur.masteredFlashcards.includes(cardId);
     updateProgress({
-      ...progress,
+      ...cur,
       masteredFlashcards: exists
-        ? progress.masteredFlashcards.filter((id) => id !== cardId)
-        : [...progress.masteredFlashcards, cardId],
+        ? cur.masteredFlashcards.filter((id) => id !== cardId)
+        : [...cur.masteredFlashcards, cardId],
     });
   };
 
   const handleRateFsrsCard = (cardId: string, updated: StoredFsrsCard, markMastered: boolean) => {
-    const has = progress.masteredFlashcards.includes(cardId);
+    const cur = progressRef.current;
+    const has = cur.masteredFlashcards.includes(cardId);
     const nextMastered = markMastered
       ? has
-        ? progress.masteredFlashcards
-        : [...progress.masteredFlashcards, cardId]
-      : progress.masteredFlashcards.filter((id) => id !== cardId);
+        ? cur.masteredFlashcards
+        : [...cur.masteredFlashcards, cardId]
+      : cur.masteredFlashcards.filter((id) => id !== cardId);
     updateProgress({
-      ...progress,
+      ...cur,
       masteredFlashcards: nextMastered,
       fsrsCards: {
-        ...progress.fsrsCards,
+        ...cur.fsrsCards,
         [cardId]: updated,
       },
     });
@@ -1198,9 +1217,9 @@ export default function App() {
 
   return (
     <LanguageContext.Provider value={ctxValue}>
-      <div className="print-flow flex h-[100dvh] w-full overflow-hidden bg-[var(--surface-canvas)] text-[var(--text-primary)]">
+      <div className="flex h-[100dvh] w-full overflow-hidden bg-[var(--surface-canvas)] text-[var(--text-primary)]">
         {!isExamFocusMode && (
-          <div className="h-full print:hidden">
+          <div className="h-full">
             <Sidebar
               activeTab={activeTab}
               onSelectTab={setActiveTab}
@@ -1213,8 +1232,8 @@ export default function App() {
           </div>
         )}
 
-        <div className="print-flow flex min-w-0 flex-1 flex-col overflow-hidden">
-          <div className="print:hidden">
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+          <div>
             <TopBar
               version={version}
               onChangeVersion={setVersion}
@@ -1231,7 +1250,7 @@ export default function App() {
             />
           </div>
 
-          <main className="print-flow flex-1 overflow-y-auto">
+          <main className="flex-1 overflow-y-auto">
             {activeTab === 'dashboard' &&
               (initialLoading ? (
                 <DashboardSkeleton />
@@ -1241,6 +1260,12 @@ export default function App() {
                     version={version}
                     subjectFilter={subjectFilter}
                     progress={progress}
+                    updateInfo={!updateBannerDismissed ? updateInfo : null}
+                    onOpenUpdates={() => {
+                      setSettingsInitialTab('data');
+                      setActiveTab('privacy');
+                    }}
+                    onDismissUpdateBanner={() => setUpdateBannerDismissed(true)}
                     onNavigate={setActiveTab}
                     onOpenFlashcards={() => {
                       setDrillSubTab('flashcard');
@@ -1348,6 +1373,14 @@ export default function App() {
                 onDismissFullReport={() => {
                   setFullExamReport(null);
                   setSessionProjects([]);
+                  setCurrentProjectIdx(0);
+                  setActivePackMeta(null);
+                  setCompletedTasks({});
+                  setFlaggedTasks({});
+                  setProjectSeconds({});
+                  setProjectReports({});
+                  setTaskResults({});
+                  setExamStatusMsg(null);
                 }}
               />
               </LanguageContext.Provider>
@@ -1392,10 +1425,16 @@ export default function App() {
                 onChangeTheme={setTheme}
                 updateInfo={updateInfo}
                 onUpdateInfoChange={setUpdateInfo}
+                initialLegalTab={settingsInitialTab}
+                onConsumeInitialLegalTab={() => setSettingsInitialTab(null)}
                 onImportProgress={updateProgress}
-                onOpenPrivacyPage={() => setActiveTab('privacy')}
+                onOpenPrivacyPage={() => {
+                  setSettingsInitialTab('privacy');
+                  setActiveTab('privacy');
+                }}
                 onResetProgress={async () => {
                   const fresh = await resetAllProgress();
+                  progressRef.current = fresh;
                   setProgress(fresh);
                 }}
               />

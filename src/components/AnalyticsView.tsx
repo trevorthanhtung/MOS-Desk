@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { ArrowLeft } from './AppIcons';
 import { useTranslation } from '../locales';
 import {
@@ -42,6 +42,10 @@ export function AnalyticsView({
   const { lang, t } = useTranslation();
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const gradId = useId();
+
+  useEffect(() => {
+    setHoverIdx(null);
+  }, [subjectFilter]);
 
   const subjectNames: Record<MosSubject, string> = {
     word: t.common.word,

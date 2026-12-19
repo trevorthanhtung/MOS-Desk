@@ -44,6 +44,8 @@ interface TrustCenterViewProps {
   onChangeTheme: (next: 'light' | 'dark') => void;
   updateInfo: UpdateCheckResult | null;
   onUpdateInfoChange: (next: UpdateCheckResult | null) => void;
+  initialLegalTab?: 'appearance' | 'data' | 'privacy' | 'terms' | null;
+  onConsumeInitialLegalTab?: () => void;
   onImportProgress: (next: UserProgressState) => void;
   onOpenPrivacyPage: () => void;
   onResetProgress: () => Promise<void>;
@@ -105,12 +107,15 @@ export function TrustCenterView({
   onChangeTheme,
   updateInfo,
   onUpdateInfoChange,
+  initialLegalTab = null,
+  onConsumeInitialLegalTab,
   onImportProgress,
   onOpenPrivacyPage,
   onResetProgress,
 }: TrustCenterViewProps) {
   const { lang, setLang, t } = useTranslation();
   const isDesktop = isTauriDesktop();
+  const appVersion = envInfo.appVersion || APP_VERSION;
 
   const [feedbackType, setFeedbackType] = useState<'bug' | 'feature' | 'other'>('bug');
   const [legalTab, setLegalTab] = useState<'appearance' | 'data' | 'privacy' | 'terms'>('appearance');
@@ -144,6 +149,13 @@ export function TrustCenterView({
       toastTimerRef.current = null;
     }, 3500);
   }, []);
+
+  useEffect(() => {
+    if (initialLegalTab) {
+      setLegalTab(initialLegalTab);
+      onConsumeInitialLegalTab?.();
+    }
+  }, [initialLegalTab, onConsumeInitialLegalTab]);
 
   useEffect(() => {
     return () => {
@@ -287,7 +299,7 @@ export function TrustCenterView({
       lines.push(
         '',
         '---',
-        `MOS Desk v${APP_VERSION} (${isDesktop ? 'Desktop' : 'Web'}) - MOS ${version} - ${officeSummary}`
+        `MOS Desk v${appVersion} (${isDesktop ? 'Desktop' : 'Web'}) - MOS ${version} - ${officeSummary}`
       );
     }
     return lines.join('\n');
@@ -788,16 +800,16 @@ export function TrustCenterView({
 
           {legalTab === 'appearance' ? (
             <div className="divide-y divide-[var(--border-hairline)] px-5 sm:px-6">
-              {/* Theme — tactile miniature app preview cards */}
+              {/* Theme — inset miniature app preview cards */}
               <div className="py-5">
-                <h2 className="mb-3 text-[13px] font-medium text-[var(--text-primary)]">
+                <h2 className="mb-3 text-[13px] font-medium text-[var(--text-secondary)]">
                   {t.trust.themeLabel}
                 </h2>
 
                 <div
                   role="radiogroup"
                   aria-label={t.trust.themeLabel}
-                  className="grid grid-cols-2 gap-3"
+                  className="grid grid-cols-2 gap-3.5"
                 >
                   {(
                     [
@@ -814,116 +826,83 @@ export function TrustCenterView({
                         role="radio"
                         aria-checked={active}
                         onClick={() => onChangeTheme(opt.id)}
-                        className={`group overflow-hidden rounded-xl border text-left transition-colors ${
+                        className={`group flex flex-col rounded-2xl bg-[var(--surface-card)] p-3 text-left transition-colors ${
                           active
-                            ? 'border-slate-900/65 bg-[var(--surface-card)] shadow-[0_1px_2px_rgba(15,23,42,0.06)] dark:border-white/60 dark:bg-white/[0.04]'
-                            : 'border-[var(--border-hairline)] bg-[var(--surface-subtle)] hover:border-[var(--border-strong)]'
+                            ? 'border-[1.5px] border-[#2563eb] dark:border-[#3b82f6]'
+                            : 'border border-[var(--border-hairline)] hover:border-[var(--border-strong)]'
                         }`}
                       >
-                        {/* Miniature MOS Desk wireframe preview */}
+                        {/* Inset miniature app preview */}
                         <div
                           aria-hidden="true"
-                          className={`flex h-[84px] w-full overflow-hidden border-b ${
+                          className={`flex h-[94px] w-full overflow-hidden rounded-[10px] border ${
                             isDarkCard
-                              ? 'border-white/[0.07] bg-[#0b101d]'
-                              : 'border-slate-200/80 bg-[#f4f7fc]'
+                              ? 'border-white/[0.08] bg-[#0c1018]'
+                              : 'border-slate-200/80 bg-[#f6f8fc]'
                           }`}
                         >
                           {/* Mini Sidebar */}
                           <div
-                            className={`flex w-[28%] flex-col gap-1.5 border-r p-2 ${
+                            className={`flex w-[16%] min-w-[26px] flex-col gap-1.5 border-r px-1.5 py-2.5 ${
                               isDarkCard
-                                ? 'border-white/[0.06] bg-[#080f21]'
-                                : 'border-slate-200/70 bg-white'
+                                ? 'border-white/[0.08] bg-[#12161f]'
+                                : 'border-slate-200/80 bg-white'
                             }`}
                           >
-                            <div className="flex items-center gap-1">
-                              <span className="h-2 w-2 rounded-[3px] bg-[#2563eb]" />
-                              <span
-                                className={`h-1.5 w-7 rounded-full ${
-                                  isDarkCard ? 'bg-slate-600' : 'bg-slate-300'
-                                }`}
-                              />
-                            </div>
                             <span
-                              className={`mt-1 h-2 w-full rounded-[4px] ${
-                                isDarkCard ? 'bg-white/12' : 'bg-slate-900/8'
+                              className={`h-1.5 w-3.5 rounded-full ${
+                                isDarkCard ? 'bg-slate-400' : 'bg-slate-500'
                               }`}
                             />
                             <span
-                              className={`h-1.5 w-3/4 rounded-full ${
-                                isDarkCard ? 'bg-slate-700/80' : 'bg-slate-200'
+                              className={`mt-1 h-1.5 w-3.5 rounded-full ${
+                                isDarkCard ? 'bg-white/20' : 'bg-slate-200'
                               }`}
                             />
                             <span
-                              className={`h-1.5 w-2/3 rounded-full ${
-                                isDarkCard ? 'bg-slate-700/60' : 'bg-slate-200/80'
+                              className={`h-1.5 w-2.5 rounded-full ${
+                                isDarkCard ? 'bg-white/10' : 'bg-slate-100'
                               }`}
                             />
                           </div>
 
                           {/* Mini Content Area */}
                           <div className="flex flex-1 flex-col gap-2 p-2.5">
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-1.5">
-                                <span className="h-2.5 w-[2px] rounded-full bg-[#2563eb]" />
-                                <span
-                                  className={`h-2 w-12 rounded-full ${
-                                    isDarkCard ? 'bg-slate-500' : 'bg-slate-300'
-                                  }`}
-                                />
-                              </div>
-                              <span className="h-2.5 w-7 rounded-[4px] bg-[#2563eb]" />
+                            <div className="flex flex-1 gap-2">
+                              <div
+                                className={`flex-[1.45] rounded-lg border ${
+                                  isDarkCard
+                                    ? 'border-white/[0.08] bg-[#161b26]'
+                                    : 'border-slate-200/80 bg-white'
+                                }`}
+                              />
+                              <div
+                                className={`flex-1 rounded-lg ${
+                                  isDarkCard ? 'bg-[#1e3f78]' : 'bg-[#163363]'
+                                }`}
+                              />
                             </div>
-
                             <div
-                              className={`flex flex-1 flex-col justify-between rounded-md border p-2 ${
+                              className={`h-4 rounded-md border ${
                                 isDarkCard
-                                  ? 'border-white/[0.07] bg-[#111827]'
+                                  ? 'border-white/[0.08] bg-[#161b26]'
                                   : 'border-slate-200/80 bg-white'
                               }`}
-                            >
-                              <div className="flex items-center justify-between">
-                                <span
-                                  className={`h-1.5 w-10 rounded-full ${
-                                    isDarkCard ? 'bg-slate-600' : 'bg-slate-200'
-                                  }`}
-                                />
-                                <span
-                                  className={`h-1.5 w-6 rounded-full ${
-                                    isDarkCard ? 'bg-slate-700' : 'bg-slate-200'
-                                  }`}
-                                />
-                              </div>
-                              <div
-                                className={`h-1.5 w-full overflow-hidden rounded-full ${
-                                  isDarkCard ? 'bg-slate-800' : 'bg-slate-100'
-                                }`}
-                              >
-                                <div className="h-full w-3/5 rounded-full bg-[#2563eb]" />
-                              </div>
-                            </div>
+                            />
                           </div>
                         </div>
 
-                        {/* Label Footer */}
-                        <div className="flex items-center justify-between px-3 py-2.5">
-                          <span
-                            className={`text-[12.5px] font-medium ${
-                              active ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'
-                            }`}
-                          >
+                        {/* Label Footer with bare check when selected */}
+                        <div className="mt-3 flex items-center justify-between px-0.5">
+                          <span className="text-[13.5px] font-medium text-[var(--text-primary)]">
                             {opt.label}
                           </span>
-                          <span
-                            className={`flex h-4 w-4 items-center justify-center rounded-full border transition-colors ${
-                              active
-                                ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-950'
-                                : 'border-[var(--border-strong)] bg-transparent'
-                            }`}
-                          >
-                            {active && <Check className="h-2.5 w-2.5" strokeWidth={2.6} />}
-                          </span>
+                          {active && (
+                            <Check
+                              className="h-4 w-4 text-[#2563eb] dark:text-[#60a5fa]"
+                              strokeWidth={2}
+                            />
+                          )}
                         </div>
                       </button>
                     );
@@ -1103,7 +1082,7 @@ export function TrustCenterView({
                     setConfirmInput('');
                     setConfirmClear(true);
                   }}
-                  className="inline-flex h-8 shrink-0 items-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[#dc2626] transition-colors hover:border-[#dc2626]/45 hover:bg-[#dc2626]/[0.06] dark:text-[#f87171] dark:hover:border-[#f87171]/40 dark:hover:bg-[#dc2626]/15"
+                  className="inline-flex h-8 shrink-0 items-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[#b91c1c] transition-colors hover:border-[#b91c1c] hover:bg-[#b91c1c] hover:text-white dark:text-[#f87171] dark:hover:border-[#b91c1c] dark:hover:bg-[#b91c1c] dark:hover:text-white"
                 >
                   {t.trust.clearDataBtn}
                 </button>
@@ -1141,7 +1120,7 @@ export function TrustCenterView({
               <div className="flex items-center justify-between gap-3 py-2.5 first:pt-0">
                 <span className="text-[var(--text-muted)]">{t.trust.aboutVersionLabel}</span>
                 <span className="text-xs font-medium tabular-nums text-[var(--text-primary)]">
-                  {APP_VERSION}
+                  {appVersion}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-3 py-2.5">
@@ -1154,7 +1133,11 @@ export function TrustCenterView({
                 <span className="text-[var(--text-muted)]">Email</span>
                 <button
                   type="button"
-                  onClick={() => openExternalUrl(`mailto:${AUTHOR_EMAIL}`).catch(() => {})}
+                  onClick={() =>
+                    openExternalUrl(
+                      `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(AUTHOR_EMAIL)}`
+                    ).catch(() => {})
+                  }
                   className="text-xs font-medium text-[var(--text-primary)] underline-offset-2 hover:underline"
                 >
                   {AUTHOR_EMAIL}

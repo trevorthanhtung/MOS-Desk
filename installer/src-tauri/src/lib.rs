@@ -3,9 +3,10 @@ use std::fs::{self, File};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::{Mutex, OnceLock};
 use std::thread;
 use std::time::Duration;
-use tauri::Emitter;
+use tauri::{Emitter, RunEvent};
 use zip::ZipArchive;
 
 #[cfg(target_os = "windows")]
@@ -20,6 +21,65 @@ const APP_VERSION: &str = "1.0.0";
 const APP_PUBLISHER: &str = "thanhtungg";
 const UNINSTALL_REG_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\MOS Desk";
 const PREVIEW_REQUIRED_BYTES: u64 = 153_500_000; // ~146.4 MB
+
+static PENDING_CLEANUP_DIR: OnceLock<Mutex<Option<PathBuf>>> = OnceLock::new();
+
+fn pending_cleanup_slot() -> &'static Mutex<Option<PathBuf>> {
+    PENDING_CLEANUP_DIR.get_or_init(|| Mutex::new(None))
+}
+
+fn set_pending_cleanup_dir(dir: PathBuf) {
+    if let Ok(mut guard) = pending_cleanup_slot().lock() {
+        *guard = Some(dir);
+    }
+}
+
+fn spawn_pending_uninstall_cleanup() {
+    let dir = match pending_cleanup_slot().lock() {
+        Ok(mut guard) => guard.take(),
+        Err(_) => None,
+    };
+    let Some(install_dir) = dir else {
+        return;
+    };
+    if !install_dir.exists() {
+        return;
+    }
+
+    #[cfg(target_os = "windows")]
+    {
+        let script = r#"
+$pidToWait = [int]$env:MOS_UNINSTALL_PID
+$dir = $env:MOS_UNINSTALL_DIR
+try { Wait-Process -Id $pidToWait -Timeout 15 -ErrorAction SilentlyContinue } catch {}
+Start-Sleep -Milliseconds 350
+foreach ($f in @('uninstall.exe', 'WebView2Loader.dll')) {
+  $p = Join-Path $dir $f
+  if (Test-Path -LiteralPath $p) {
+    for ($i = 0; $i -lt 6; $i++) {
+      try {
+        Remove-Item -LiteralPath $p -Force -ErrorAction Stop
+        break
+      } catch {
+        Start-Sleep -Milliseconds 300
+      }
+    }
+  }
+}
+if (Test-Path -LiteralPath $dir) {
+  $remaining = @(Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue)
+  if ($remaining.Count -eq 0) {
+    Remove-Item -LiteralPath $dir -Force -ErrorAction SilentlyContinue
+  }
+}
+"#;
+        let _ = hidden_command("powershell")
+            .args(["-NoProfile", "-NonInteractive", "-Command", script])
+            .env("MOS_UNINSTALL_PID", std::process::id().to_string())
+            .env("MOS_UNINSTALL_DIR", &install_dir)
+            .spawn();
+    }
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -187,21 +247,124 @@ fn hidden_command(program: &str) -> Command {
     cmd
 }
 
-fn detect_office_app(exe_name: &str) -> bool {
-    let roots = [
-        std::env::var("ProgramFiles").ok(),
-        std::env::var("ProgramFiles(x86)").ok(),
+fn expand_basic_windows_env(raw: &str) -> String {
+    let mut out = raw.to_string();
+    for var in ["ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA", "SystemDrive"] {
+        if let Ok(val) = std::env::var(var) {
+            let token = format!("%{}%", var);
+            let lower_out = out.to_ascii_lowercase();
+            let lower_tok = token.to_ascii_lowercase();
+            if let Some(pos) = lower_out.find(&lower_tok) {
+                out.replace_range(pos..pos + token.len(), &val);
+            }
+        }
+    }
+    out
+}
+
+fn parse_reg_query_default_path(stdout: &str) -> Option<PathBuf> {
+    for line in stdout.lines() {
+        for marker in ["REG_EXPAND_SZ", "REG_SZ"] {
+            if let Some(idx) = line.find(marker) {
+                let raw = line[idx + marker.len()..].trim().trim_matches('"').trim();
+                if !raw.is_empty() {
+                    return Some(PathBuf::from(expand_basic_windows_env(raw)));
+                }
+            }
+        }
+    }
+    None
+}
+
+fn validate_and_normalize_install_dir(raw: &str) -> Result<PathBuf, String> {
+    let trimmed = raw.trim().trim_matches('"').trim();
+    if trimmed.is_empty() {
+        return Err("Thư mục cài đặt không được để trống.".to_string());
+    }
+    if trimmed
+        .chars()
+        .any(|c| c.is_control() || matches!(c, '"' | '|' | '<' | '>' | '*' | '?'))
+    {
+        return Err("Đường dẫn thư mục cài đặt chứa ký tự không hợp lệ.".to_string());
+    }
+
+    let cleaned = trimmed.trim_end_matches(['\\', '/']);
+    let mut pb = PathBuf::from(cleaned);
+
+    // Must be an absolute Windows drive path like C:\... (not relative or bare drive letter)
+    let bytes = cleaned.as_bytes();
+    let has_drive = bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':';
+    if !has_drive {
+        return Err("Đường dẫn cài đặt phải bắt đầu bằng ổ đĩa hợp lệ (ví dụ: C:\\Users\\...\\MOS Desk).".to_string());
+    }
+
+    // Never allow installing directly into a drive root or shared system/user root directory
+    let is_drive_root = bytes.len() == 2 || (bytes.len() == 3 && matches!(bytes[2], b'\\' | b'/'));
+    let lower = cleaned.replace('/', "\\").to_ascii_lowercase();
+    let protected_exact = [
+        r"c:\windows",
+        r"c:\program files",
+        r"c:\program files (x86)",
+        r"c:\users",
     ];
+    let is_protected = is_drive_root
+        || protected_exact.contains(&lower.as_str())
+        || dirs::home_dir()
+            .map(|d| d.to_string_lossy().trim_end_matches(['\\', '/']).eq_ignore_ascii_case(&lower))
+            .unwrap_or(false)
+        || dirs::desktop_dir()
+            .map(|d| d.to_string_lossy().trim_end_matches(['\\', '/']).eq_ignore_ascii_case(&lower))
+            .unwrap_or(false)
+        || dirs::document_dir()
+            .map(|d| d.to_string_lossy().trim_end_matches(['\\', '/']).eq_ignore_ascii_case(&lower))
+            .unwrap_or(false)
+        || dirs::download_dir()
+            .map(|d| d.to_string_lossy().trim_end_matches(['\\', '/']).eq_ignore_ascii_case(&lower))
+            .unwrap_or(false)
+        || dirs::data_local_dir()
+            .map(|d| d.to_string_lossy().trim_end_matches(['\\', '/']).eq_ignore_ascii_case(&lower))
+            .unwrap_or(false)
+        || dirs::data_dir()
+            .map(|d| d.to_string_lossy().trim_end_matches(['\\', '/']).eq_ignore_ascii_case(&lower))
+            .unwrap_or(false);
+
+    if is_protected {
+        pb = if is_drive_root {
+            PathBuf::from(format!(r"{}\{}", &cleaned[..2], APP_NAME))
+        } else {
+            pb.join(APP_NAME)
+        };
+    }
+
+    Ok(pb)
+}
+
+fn detect_office_app(exe_name: &str) -> bool {
+    let mut roots: Vec<PathBuf> = Vec::new();
+    for env_key in ["ProgramFiles", "ProgramFiles(x86)"] {
+        if let Ok(val) = std::env::var(env_key) {
+            let pb = PathBuf::from(val);
+            if !roots.contains(&pb) {
+                roots.push(pb);
+            }
+        }
+    }
+    for fallback in [r"C:\Program Files", r"C:\Program Files (x86)"] {
+        let pb = PathBuf::from(fallback);
+        if !roots.contains(&pb) {
+            roots.push(pb);
+        }
+    }
     let subpaths = [
         r"Microsoft Office\root\Office16",
         r"Microsoft Office\Office16",
         r"Microsoft Office\Office15",
         r"Microsoft Office\root\Office15",
     ];
-    for root in roots.into_iter().flatten() {
+    for root in &roots {
         for sub in &subpaths {
-            let full = Path::new(&root).join(sub).join(exe_name);
-            if full.exists() {
+            let full = root.join(sub).join(exe_name);
+            if full.is_file() {
                 return true;
             }
         }
@@ -221,7 +384,16 @@ fn detect_office_app(exe_name: &str) -> bool {
             }
             if let Ok(out) = cmd.output() {
                 if out.status.success() {
-                    return true;
+                    let stdout = String::from_utf8_lossy(&out.stdout);
+                    if let Some(reg_path_val) = parse_reg_query_default_path(&stdout) {
+                        if reg_path_val.is_file() {
+                            return true;
+                        }
+                        let lower = reg_path_val.to_string_lossy().to_ascii_lowercase();
+                        if lower.ends_with(".exe") && lower.contains("\\windowsapps\\") {
+                            return true;
+                        }
+                    }
                 }
             }
         }
@@ -451,8 +623,8 @@ async fn start_install(app: tauri::AppHandle, options: InstallOptions) -> Result
                 (1, 41, "resources/gmetrix_packs/ppt_gm_03.zip", 74, 248),
                 (1, 49, "resources/sheetdrill/mo210_exam_04.zip", 116, 248),
                 (1, 56, "resources/sheetdrill/mo210_exam_09.zip", 158, 248),
-                (1, 63, "resources/gmetrix_packs/word_gm_04.zip", 142, 198),
-                (1, 70, "resources/sheetdrill/mo210_exam_11.zip", 168, 198),
+                (1, 63, "resources/gmetrix_packs/word_gm_04.zip", 182, 248),
+                (1, 70, "resources/sheetdrill/mo210_exam_11.zip", 204, 248),
                 (2, 76, "resources/vault/Tuan 2 - Lam quen Word.pdf", 218, 248),
                 (2, 82, "resources/vault/Tuan 5 - Dinh dang doan & Danh sach.pdf", 229, 248),
                 (2, 88, "resources/vault/Excel - Ham tra cuu & Thong ke.pdf", 241, 248),
@@ -479,14 +651,11 @@ async fn start_install(app: tauri::AppHandle, options: InstallOptions) -> Result
             return Ok(options.install_dir);
         }
 
-        let target_str = options.install_dir.trim();
-        if target_str.is_empty() {
-            return Err("Install directory cannot be empty.".to_string());
-        }
-        let target_dir = PathBuf::from(target_str);
+        let target_dir = validate_and_normalize_install_dir(&options.install_dir)?;
+        let target_str = target_dir.to_string_lossy().to_string();
 
         let required = compute_required_bytes();
-        let free = get_free_disk_bytes(target_str);
+        let free = get_free_disk_bytes(&target_str);
         if free > 0 && free < required {
             return Err("Insufficient disk space on target drive.".to_string());
         }
@@ -724,13 +893,7 @@ async fn start_uninstall(app: tauri::AppHandle, options: UninstallOptions) -> Re
         }
 
         if install_dir.exists() {
-            let dir_str = install_dir.to_string_lossy().to_string();
-            let _ = hidden_command("cmd")
-                .args([
-                    "/C",
-                    &format!("ping 127.0.0.1 -n 3 > nul & rd /S /Q \"{}\"", dir_str),
-                ])
-                .spawn();
+            set_pending_cleanup_dir(install_dir.clone());
         }
 
         let _ = app.emit(
@@ -763,7 +926,7 @@ fn launch_installed_app(install_dir: String) -> Result<bool, String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             get_installer_init,
@@ -772,8 +935,14 @@ pub fn run() {
             start_uninstall,
             launch_installed_app
         ])
-        .run(tauri::generate_context!())
+        .build(tauri::generate_context!())
         .expect("error while running tauri application");
+
+    app.run(|_app_handle, event| {
+        if let RunEvent::Exit = event {
+            spawn_pending_uninstall_cleanup();
+        }
+    });
 }
 
 #[cfg(test)]
@@ -799,5 +968,34 @@ mod tests {
         let mut out = String::new();
         entry.read_to_string(&mut out).unwrap();
         assert_eq!(out, "MOS Desk");
+    }
+
+    #[test]
+    fn install_dir_validation_protects_roots_and_invalid_chars() {
+        use super::{parse_reg_query_default_path, validate_and_normalize_install_dir};
+        use std::path::PathBuf;
+
+        assert!(validate_and_normalize_install_dir("").is_err());
+        assert!(validate_and_normalize_install_dir("relative/path").is_err());
+        assert!(validate_and_normalize_install_dir(r#"C:\Bad"Path"#).is_err());
+        assert_eq!(
+            validate_and_normalize_install_dir(r"D:\").unwrap(),
+            PathBuf::from(r"D:\MOS Desk")
+        );
+        assert_eq!(
+            validate_and_normalize_install_dir(r"C:\Program Files").unwrap(),
+            PathBuf::from(r"C:\Program Files\MOS Desk")
+        );
+        assert_eq!(
+            validate_and_normalize_install_dir(r"D:\Apps\MOS Desk").unwrap(),
+            PathBuf::from(r"D:\Apps\MOS Desk")
+        );
+
+        let reg_sample = "HKEY_LOCAL_MACHINE\\...\\WINWORD.EXE\n    (Default)    REG_SZ    D:\\Office\\WINWORD.EXE\n";
+        assert_eq!(
+            parse_reg_query_default_path(reg_sample),
+            Some(PathBuf::from(r"D:\Office\WINWORD.EXE"))
+        );
+        assert_eq!(parse_reg_query_default_path("ERROR: not found"), None);
     }
 }

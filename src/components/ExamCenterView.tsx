@@ -16,7 +16,7 @@ import {
   Timer,
   X,
 } from './AppIcons';
-import { useTranslation } from '../locales';
+import { dictionaries, useTranslation } from '../locales';
 import {
   EXAM_PROJECTS,
   FULL_MOCK_EXAMS,
@@ -438,8 +438,8 @@ export function ExamCenterView({
               onStartCustomSession(picks, {
                 isFullExam: picks.length > 1,
                 examMode: 'training',
-                titleVi: `${t.exam.practiceFailedBtn}`,
-                titleEn: `${t.exam.practiceFailedBtn}`,
+                titleVi: dictionaries.vi.exam.practiceFailedBtn,
+                titleEn: dictionaries.en.exam.practiceFailedBtn,
               });
             }
           }}
@@ -708,8 +708,8 @@ export function ExamCenterView({
                             {
                               isFullExam: true,
                               examMode: 'training',
-                              titleVi: t.exam.practiceAllMistakes,
-                              titleEn: t.exam.practiceAllMistakes,
+                              titleVi: dictionaries.vi.exam.practiceAllMistakes,
+                              titleEn: dictionaries.en.exam.practiceAllMistakes,
                             }
                           )
                         }
