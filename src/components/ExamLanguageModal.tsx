@@ -98,11 +98,11 @@ export function ExamLanguageModal({
                 onClick={() => setSelectedLang(opt.id)}
                 className={`flex items-center justify-center rounded-xl border px-3.5 py-3 text-center transition-colors ${
                   active
-                    ? 'border-[#2563eb] bg-[#2563eb]/[0.05] text-[var(--text-primary)] dark:border-[#60a5fa] dark:bg-[#60a5fa]/[0.10]'
-                    : 'border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                    ? 'border-slate-900/30 bg-[var(--surface-card)] font-semibold text-[var(--text-primary)] shadow-[0_1px_2px_rgba(15,23,42,0.05)] dark:border-white/30 dark:bg-white/[0.09]'
+                    : 'border-[var(--border-hairline)] bg-[var(--surface-subtle)] font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                <span className="text-[13px] font-medium">{opt.label}</span>
+                <span className="text-[13px]">{opt.label}</span>
               </button>
             );
           })}

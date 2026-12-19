@@ -816,7 +816,7 @@ export function TrustCenterView({
                         onClick={() => onChangeTheme(opt.id)}
                         className={`group overflow-hidden rounded-xl border text-left transition-colors ${
                           active
-                            ? 'border-[#2563eb] bg-[#2563eb]/[0.03] dark:border-[#60a5fa] dark:bg-[#60a5fa]/[0.06]'
+                            ? 'border-slate-900/65 bg-[var(--surface-card)] shadow-[0_1px_2px_rgba(15,23,42,0.06)] dark:border-white/60 dark:bg-white/[0.04]'
                             : 'border-[var(--border-hairline)] bg-[var(--surface-subtle)] hover:border-[var(--border-strong)]'
                         }`}
                       >
@@ -847,7 +847,7 @@ export function TrustCenterView({
                             </div>
                             <span
                               className={`mt-1 h-2 w-full rounded-[4px] ${
-                                isDarkCard ? 'bg-[#3b82f6]/25' : 'bg-[#2563eb]/15'
+                                isDarkCard ? 'bg-white/12' : 'bg-slate-900/8'
                               }`}
                             />
                             <span
@@ -918,7 +918,7 @@ export function TrustCenterView({
                           <span
                             className={`flex h-4 w-4 items-center justify-center rounded-full border transition-colors ${
                               active
-                                ? 'border-[#2563eb] bg-[#2563eb] text-white dark:border-[#60a5fa] dark:bg-[#60a5fa] dark:text-slate-950'
+                                ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-950'
                                 : 'border-[var(--border-strong)] bg-transparent'
                             }`}
                           >
@@ -958,11 +958,11 @@ export function TrustCenterView({
                         onClick={() => setLang(opt.id)}
                         className={`flex items-center justify-center rounded-xl border px-3.5 py-2.5 text-center transition-colors ${
                           active
-                            ? 'border-[#2563eb] bg-[#2563eb]/[0.04] text-[var(--text-primary)] dark:border-[#60a5fa] dark:bg-[#60a5fa]/[0.08]'
-                            : 'border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                            ? 'border-slate-900/30 bg-[var(--surface-card)] font-semibold text-[var(--text-primary)] shadow-[0_1px_2px_rgba(15,23,42,0.05)] dark:border-white/30 dark:bg-white/[0.09]'
+                            : 'border-[var(--border-hairline)] bg-[var(--surface-subtle)] font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                         }`}
                       >
-                        <span className="text-[13px] font-medium">{opt.label}</span>
+                        <span className="text-[13px]">{opt.label}</span>
                       </button>
                     );
                   })}
@@ -1103,7 +1103,7 @@ export function TrustCenterView({
                     setConfirmInput('');
                     setConfirmClear(true);
                   }}
-                  className="inline-flex h-8 shrink-0 items-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-xs font-medium text-rose-600 transition-colors hover:border-rose-500/40 hover:bg-rose-500/[0.06] dark:text-rose-400"
+                  className="inline-flex h-8 shrink-0 items-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[#dc2626] transition-colors hover:border-[#dc2626]/45 hover:bg-[#dc2626]/[0.06] dark:text-[#f87171] dark:hover:border-[#f87171]/40 dark:hover:bg-[#dc2626]/15"
                 >
                   {t.trust.clearDataBtn}
                 </button>
