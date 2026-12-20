@@ -1,6 +1,6 @@
 [package]
 name = "mos-studio"
-version = "1.0.0"
+version = "1.0.1"
 description = "MOS 2016 / 2019 / 365 Desktop Exam & Study Studio"
 authors = ["MOS Studio"]
 edition = "2021"

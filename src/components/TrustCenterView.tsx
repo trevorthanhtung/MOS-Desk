@@ -32,7 +32,7 @@ import { OfficeAppLogo } from './SubjectBadge';
 
 export const AUTHOR_SITE_URL = 'https://tranthanhtung-trevor.vercel.app/';
 export const AUTHOR_EMAIL = 'trevorthanhtung@gmail.com';
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 
 interface TrustCenterViewProps {
   mode: 'donate' | 'feedback' | 'privacy';
@@ -138,6 +138,7 @@ export function TrustCenterView({
   const [officeHealth, setOfficeHealth] = useState<OfficeHealthReport | null>(null);
   const [checkingHealth, setCheckingHealth] = useState(false);
   const hasAutoCheckedRef = useRef(false);
+  const hasAutoCheckedUpdateRef = useRef(false);
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -223,19 +224,24 @@ export function TrustCenterView({
     showToast(t.trust.restoreSuccess);
   };
 
-  const handleCheckForUpdate = async () => {
-    if (!isDesktop || checkingUpdate || installingUpdate) return;
-    setCheckingUpdate(true);
-    setUpdateErrorNote(null);
-    try {
-      const res = await checkForUpdate();
-      onUpdateInfoChange(res);
-    } catch {
-      setUpdateErrorNote(t.trust.updateOfflineNote);
-    } finally {
-      setCheckingUpdate(false);
-    }
-  };
+  const handleCheckForUpdate = useCallback(
+    async (silent = false) => {
+      if (!isDesktop || checkingUpdate || installingUpdate) return;
+      setCheckingUpdate(true);
+      setUpdateErrorNote(null);
+      try {
+        const res = await checkForUpdate();
+        onUpdateInfoChange(res);
+      } catch {
+        if (!silent) {
+          setUpdateErrorNote(t.trust.updateOfflineNote);
+        }
+      } finally {
+        setCheckingUpdate(false);
+      }
+    },
+    [isDesktop, checkingUpdate, installingUpdate, onUpdateInfoChange, t.trust.updateOfflineNote]
+  );
 
   const handleInstallUpdate = async () => {
     if (!updateInfo?.downloadUrl || installingUpdate) return;
@@ -275,6 +281,20 @@ export function TrustCenterView({
       void runLiveOfficeCheck();
     }
   }, [mode, isDesktop, officeHealth, checkingHealth, runLiveOfficeCheck]);
+
+  useEffect(() => {
+    if (
+      mode === 'privacy' &&
+      legalTab === 'data' &&
+      isDesktop &&
+      !updateInfo &&
+      !checkingUpdate &&
+      !hasAutoCheckedUpdateRef.current
+    ) {
+      hasAutoCheckedUpdateRef.current = true;
+      void handleCheckForUpdate(true);
+    }
+  }, [mode, legalTab, isDesktop, updateInfo, checkingUpdate, handleCheckForUpdate]);
 
   const isCheckingOffice = checkingHealth || (isDesktop && !envReady && !officeHealth);
 
@@ -950,71 +970,7 @@ export function TrustCenterView({
             </div>
           ) : legalTab === 'data' ? (
             <div className="divide-y divide-[var(--border-hairline)] px-5 sm:px-6">
-              {/* App Updates (Desktop Only) */}
-              {isDesktop && (
-                <div className="py-4">
-                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                    <div className="min-w-0">
-                      <h2 className="text-[13.5px] font-medium text-[var(--text-primary)]">
-                        {t.trust.updateTitle}
-                      </h2>
-                      {updateErrorNote ? (
-                        <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                          {updateErrorNote}
-                        </p>
-                      ) : updateInfo && !updateInfo.hasUpdate ? (
-                        <p className="mt-0.5 flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400">
-                          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                          <span>
-                            {t.trust.updateUpToDate} (v{updateInfo.currentVersion})
-                          </span>
-                        </p>
-                      ) : (
-                        <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                          {t.trust.updateDesc}
-                        </p>
-                      )}
-                    </div>
-
-                    <button
-                      type="button"
-                      disabled={checkingUpdate || installingUpdate}
-                      onClick={() => void handleCheckForUpdate()}
-                      className="inline-flex h-8 shrink-0 items-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-raised)] disabled:opacity-50"
-                    >
-                      {checkingUpdate ? t.trust.updateChecking : t.trust.updateCheckBtn}
-                    </button>
-                  </div>
-
-                  {updateInfo?.hasUpdate && (
-                    <div className="mt-3 border-l-2 border-[#2563eb] pl-3">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
-                        <span className="font-semibold text-[var(--text-primary)]">
-                          {t.trust.updateAvailablePrefix} v{updateInfo.latestVersion}
-                        </span>
-                        <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
-                          v{updateInfo.currentVersion} → v{updateInfo.latestVersion}
-                        </span>
-                      </div>
-                      {(lang === 'vi' ? updateInfo.notesVi : updateInfo.notesEn) && (
-                        <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                          {lang === 'vi' ? updateInfo.notesVi : updateInfo.notesEn}
-                        </p>
-                      )}
-                      <button
-                        type="button"
-                        disabled={installingUpdate}
-                        onClick={() => void handleInstallUpdate()}
-                        className="mt-2.5 inline-flex h-8 items-center rounded-lg bg-[#2563eb] px-3 text-xs font-medium text-white transition-colors hover:bg-[#1d4ed8] disabled:opacity-60"
-                      >
-                        {installingUpdate ? t.trust.updateDownloading : t.trust.updateInstallBtn}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* 2. Portable Progress Backup & Restore */}
+              {/* 1. Portable Progress Backup & Restore */}
               <div className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
                 <div className="min-w-0">
                   <h2 className="text-[13.5px] font-medium text-[var(--text-primary)]">
@@ -1043,7 +999,7 @@ export function TrustCenterView({
                 </div>
               </div>
 
-              {/* 3. Office Workspace Folder */}
+              {/* 2. Office Workspace Folder */}
               {isDesktop && (
                 <div className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
                   <div className="min-w-0">
@@ -1065,7 +1021,7 @@ export function TrustCenterView({
                 </div>
               )}
 
-              {/* 4. Local Data Reset */}
+              {/* 3. Local Data Reset */}
               <div className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
                 <div className="min-w-0">
                   <h2 className="text-[13.5px] font-medium text-[var(--text-primary)]">
@@ -1087,6 +1043,56 @@ export function TrustCenterView({
                   {t.trust.clearDataBtn}
                 </button>
               </div>
+
+              {/* 4. Desktop App Version & Update (Desktop Only) */}
+              {isDesktop && (
+                <div className="py-4">
+                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                    <div className="min-w-0">
+                      <h2 className="text-[13.5px] font-medium text-[var(--text-primary)]">
+                        {t.trust.updateTitle}
+                      </h2>
+                      <p className="mt-0.5 text-xs tabular-nums text-[var(--text-muted)]">
+                        {checkingUpdate
+                          ? `v${APP_VERSION} - ${t.trust.updateChecking}`
+                          : updateErrorNote
+                            ? `v${APP_VERSION} - ${updateErrorNote}`
+                            : updateInfo?.hasUpdate
+                              ? `${t.trust.updateAvailablePrefix} v${updateInfo.latestVersion} (v${updateInfo.currentVersion})`
+                              : `v${updateInfo?.currentVersion ?? APP_VERSION} - ${t.trust.updateUpToDate}`}
+                      </p>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={checkingUpdate || installingUpdate}
+                        onClick={() => void handleCheckForUpdate(false)}
+                        className="inline-flex h-8 items-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-raised)] disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {checkingUpdate ? t.trust.updateChecking : t.trust.updateCheckBtn}
+                      </button>
+
+                      {updateInfo?.hasUpdate && (
+                        <button
+                          type="button"
+                          disabled={installingUpdate}
+                          onClick={() => void handleInstallUpdate()}
+                          className="inline-flex h-8 items-center rounded-lg bg-[#2563eb] px-3 text-xs font-medium text-white transition-colors hover:bg-[#1d4ed8] disabled:opacity-60"
+                        >
+                          {installingUpdate ? t.trust.updateDownloading : t.trust.updateInstallBtn}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {updateInfo?.hasUpdate && (lang === 'vi' ? updateInfo.notesVi : updateInfo.notesEn) && (
+                    <p className="mt-2 border-l-2 border-[#2563eb] pl-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+                      {lang === 'vi' ? updateInfo.notesVi : updateInfo.notesEn}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
           ) : (
             <div className="divide-y divide-[var(--border-hairline)] px-5 py-1 sm:px-6">

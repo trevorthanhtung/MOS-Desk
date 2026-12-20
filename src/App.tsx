@@ -143,7 +143,7 @@ export default function App() {
 
   // Environment & Progress
   const [envInfo, setEnvInfo] = useState<EnvironmentInfo>({
-    appVersion: '1.0.0',
+    appVersion: '1.0.1',
     hasWord: false,
     hasExcel: false,
     hasPowerpoint: false,

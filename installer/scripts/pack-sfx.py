@@ -107,8 +107,8 @@ def main() -> None:
         manifest = {
             "version": app_version,
             "downloadUrl": "https://github.com/trevorthanhtung/MOS-Desk-Releases/releases/latest/download/MOS-Desk-Setup-x64.exe",
-            "notesVi": f"Bản cập nhật MOS Desk v{app_version}.",
-            "notesEn": f"MOS Desk v{app_version} release.",
+            "notesVi": f"MOS Desk v{app_version}: nút kiểm tra cập nhật thủ công và giao diện cài đặt được tinh chỉnh.",
+            "notesEn": f"MOS Desk v{app_version}: manual update check and refined installer/settings UI.",
             "sha256": sha.hexdigest(),
         }
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
