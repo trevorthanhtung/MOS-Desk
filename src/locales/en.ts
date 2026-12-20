@@ -412,7 +412,7 @@ export const en: TranslationKeys = {
     messagePlaceholder: 'Describe the issue (e.g. Project 2 - Task 3 grading mismatch) or your idea...',
     contactLabel: 'Reply to',
     contactPlaceholder: 'Your email (optional)',
-    includeEnvLabel: 'Include app info (v1.0.1, Office status)',,
+    includeEnvLabel: 'Include app info (v1.0.2, Office status)',
     consentPrefix: 'Agree to process this feedback under the',
     consentLink: 'Privacy Policy',
     sendEmailBtn: 'Send via Gmail',

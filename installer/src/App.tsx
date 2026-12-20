@@ -71,7 +71,7 @@ const PREVIEW_INSTALL_STEPS: [number, number, string, number, number][] = [
   [2, 92, 'resources/vault/PowerPoint - Slide Master & Transition.pdf', 245, 248],
   [3, 95, 'Desktop Shortcut (MOS Desk.lnk)', 246, 248],
   [3, 98, 'HKCU\\...\\Uninstall\\MOS Desk', 248, 248],
-  [4, 100, 'MOS Desk v1.0.1', 248, 248],
+  [4, 100, 'MOS Desk v1.0.2', 248, 248],
 ];
 
 const PREVIEW_UNINSTALL_STEPS: [number, string][] = [
@@ -350,7 +350,7 @@ export default function App() {
     const fallbackInit: InstallerInit = {
       mode: 'install',
       hasEmbeddedPayload: false,
-      appVersion: '1.0.1',
+      appVersion: '1.0.2',
       defaultInstallDir: 'C:\\Users\\Demo\\AppData\\Local\\MOS Desk',
       existingInstallDir: null,
       freeDiskBytes: 42_000_000_000,

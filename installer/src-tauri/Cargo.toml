@@ -1,6 +1,6 @@
 [package]
 name = "mos-installer"
-version = "1.0.1"
+version = "1.0.2"
 description = "MOS Desk Installer"
 authors = ["MOS Desk"]
 edition = "2021"

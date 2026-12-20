@@ -131,7 +131,7 @@ export function isTauriDesktop(): boolean {
 export async function getEnvironmentInfo(): Promise<EnvironmentInfo> {
   if (!isTauriDesktop()) {
     return {
-      appVersion: '1.0.1',
+      appVersion: '1.0.2',
       hasWord: false,
       hasExcel: false,
       hasPowerpoint: false,

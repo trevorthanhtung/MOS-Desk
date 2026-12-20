@@ -410,7 +410,7 @@ export const vi = {
     messagePlaceholder: 'Mô tả lỗi bạn gặp (ví dụ: Project 2 - Task 3 chấm sai) hoặc ý tưởng muốn thêm...',
     contactLabel: 'Phản hồi qua',
     contactPlaceholder: 'Email của bạn (không bắt buộc)',
-    includeEnvLabel: 'Kèm thông tin ứng dụng (v1.0.1, trạng thái Office)',
+    includeEnvLabel: 'Kèm thông tin ứng dụng (v1.0.2, trạng thái Office)',
     consentPrefix: 'Đồng ý xử lý thông tin góp ý theo',
     consentLink: 'Chính sách quyền riêng tư',
     sendEmailBtn: 'Gửi qua Gmail',

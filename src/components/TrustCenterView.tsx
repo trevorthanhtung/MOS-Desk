@@ -32,7 +32,7 @@ import { OfficeAppLogo } from './SubjectBadge';
 
 export const AUTHOR_SITE_URL = 'https://tranthanhtung-trevor.vercel.app/';
 export const AUTHOR_EMAIL = 'trevorthanhtung@gmail.com';
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.0.2';
 
 interface TrustCenterViewProps {
   mode: 'donate' | 'feedback' | 'privacy';
