@@ -1378,10 +1378,10 @@ export function TrustCenterView({
                 </span>
                 <span className="tabular-nums text-[var(--text-muted)]">
                   {updateProgress && updateProgress.totalBytes > 0
-                    ? `${(updateProgress.downloadedBytes / (1024 * 1024)).toFixed(1)} / ${(updateProgress.totalBytes / (1024 * 1024)).toFixed(1)} MB - ${updateProgress.percent}%`
+                    ? `${(updateProgress.downloadedBytes / (1024 * 1024)).toFixed(1)} / ${(updateProgress.totalBytes / (1024 * 1024)).toFixed(1)} MB`
                     : updateProgress && updateProgress.downloadedBytes > 0
                       ? `${(updateProgress.downloadedBytes / (1024 * 1024)).toFixed(1)} MB`
-                      : '0%'}
+                      : '0.0 MB'}
                 </span>
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-black/[0.08] dark:bg-white/[0.12]">
