@@ -133,7 +133,9 @@ export function TrustCenterView({
   const [pendingRestore, setPendingRestore] = useState<UserProgressState | null>(null);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [installingUpdate, setInstallingUpdate] = useState(false);
+  const [updateModalOpen, setUpdateModalOpen] = useState(false);
   const [updateProgress, setUpdateProgress] = useState<UpdateDownloadProgress | null>(null);
+  const [updateDownloadError, setUpdateDownloadError] = useState<string | null>(null);
   const [updateErrorNote, setUpdateErrorNote] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -248,8 +250,14 @@ export function TrustCenterView({
   const handleInstallUpdate = async () => {
     if (!updateInfo?.downloadUrl || installingUpdate) return;
     setInstallingUpdate(true);
-    setUpdateProgress({ stage: 'downloading', downloadedBytes: 0, totalBytes: 0, percent: 0 });
+    setUpdateModalOpen(true);
+    setUpdateDownloadError(null);
     setUpdateErrorNote(null);
+    setUpdateProgress((prev) =>
+      prev && prev.downloadedBytes > 0
+        ? { ...prev, stage: 'downloading' }
+        : { stage: 'downloading', downloadedBytes: 0, totalBytes: 0, percent: 0 }
+    );
     try {
       await downloadAndRunUpdate(updateInfo.downloadUrl, updateInfo.sha256, (progress) => {
         setUpdateProgress(progress);
@@ -257,8 +265,7 @@ export function TrustCenterView({
       await closeAppWindow();
     } catch (err) {
       setInstallingUpdate(false);
-      setUpdateProgress(null);
-      setUpdateErrorNote(String(err));
+      setUpdateDownloadError(String(err));
     }
   };
 
@@ -1339,8 +1346,8 @@ export function TrustCenterView({
         </div>
       )}
 
-      {/* Update Download Progress Modal */}
-      {installingUpdate && (
+      {/* Update Download Progress Modal (never closes on outside click) */}
+      {updateModalOpen && (
         <div
           role="dialog"
           aria-modal="true"
@@ -1352,7 +1359,7 @@ export function TrustCenterView({
               id="update-download-modal-title"
               className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]"
             >
-              {t.trust.updateModalTitle}
+              {updateDownloadError ? t.trust.updateModalErrorTitle : t.trust.updateModalTitle}
             </h3>
             {updateInfo && (
               <p className="mt-1 text-xs tabular-nums text-[var(--text-muted)]">
@@ -1379,8 +1386,15 @@ export function TrustCenterView({
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-black/[0.08] dark:bg-white/[0.12]">
                 <div
-                  className={`h-full rounded-full bg-[#2563eb] transition-[width] duration-150 dark:bg-[#60a5fa] ${
-                    updateProgress && updateProgress.totalBytes === 0 && updateProgress.stage === 'downloading'
+                  className={`h-full rounded-full transition-[width] duration-150 ${
+                    updateDownloadError
+                      ? 'bg-amber-500'
+                      : 'bg-[#2563eb] dark:bg-[#60a5fa]'
+                  } ${
+                    !updateDownloadError &&
+                    updateProgress &&
+                    updateProgress.totalBytes === 0 &&
+                    updateProgress.stage === 'downloading'
                       ? 'w-1/3 animate-pulse'
                       : ''
                   }`}
@@ -1395,15 +1409,36 @@ export function TrustCenterView({
               </div>
             </div>
 
-            {updateInfo && (lang === 'vi' ? updateInfo.notesVi : updateInfo.notesEn) && (
-              <p className="mt-3 rounded-lg bg-[var(--surface-raised)] px-3 py-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                {lang === 'vi' ? updateInfo.notesVi : updateInfo.notesEn}
+            {updateDownloadError ? (
+              <>
+                <p className="mt-3 text-xs leading-relaxed text-[#dc2626] dark:text-[#f87171]">
+                  {updateDownloadError}
+                </p>
+                <div className="mt-4 flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUpdateModalOpen(false);
+                      setUpdateDownloadError(null);
+                    }}
+                    className="inline-flex h-8 items-center rounded-md px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-black/[0.04] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.06]"
+                  >
+                    {t.common.close}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleInstallUpdate()}
+                    className="inline-flex h-8 items-center rounded-md bg-[#2563eb] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[#1d4ed8]"
+                  >
+                    {t.trust.updateResumeBtn}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <p className="mt-3 text-[11.5px] leading-relaxed text-[var(--text-muted)]">
+                {t.trust.updateModalHint}
               </p>
             )}
-
-            <p className="mt-3 text-[11.5px] leading-relaxed text-[var(--text-muted)]">
-              {t.trust.updateModalHint}
-            </p>
           </div>
         </div>
       )}

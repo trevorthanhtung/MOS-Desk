@@ -1292,14 +1292,19 @@ async fn download_and_run_update(
         let validated_url = validate_update_https_url(&download_url, true)?;
         let normalized_sha = validate_required_sha256(expected_sha256.as_deref())?;
 
+        let part_path = std::env::temp_dir().join(format!(
+            "MOS-Desk-Setup-Update-{}.part",
+            &normalized_sha[..12]
+        ));
         let dest = std::env::temp_dir().join("MOS-Desk-Setup-Update.exe");
         let _ = fs::remove_file(&dest);
 
+        let initial_bytes = fs::metadata(&part_path).map(|m| m.len()).unwrap_or(0);
         let _ = app.emit(
             "update-download-progress",
             UpdateDownloadProgress {
                 stage: "downloading".to_string(),
-                downloaded_bytes: 0,
+                downloaded_bytes: initial_bytes,
                 total_bytes: 0,
                 percent: 0,
             },
@@ -1312,27 +1317,73 @@ $ErrorActionPreference = 'Stop'
 $resp = $null
 $inStream = $null
 $outStream = $null
+$deletePartOnError = $false
 try {
+  $existing = [int64]0
+  if (Test-Path -LiteralPath $env:MOS_DL_PART) {
+    $existing = [int64](Get-Item -LiteralPath $env:MOS_DL_PART).Length
+  }
+
   $req = [System.Net.HttpWebRequest]::Create($env:MOS_DL_URL)
   $req.Method = 'GET'
   $req.AllowAutoRedirect = $true
   $req.Timeout = 30000
   $req.ReadWriteTimeout = 30000
   $req.UserAgent = 'MOS-Desk-Updater/1.0'
-  $resp = $req.GetResponse()
+  if ($existing -gt 0) { $req.AddRange($existing) }
+
+  try {
+    $resp = $req.GetResponse()
+  } catch [System.Net.WebException] {
+    $webResp = $_.Exception.Response
+    if ($webResp -and ([int]$webResp.StatusCode -eq 416) -and ($existing -gt 0)) {
+      $webResp.Close()
+      $h416 = (Get-FileHash -LiteralPath $env:MOS_DL_PART -Algorithm SHA256).Hash.ToLowerInvariant()
+      if ($h416 -eq $env:MOS_DL_SHA) {
+        [Console]::Out.WriteLine("PROGRESS:${existing}:${existing}")
+        [Console]::Out.WriteLine('STATUS:verifying')
+        [Console]::Out.Flush()
+        exit 0
+      }
+      Remove-Item -LiteralPath $env:MOS_DL_PART -Force -ErrorAction SilentlyContinue
+      $existing = [int64]0
+      $req = [System.Net.HttpWebRequest]::Create($env:MOS_DL_URL)
+      $req.Method = 'GET'
+      $req.AllowAutoRedirect = $true
+      $req.Timeout = 30000
+      $req.ReadWriteTimeout = 30000
+      $req.UserAgent = 'MOS-Desk-Updater/1.0'
+      $resp = $req.GetResponse()
+    } else {
+      throw
+    }
+  }
+
   $finalUri = $resp.ResponseUri
   $finalHost = $finalUri.Host.ToLowerInvariant()
   if ($finalUri.Scheme -ne 'https' -or -not ($finalHost -eq 'github.com' -or $finalHost.EndsWith('.github.com') -or $finalHost.EndsWith('.githubusercontent.com'))) {
+    $deletePartOnError = $true
     throw 'Untrusted redirect host'
   }
-  $total = [int64]$resp.ContentLength
-  if ($total -lt 0) { $total = 0 }
+
+  $isPartial = ([int]$resp.StatusCode -eq 206) -and ($existing -gt 0)
+  $contentLen = [int64]$resp.ContentLength
+  if ($contentLen -lt 0) { $contentLen = 0 }
+
+  if ($isPartial) {
+    $received = $existing
+    $total = if ($contentLen -gt 0) { $existing + $contentLen } else { [int64]0 }
+    $outStream = [System.IO.File]::Open($env:MOS_DL_PART, [System.IO.FileMode]::Append, [System.IO.FileAccess]::Write)
+  } else {
+    $received = [int64]0
+    $total = $contentLen
+    $outStream = [System.IO.File]::Create($env:MOS_DL_PART)
+  }
+
   $inStream = $resp.GetResponseStream()
-  $outStream = [System.IO.File]::Create($env:MOS_DL_OUT)
   $buffer = New-Object byte[] 65536
-  $received = [int64]0
   $sw = [System.Diagnostics.Stopwatch]::StartNew()
-  [Console]::Out.WriteLine("PROGRESS:0:$total")
+  [Console]::Out.WriteLine("PROGRESS:${received}:${total}")
   [Console]::Out.Flush()
   while (($read = $inStream.Read($buffer, 0, $buffer.Length)) -gt 0) {
     $outStream.Write($buffer, 0, $read)
@@ -1353,16 +1404,18 @@ try {
   [Console]::Out.WriteLine("PROGRESS:${received}:${received}")
   [Console]::Out.WriteLine('STATUS:verifying')
   [Console]::Out.Flush()
-  $h = (Get-FileHash -Path $env:MOS_DL_OUT -Algorithm SHA256).Hash.ToLowerInvariant()
+  $h = (Get-FileHash -LiteralPath $env:MOS_DL_PART -Algorithm SHA256).Hash.ToLowerInvariant()
   if ($h -ne $env:MOS_DL_SHA) {
-    Remove-Item -Force $env:MOS_DL_OUT -ErrorAction SilentlyContinue
+    $deletePartOnError = $true
     throw 'SHA256 mismatch'
   }
 } catch {
   if ($outStream) { try { $outStream.Close() } catch {} }
   if ($inStream) { try { $inStream.Close() } catch {} }
   if ($resp) { try { $resp.Close() } catch {} }
-  Remove-Item -Force $env:MOS_DL_OUT -ErrorAction SilentlyContinue
+  if ($deletePartOnError) {
+    Remove-Item -LiteralPath $env:MOS_DL_PART -Force -ErrorAction SilentlyContinue
+  }
   [Console]::Error.WriteLine($_.Exception.Message)
   exit 1
 } finally {
@@ -1375,7 +1428,7 @@ try {
         let mut cmd = Command::new("powershell");
         cmd.args(["-NoProfile", "-NonInteractive", "-Command", ps_script])
             .env("MOS_DL_URL", &validated_url)
-            .env("MOS_DL_OUT", &dest)
+            .env("MOS_DL_PART", &part_path)
             .env("MOS_DL_SHA", &normalized_sha)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
@@ -1395,7 +1448,7 @@ try {
         });
 
         let mut last_total: u64 = 0;
-        let mut last_downloaded: u64 = 0;
+        let mut last_downloaded: u64 = initial_bytes;
         if let Some(stdout) = child.stdout.take() {
             for line in BufReader::new(stdout).lines().map_while(Result::ok) {
                 if let Some(mut progress) = parse_update_progress_line(&line) {
@@ -1419,11 +1472,17 @@ try {
             .unwrap_or_default();
 
         if !status.success() {
-            let _ = fs::remove_file(&dest);
             if stderr_text.to_ascii_lowercase().contains("sha256") {
+                let _ = fs::remove_file(&part_path);
                 return Err("Tệp cập nhật không khớp mã kiểm tra SHA-256.".to_string());
             }
-            return Err("Tải bộ cài cập nhật thất bại. Vui lòng thử lại.".to_string());
+            return Err("Tải bộ cài bị gián đoạn. Bấm Tải tiếp để tiếp tục.".to_string());
+        }
+
+        if let Err(_) = fs::rename(&part_path, &dest) {
+            fs::copy(&part_path, &dest)
+                .map_err(|_| "Không thể chuẩn bị tệp cài đặt cập nhật.".to_string())?;
+            let _ = fs::remove_file(&part_path);
         }
 
         // Verify PE executable header ("MZ") before executing
