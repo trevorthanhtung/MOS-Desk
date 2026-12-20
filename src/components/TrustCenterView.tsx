@@ -21,6 +21,7 @@ import {
   type MosVersion,
   type OfficeHealthReport,
   type UpdateCheckResult,
+  type UpdateDownloadProgress,
 } from '../lib/tauri';
 import {
   parseProgressBackup,
@@ -32,7 +33,7 @@ import { OfficeAppLogo } from './SubjectBadge';
 
 export const AUTHOR_SITE_URL = 'https://tranthanhtung-trevor.vercel.app/';
 export const AUTHOR_EMAIL = 'trevorthanhtung@gmail.com';
-const APP_VERSION = '1.0.2';
+const APP_VERSION = '1.0.0';
 
 interface TrustCenterViewProps {
   mode: 'donate' | 'feedback' | 'privacy';
@@ -132,6 +133,7 @@ export function TrustCenterView({
   const [pendingRestore, setPendingRestore] = useState<UserProgressState | null>(null);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [installingUpdate, setInstallingUpdate] = useState(false);
+  const [updateProgress, setUpdateProgress] = useState<UpdateDownloadProgress | null>(null);
   const [updateErrorNote, setUpdateErrorNote] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -246,12 +248,16 @@ export function TrustCenterView({
   const handleInstallUpdate = async () => {
     if (!updateInfo?.downloadUrl || installingUpdate) return;
     setInstallingUpdate(true);
+    setUpdateProgress({ stage: 'downloading', downloadedBytes: 0, totalBytes: 0, percent: 0 });
     setUpdateErrorNote(null);
     try {
-      await downloadAndRunUpdate(updateInfo.downloadUrl, updateInfo.sha256);
+      await downloadAndRunUpdate(updateInfo.downloadUrl, updateInfo.sha256, (progress) => {
+        setUpdateProgress(progress);
+      });
       await closeAppWindow();
     } catch (err) {
       setInstallingUpdate(false);
+      setUpdateProgress(null);
       setUpdateErrorNote(String(err));
     }
   };
@@ -383,13 +389,10 @@ export function TrustCenterView({
           {/* Left 5 cols: Context, bank details & social links */}
           <div className="space-y-6 lg:col-span-5">
             <header className="space-y-1.5">
-              <div className="flex items-center gap-3">
-                <span aria-hidden="true" className="h-6 w-[3px] shrink-0 rounded-full bg-[#3b82f6]" />
-                <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)] sm:text-[26px]">
-                  {t.trust.donatePageTitle}
-                </h1>
-              </div>
-              <p className="pl-3.5 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+              <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)] sm:text-[26px]">
+                {t.trust.donatePageTitle}
+              </h1>
+              <p className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
                 {t.trust.donateDesc}
               </p>
             </header>
@@ -507,13 +510,10 @@ export function TrustCenterView({
           {/* Left 4 cols: Context + direct contact */}
           <div className="space-y-6 lg:col-span-4">
             <header className="space-y-1.5">
-              <div className="flex items-center gap-3">
-                <span aria-hidden="true" className="h-6 w-[3px] shrink-0 rounded-full bg-[#3b82f6]" />
-                <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)] sm:text-[26px]">
-                  {t.trust.feedbackPageTitle}
-                </h1>
-              </div>
-              <p className="pl-3.5 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+              <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)] sm:text-[26px]">
+                {t.trust.feedbackPageTitle}
+              </h1>
+              <p className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
                 {t.trust.feedbackDesc}
               </p>
             </header>
@@ -768,8 +768,7 @@ export function TrustCenterView({
   return (
     <div className="mx-auto w-full max-w-[1380px] space-y-5 px-4 pt-3 pb-10 sm:px-7">
       {/* Page Header */}
-      <header className="flex items-center gap-3">
-        <span aria-hidden="true" className="h-6 w-[3px] shrink-0 rounded-full bg-[#3b82f6]" />
+      <header>
         <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)] sm:text-[26px]">
           {t.trust.privacyPageTitle}
         </h1>
@@ -1058,36 +1057,36 @@ export function TrustCenterView({
                           : updateErrorNote
                             ? `v${APP_VERSION} - ${updateErrorNote}`
                             : updateInfo?.hasUpdate
-                              ? `${t.trust.updateAvailablePrefix} v${updateInfo.latestVersion} (v${updateInfo.currentVersion})`
+                              ? `${t.trust.updateAvailablePrefix} v${updateInfo.latestVersion} - v${updateInfo.currentVersion} → v${updateInfo.latestVersion}`
                               : `v${updateInfo?.currentVersion ?? APP_VERSION} - ${t.trust.updateUpToDate}`}
                       </p>
                     </div>
 
                     <div className="flex shrink-0 items-center gap-2">
-                      <button
-                        type="button"
-                        disabled={checkingUpdate || installingUpdate}
-                        onClick={() => void handleCheckForUpdate(false)}
-                        className="inline-flex h-8 items-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-raised)] disabled:cursor-not-allowed disabled:opacity-60"
-                      >
-                        {checkingUpdate ? t.trust.updateChecking : t.trust.updateCheckBtn}
-                      </button>
-
-                      {updateInfo?.hasUpdate && (
+                      {updateInfo?.hasUpdate ? (
                         <button
                           type="button"
                           disabled={installingUpdate}
                           onClick={() => void handleInstallUpdate()}
-                          className="inline-flex h-8 items-center rounded-lg bg-[#2563eb] px-3 text-xs font-medium text-white transition-colors hover:bg-[#1d4ed8] disabled:opacity-60"
+                          className="inline-flex h-8 items-center rounded-lg bg-[var(--text-primary)] px-3 text-xs font-medium text-[var(--surface-card)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-55"
                         >
                           {installingUpdate ? t.trust.updateDownloading : t.trust.updateInstallBtn}
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={checkingUpdate || installingUpdate}
+                          onClick={() => void handleCheckForUpdate(false)}
+                          className="inline-flex h-8 items-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-raised)] disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          {checkingUpdate ? t.trust.updateChecking : t.trust.updateCheckBtn}
                         </button>
                       )}
                     </div>
                   </div>
 
                   {updateInfo?.hasUpdate && (lang === 'vi' ? updateInfo.notesVi : updateInfo.notesEn) && (
-                    <p className="mt-2 border-l-2 border-[#2563eb] pl-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    <p className="mt-2.5 rounded-lg bg-[var(--surface-raised)] px-3 py-2 text-xs leading-relaxed text-[var(--text-secondary)]">
                       {lang === 'vi' ? updateInfo.notesVi : updateInfo.notesEn}
                     </p>
                   )}
@@ -1336,6 +1335,75 @@ export function TrustCenterView({
                 {t.trust.restoreModalConfirm}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Update Download Progress Modal */}
+      {installingUpdate && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="update-download-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 px-4 backdrop-blur-[1px]"
+        >
+          <div className="surface-card w-full max-w-[420px] rounded-2xl p-5 shadow-2xl">
+            <h3
+              id="update-download-modal-title"
+              className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]"
+            >
+              {t.trust.updateModalTitle}
+            </h3>
+            {updateInfo && (
+              <p className="mt-1 text-xs tabular-nums text-[var(--text-muted)]">
+                v{updateInfo.currentVersion} → v{updateInfo.latestVersion}
+              </p>
+            )}
+
+            <div className="mt-4 space-y-2">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="font-medium text-[var(--text-primary)]">
+                  {updateProgress?.stage === 'verifying'
+                    ? t.trust.updateVerifying
+                    : updateProgress?.stage === 'launching'
+                      ? t.trust.updateLaunching
+                      : t.trust.updateDownloading}
+                </span>
+                <span className="tabular-nums text-[var(--text-muted)]">
+                  {updateProgress && updateProgress.totalBytes > 0
+                    ? `${(updateProgress.downloadedBytes / (1024 * 1024)).toFixed(1)} / ${(updateProgress.totalBytes / (1024 * 1024)).toFixed(1)} MB - ${updateProgress.percent}%`
+                    : updateProgress && updateProgress.downloadedBytes > 0
+                      ? `${(updateProgress.downloadedBytes / (1024 * 1024)).toFixed(1)} MB`
+                      : '0%'}
+                </span>
+              </div>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-black/[0.08] dark:bg-white/[0.12]">
+                <div
+                  className={`h-full rounded-full bg-[#2563eb] transition-[width] duration-150 dark:bg-[#60a5fa] ${
+                    updateProgress && updateProgress.totalBytes === 0 && updateProgress.stage === 'downloading'
+                      ? 'w-1/3 animate-pulse'
+                      : ''
+                  }`}
+                  style={
+                    updateProgress && updateProgress.totalBytes > 0
+                      ? { width: `${Math.max(2, updateProgress.percent)}%` }
+                      : updateProgress?.stage === 'verifying' || updateProgress?.stage === 'launching'
+                        ? { width: '100%' }
+                        : undefined
+                  }
+                />
+              </div>
+            </div>
+
+            {updateInfo && (lang === 'vi' ? updateInfo.notesVi : updateInfo.notesEn) && (
+              <p className="mt-3 rounded-lg bg-[var(--surface-raised)] px-3 py-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                {lang === 'vi' ? updateInfo.notesVi : updateInfo.notesEn}
+              </p>
+            )}
+
+            <p className="mt-3 text-[11.5px] leading-relaxed text-[var(--text-muted)]">
+              {t.trust.updateModalHint}
+            </p>
           </div>
         </div>
       )}

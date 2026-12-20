@@ -13,9 +13,10 @@ use office_bridge::{
 };
 use serde::{Deserialize, Serialize};
 use std::fs;
+use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
-use std::process::Command;
-use tauri::{AppHandle, Manager, WebviewWindow};
+use std::process::{Command, Stdio};
+use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 
 #[cfg(target_os = "windows")]
 use std::os::windows::process::CommandExt;
@@ -1237,8 +1238,53 @@ async fn check_for_update(manifest_url: Option<String>) -> Result<UpdateCheckRes
     .map_err(|e| e.to_string())?
 }
 
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct UpdateDownloadProgress {
+    stage: String,
+    downloaded_bytes: u64,
+    total_bytes: u64,
+    percent: u8,
+}
+
+fn parse_update_progress_line(line: &str) -> Option<UpdateDownloadProgress> {
+    let trimmed = line.trim();
+    if let Some(rest) = trimmed.strip_prefix("PROGRESS:") {
+        let mut parts = rest.split(':');
+        let downloaded = parts.next()?.parse::<u64>().ok()?;
+        let total = parts.next()?.parse::<u64>().ok()?;
+        let percent = if total > 0 {
+            ((downloaded.saturating_mul(100)) / total).min(100) as u8
+        } else {
+            0
+        };
+        return Some(UpdateDownloadProgress {
+            stage: "downloading".to_string(),
+            downloaded_bytes: downloaded,
+            total_bytes: total,
+            percent,
+        });
+    }
+    match trimmed {
+        "STATUS:verifying" => Some(UpdateDownloadProgress {
+            stage: "verifying".to_string(),
+            downloaded_bytes: 0,
+            total_bytes: 0,
+            percent: 100,
+        }),
+        "STATUS:launching" => Some(UpdateDownloadProgress {
+            stage: "launching".to_string(),
+            downloaded_bytes: 0,
+            total_bytes: 0,
+            percent: 100,
+        }),
+        _ => None,
+    }
+}
+
 #[tauri::command]
 async fn download_and_run_update(
+    app: AppHandle,
     download_url: String,
     expected_sha256: Option<String>,
 ) -> Result<(), String> {
@@ -1249,25 +1295,135 @@ async fn download_and_run_update(
         let dest = std::env::temp_dir().join("MOS-Desk-Setup-Update.exe");
         let _ = fs::remove_file(&dest);
 
+        let _ = app.emit(
+            "update-download-progress",
+            UpdateDownloadProgress {
+                stage: "downloading".to_string(),
+                downloaded_bytes: 0,
+                total_bytes: 0,
+                percent: 0,
+            },
+        );
+
+        let ps_script = r#"
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$ProgressPreference = 'SilentlyContinue'
+$ErrorActionPreference = 'Stop'
+$resp = $null
+$inStream = $null
+$outStream = $null
+try {
+  $req = [System.Net.HttpWebRequest]::Create($env:MOS_DL_URL)
+  $req.Method = 'GET'
+  $req.AllowAutoRedirect = $true
+  $req.Timeout = 30000
+  $req.ReadWriteTimeout = 30000
+  $req.UserAgent = 'MOS-Desk-Updater/1.0'
+  $resp = $req.GetResponse()
+  $finalUri = $resp.ResponseUri
+  $finalHost = $finalUri.Host.ToLowerInvariant()
+  if ($finalUri.Scheme -ne 'https' -or -not ($finalHost -eq 'github.com' -or $finalHost.EndsWith('.github.com') -or $finalHost.EndsWith('.githubusercontent.com'))) {
+    throw 'Untrusted redirect host'
+  }
+  $total = [int64]$resp.ContentLength
+  if ($total -lt 0) { $total = 0 }
+  $inStream = $resp.GetResponseStream()
+  $outStream = [System.IO.File]::Create($env:MOS_DL_OUT)
+  $buffer = New-Object byte[] 65536
+  $received = [int64]0
+  $sw = [System.Diagnostics.Stopwatch]::StartNew()
+  [Console]::Out.WriteLine("PROGRESS:0:$total")
+  [Console]::Out.Flush()
+  while (($read = $inStream.Read($buffer, 0, $buffer.Length)) -gt 0) {
+    $outStream.Write($buffer, 0, $read)
+    $received += $read
+    if ($sw.ElapsedMilliseconds -ge 120) {
+      [Console]::Out.WriteLine("PROGRESS:${received}:${total}")
+      [Console]::Out.Flush()
+      $sw.Restart()
+    }
+  }
+  $outStream.Flush()
+  $outStream.Close()
+  $outStream = $null
+  $inStream.Close()
+  $inStream = $null
+  $resp.Close()
+  $resp = $null
+  [Console]::Out.WriteLine("PROGRESS:${received}:${received}")
+  [Console]::Out.WriteLine('STATUS:verifying')
+  [Console]::Out.Flush()
+  $h = (Get-FileHash -Path $env:MOS_DL_OUT -Algorithm SHA256).Hash.ToLowerInvariant()
+  if ($h -ne $env:MOS_DL_SHA) {
+    Remove-Item -Force $env:MOS_DL_OUT -ErrorAction SilentlyContinue
+    throw 'SHA256 mismatch'
+  }
+} catch {
+  if ($outStream) { try { $outStream.Close() } catch {} }
+  if ($inStream) { try { $inStream.Close() } catch {} }
+  if ($resp) { try { $resp.Close() } catch {} }
+  Remove-Item -Force $env:MOS_DL_OUT -ErrorAction SilentlyContinue
+  [Console]::Error.WriteLine($_.Exception.Message)
+  exit 1
+} finally {
+  if ($outStream) { try { $outStream.Close() } catch {} }
+  if ($inStream) { try { $inStream.Close() } catch {} }
+  if ($resp) { try { $resp.Close() } catch {} }
+}
+"#;
+
         let mut cmd = Command::new("powershell");
-        cmd.args([
-            "-NoProfile",
-            "-NonInteractive",
-            "-Command",
-            "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $ProgressPreference = 'SilentlyContinue'; try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 180 -Headers @{ 'User-Agent' = 'MOS-Desk-Updater/1.0' } -Uri $env:MOS_DL_URL -OutFile $env:MOS_DL_OUT; $h = (Get-FileHash -Path $env:MOS_DL_OUT -Algorithm SHA256).Hash.ToLowerInvariant(); if ($h -ne $env:MOS_DL_SHA) { Remove-Item -Force $env:MOS_DL_OUT -ErrorAction SilentlyContinue; throw 'SHA256 mismatch' } } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }",
-        ])
-        .env("MOS_DL_URL", &validated_url)
-        .env("MOS_DL_OUT", &dest)
-        .env("MOS_DL_SHA", &normalized_sha);
+        cmd.args(["-NoProfile", "-NonInteractive", "-Command", ps_script])
+            .env("MOS_DL_URL", &validated_url)
+            .env("MOS_DL_OUT", &dest)
+            .env("MOS_DL_SHA", &normalized_sha)
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
         #[cfg(target_os = "windows")]
         cmd.creation_flags(CREATE_NO_WINDOW);
 
-        let output = cmd
-            .output()
-            .map_err(|_| "Không thể tải bộ cài cập nhật.".to_string())?;
-        if !output.status.success() {
+        let mut child = cmd
+            .spawn()
+            .map_err(|_| "Không thể khởi chạy tiến trình tải bản cập nhật.".to_string())?;
+
+        let stderr_handle = child.stderr.take().map(|err| {
+            std::thread::spawn(move || {
+                let mut buf = String::new();
+                let _ = std::io::Read::read_to_string(&mut BufReader::new(err), &mut buf);
+                buf
+            })
+        });
+
+        let mut last_total: u64 = 0;
+        let mut last_downloaded: u64 = 0;
+        if let Some(stdout) = child.stdout.take() {
+            for line in BufReader::new(stdout).lines().map_while(Result::ok) {
+                if let Some(mut progress) = parse_update_progress_line(&line) {
+                    if progress.stage == "downloading" {
+                        last_downloaded = progress.downloaded_bytes;
+                        last_total = progress.total_bytes;
+                    } else if progress.stage == "verifying" {
+                        progress.downloaded_bytes = last_downloaded;
+                        progress.total_bytes = last_total.max(last_downloaded);
+                    }
+                    let _ = app.emit("update-download-progress", progress);
+                }
+            }
+        }
+
+        let status = child
+            .wait()
+            .map_err(|_| "Không thể chờ tiến trình tải bản cập nhật.".to_string())?;
+        let stderr_text = stderr_handle
+            .and_then(|h| h.join().ok())
+            .unwrap_or_default();
+
+        if !status.success() {
             let _ = fs::remove_file(&dest);
-            return Err("Tải bộ cài cập nhật thất bại hoặc sai mã kiểm tra SHA-256.".to_string());
+            if stderr_text.to_ascii_lowercase().contains("sha256") {
+                return Err("Tệp cập nhật không khớp mã kiểm tra SHA-256.".to_string());
+            }
+            return Err("Tải bộ cài cập nhật thất bại. Vui lòng thử lại.".to_string());
         }
 
         // Verify PE executable header ("MZ") before executing
@@ -1280,6 +1436,16 @@ async fn download_and_run_update(
             let _ = fs::remove_file(&dest);
             return Err("Tệp cập nhật tải về không phải bộ cài đặt hợp lệ.".to_string());
         }
+
+        let _ = app.emit(
+            "update-download-progress",
+            UpdateDownloadProgress {
+                stage: "launching".to_string(),
+                downloaded_bytes: last_downloaded,
+                total_bytes: last_total.max(last_downloaded),
+                percent: 100,
+            },
+        );
 
         Command::new(&dest)
             .spawn()
@@ -1419,5 +1585,23 @@ HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\EXCEL.EXE
         );
 
         assert_eq!(parse_reg_query_default_path("ERROR: The system was unable to find the specified registry key."), None);
+    }
+
+    #[test]
+    fn parse_update_progress_line_parses_stages_and_percent() {
+        let p = parse_update_progress_line("PROGRESS:50:200").unwrap();
+        assert_eq!(p.stage, "downloading");
+        assert_eq!(p.downloaded_bytes, 50);
+        assert_eq!(p.total_bytes, 200);
+        assert_eq!(p.percent, 25);
+
+        let unknown_total = parse_update_progress_line("PROGRESS:1024:0").unwrap();
+        assert_eq!(unknown_total.percent, 0);
+
+        let verify = parse_update_progress_line("STATUS:verifying").unwrap();
+        assert_eq!(verify.stage, "verifying");
+        assert_eq!(verify.percent, 100);
+
+        assert!(parse_update_progress_line("noise").is_none());
     }
 }

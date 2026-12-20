@@ -359,13 +359,10 @@ export function QuickDrillView({
     <div className="mx-auto w-full max-w-[1380px] space-y-4 px-4 pt-3 pb-8 sm:px-7">
       {/* Compact Header */}
       <header className="space-y-1">
-        <div className="flex items-center gap-3">
-          <span aria-hidden="true" className="h-6 w-[3px] shrink-0 rounded-full bg-[#3b82f6]" />
-          <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)] sm:text-[26px]">
-            {t.drill.title}
-          </h1>
-        </div>
-        <p className="pl-3.5 text-[13.5px] text-[var(--text-secondary)]">{t.drill.subtitle}</p>
+        <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)] sm:text-[26px]">
+          {t.drill.title}
+        </h1>
+        <p className="text-[13.5px] text-[var(--text-secondary)]">{t.drill.subtitle}</p>
       </header>
 
       {/* Single Unified Surface Container with Integrated Underline Tabs */}

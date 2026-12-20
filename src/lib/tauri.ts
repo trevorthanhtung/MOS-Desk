@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { open as openNativeDialog, save as saveNativeDialog } from '@tauri-apps/plugin-dialog';
 
@@ -131,7 +132,7 @@ export function isTauriDesktop(): boolean {
 export async function getEnvironmentInfo(): Promise<EnvironmentInfo> {
   if (!isTauriDesktop()) {
     return {
-      appVersion: '1.0.2',
+      appVersion: '1.0.0',
       hasWord: false,
       hasExcel: false,
       hasPowerpoint: false,
@@ -444,17 +445,34 @@ export async function checkForUpdate(manifestUrl?: string): Promise<UpdateCheckR
   });
 }
 
+export interface UpdateDownloadProgress {
+  stage: 'downloading' | 'verifying' | 'launching';
+  downloadedBytes: number;
+  totalBytes: number;
+  percent: number;
+}
+
 export async function downloadAndRunUpdate(
   downloadUrl: string,
-  expectedSha256?: string | null
+  expectedSha256?: string | null,
+  onProgress?: (progress: UpdateDownloadProgress) => void
 ): Promise<void> {
   if (!isTauriDesktop()) {
     throw new Error('Desktop app required to install updates.');
   }
-  await invoke('download_and_run_update', {
-    downloadUrl,
-    expectedSha256: expectedSha256 ?? null,
-  });
+  const unlisten = onProgress
+    ? await listen<UpdateDownloadProgress>('update-download-progress', (event) => {
+        onProgress(event.payload);
+      })
+    : null;
+  try {
+    await invoke('download_and_run_update', {
+      downloadUrl,
+      expectedSha256: expectedSha256 ?? null,
+    });
+  } finally {
+    unlisten?.();
+  }
 }
 
 export async function minimizeAppWindow(): Promise<void> {

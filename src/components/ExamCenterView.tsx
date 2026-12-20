@@ -525,13 +525,10 @@ export function ExamCenterView({
         {/* Clean Header: Title + Active Mode Note (left) | Compact Mode Toggle + Folder (right) */}
         <header className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="min-w-0 space-y-1.5">
-            <div className="flex items-center gap-3">
-              <span aria-hidden="true" className="h-6 w-[3px] shrink-0 rounded-full bg-[#3b82f6]" />
-              <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)] sm:text-[26px]">
-                {t.exam.title}
-              </h1>
-            </div>
-            <p className="pl-3.5 text-[13px] tabular-nums text-[var(--text-secondary)]">
+            <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)] sm:text-[26px]">
+              {t.exam.title}
+            </h1>
+            <p className="text-[13px] tabular-nums text-[var(--text-secondary)]">
               {examMode === 'training' ? t.exam.modeTrainingDesc : t.exam.modeTestingDesc}
             </p>
           </div>

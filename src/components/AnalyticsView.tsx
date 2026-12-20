@@ -87,12 +87,9 @@ export function AnalyticsView({
 
     return (
       <div className="mx-auto w-full max-w-[1380px] space-y-5 px-4 pt-3 pb-10 sm:px-7">
-        <div className="flex items-center gap-3">
-          <span className="h-6 w-1 rounded-full bg-[#2563eb]" />
-          <h1 className="text-[22px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
-            {t.analytics.title}
-          </h1>
-        </div>
+        <h1 className="text-[22px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+          {t.analytics.title}
+        </h1>
 
         {/* 3 Standalone Subject Cards (no nested card wrapper) */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -303,7 +300,6 @@ export function AnalyticsView({
         </button>
 
         <div className="flex flex-wrap items-center gap-3">
-          <span className="h-6 w-1 rounded-full bg-[#2563eb]" />
           <OfficeAppLogo subject={activeSubject} className="h-5 w-5 shrink-0" />
           <h1 className="text-[22px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
             {t.analytics.title} - {subjectLabel}

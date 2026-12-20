@@ -380,9 +380,7 @@ export function CertiportScoreReport({
 
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="min-w-0 space-y-1.5">
-              <div className="flex items-center gap-3">
-                <span aria-hidden="true" className="h-6 w-[3px] shrink-0 rounded-full bg-[#3b82f6]" />
-                <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)] sm:text-[26px]">
+              <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)] sm:text-[26px]">
                   {isFull
                     ? lang === 'vi'
                       ? 'Kết quả bài thi'
@@ -391,9 +389,8 @@ export function CertiportScoreReport({
                       ? 'Kết quả luyện Project'
                       : 'Project Practice Result'}
                 </h1>
-              </div>
 
-              <div className="flex flex-wrap items-center gap-2 pl-3.5 text-[13px] text-[var(--text-secondary)]">
+              <div className="flex flex-wrap items-center gap-2 text-[13px] text-[var(--text-secondary)]">
                 <OfficeAppLogo subject={subject} className="h-4 w-4" />
                 <span>
                   MOS {SUBJECT_DISPLAY[subject]} {version}

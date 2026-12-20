@@ -9,14 +9,10 @@ export function DashboardSkeleton() {
       <header className="relative flex flex-col justify-between gap-4 pt-1 pb-1 md:flex-row md:items-end">
         <div className="min-w-0 space-y-2 md:pb-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span
-              aria-hidden="true"
-              className="h-7 w-[3px] shrink-0 rounded-full bg-[#3b82f6]/50"
-            />
             <div className="skeleton-shimmer h-7 w-44 rounded-lg" />
             <div className="skeleton-shimmer h-4 w-16 rounded-md" />
           </div>
-          <div className="skeleton-shimmer ml-3.5 h-4 w-64 rounded-md" />
+          <div className="skeleton-shimmer h-4 w-64 rounded-md" />
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2.5">

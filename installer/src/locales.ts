@@ -87,7 +87,7 @@ export const LOCALES: Record<Lang, LocaleStrings> = {
   vi: {
     brandName: 'MOS Desk',
     tagline: 'Phòng luyện thi MOS thực chiến ngoại tuyến',
-    versionBadge: 'v1.0.2 - Windows x64',
+    versionBadge: 'v1.0.0 - Windows x64',
     previewBadge: 'Chế độ xem trước',
     modeInstallTab: 'Cài đặt',
     modeUninstallTab: 'Gỡ cài đặt',
@@ -163,7 +163,7 @@ export const LOCALES: Record<Lang, LocaleStrings> = {
     },
     modal: {
       title: 'Thông tin & Quyền riêng tư cục bộ',
-      subtitle: 'Cam kết minh bạch của bộ cài MOS Desk v1.0.2',
+      subtitle: 'Cam kết minh bạch của bộ cài MOS Desk v1.0.0',
       bullets: [
         'Ứng dụng hoạt động 100% ngoại tuyến trên Windows, không thu thập hay gửi dữ liệu cá nhân ra ngoài.',
         'Lịch sử làm bài và điểm số chỉ được lưu cục bộ trong thư mục %APPDATA%\\MOS Desk trên máy của bạn.',
@@ -179,7 +179,7 @@ export const LOCALES: Record<Lang, LocaleStrings> = {
   en: {
     brandName: 'MOS Desk',
     tagline: 'Offline MOS exam & study desktop studio',
-    versionBadge: 'v1.0.2 - Windows x64',
+    versionBadge: 'v1.0.0 - Windows x64',
     previewBadge: 'Preview Mode',
     modeInstallTab: 'Install',
     modeUninstallTab: 'Uninstall',
@@ -255,7 +255,7 @@ export const LOCALES: Record<Lang, LocaleStrings> = {
     },
     modal: {
       title: 'Terms & Local Privacy Notice',
-      subtitle: 'Transparency summary for MOS Desk v1.0.2',
+      subtitle: 'Transparency summary for MOS Desk v1.0.0',
       bullets: [
         'Runs 100% offline on Windows with zero telemetry or external data collection.',
         'Study progress and exam scores stay locally inside %APPDATA%\\MOS Desk.',

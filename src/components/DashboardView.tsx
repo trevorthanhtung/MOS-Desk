@@ -375,10 +375,6 @@ export function DashboardView({
         {/* Left: Title & Goal Context */}
         <div className="relative z-10 min-w-0 space-y-2 md:pb-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span
-              aria-hidden="true"
-              className="h-7 w-[3px] shrink-0 rounded-full bg-[#3b82f6]"
-            />
             <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)] sm:text-[28px]">
               {t.dashboard.pageTitle}
             </h1>
@@ -387,7 +383,7 @@ export function DashboardView({
             </span>
           </div>
 
-          <p className="pl-3.5 text-[13px] text-[var(--text-secondary)]">
+          <p className="text-[13px] text-[var(--text-secondary)]">
             {t.dashboard.goalSubtitle}
           </p>
         </div>

@@ -285,12 +285,9 @@ export function CurriculumView({
     <div className="mx-auto w-full max-w-[1380px] space-y-4 px-4 pt-3 pb-8 sm:px-7">
       {/* Compact Header: Clean Title (left) | Compact Search (right) */}
       <header className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-3">
-          <span aria-hidden="true" className="h-6 w-[3px] shrink-0 rounded-full bg-[#3b82f6]" />
-          <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)] sm:text-[26px]">
-            {t.curriculum.title}
-          </h1>
-        </div>
+        <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)] sm:text-[26px]">
+          {t.curriculum.title}
+        </h1>
 
         <div className="relative w-full sm:w-72">
           <Search
